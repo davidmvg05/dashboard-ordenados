@@ -17,3 +17,5 @@ Design System.md
 *.log
 .DS_Store
 Thumbs.db
+brag-output/
+website/dist/
