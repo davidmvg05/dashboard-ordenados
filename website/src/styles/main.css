@@ -442,10 +442,10 @@ a.btn-primary:active {
   --demo-focus: #FAFAFA;
 }
 
-/* App Shell: Sidebar à esquerda + Área principal (sem titlebar) */
+/* App Shell: Sidebar à esquerda + Área principal (sem titlebar, altura fixa) */
 .demo-app-shell {
   display: flex;
-  min-height: 520px;
+  height: 620px;
   background-color: var(--demo-canvas);
 }
 
@@ -745,6 +745,7 @@ a.btn-primary:active {
   display: flex;
   flex-direction: column;
   width: 224px;
+  height: 100%;
   flex-shrink: 0;
   background-color: var(--demo-surface);
   color: var(--demo-text-primary);
@@ -869,16 +870,45 @@ a.btn-primary:active {
 
 .demo-sidebar-nav {
   flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
   padding: 8px 10px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--demo-border-strong) transparent;
+}
+
+.demo-sidebar-nav::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.demo-sidebar-nav::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.demo-sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.demo-sidebar-nav::-webkit-scrollbar-thumb {
+  background-color: var(--demo-border);
+  border-radius: 999px;
+}
+
+.demo-sidebar-nav::-webkit-scrollbar-thumb:hover {
+  background-color: var(--demo-border-strong);
 }
 
 .demo-sidebar-nav-collapsed {
   align-items: center;
   padding: 8px 6px;
   gap: 6px;
+  overflow: visible;
 }
 
 .demo-sb-nav-item {
@@ -1046,15 +1076,43 @@ a.btn-primary:active {
   text-overflow: ellipsis;
 }
 
-/* Conteúdo principal da demo */
+/* Conteúdo principal da demo (scroll interno limpo sem setas) */
 .demo-main {
   flex: 1 1 0%;
   min-width: 0;
+  height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
   padding: 20px;
   background-color: var(--demo-canvas);
+  scrollbar-width: thin;
+  scrollbar-color: var(--demo-border-strong) transparent;
+}
+
+.demo-main::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.demo-main::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.demo-main::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.demo-main::-webkit-scrollbar-thumb {
+  background-color: var(--demo-border);
+  border-radius: 999px;
+}
+
+.demo-main::-webkit-scrollbar-thumb:hover {
+  background-color: var(--demo-border-strong);
 }
 
 .demo-view-header {
@@ -1829,6 +1887,10 @@ a.btn-primary:active {
 
   .hero-title {
     font-size: 1.875rem;
+  }
+
+  .demo-app-shell {
+    height: 540px;
   }
 
   .demo-main {
