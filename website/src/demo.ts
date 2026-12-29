@@ -259,42 +259,45 @@ function renderUserPopover(
       >
         <span class="demo-popover-item-left">${ICONS.user}<span>Perfil</span></span>
       </button>
-      <button
-        type="button"
-        role="menuitem"
-        aria-expanded="${aspetoOpen}"
-        class="demo-popover-item"
-        data-toggle-aspeto
-      >
-        <span class="demo-popover-item-left">${ICONS.sunMoon}<span>Aspeto</span></span>
-        ${aspetoOpen ? ICONS.chevronDown : ICONS.chevronRight}
-      </button>
-      ${
-        aspetoOpen
-          ? `<div class="demo-popover-submenu" role="group" aria-label="Aspeto">
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked="${!demoDark}"
-                class="demo-popover-item${!demoDark ? ' is-selected' : ''}"
-                data-set-theme="light"
-              >
-                <span class="demo-popover-item-left">${ICONS.sun}<span>Claro</span></span>
-                ${!demoDark ? ICONS.check : ''}
-              </button>
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked="${demoDark}"
-                class="demo-popover-item${demoDark ? ' is-selected' : ''}"
-                data-set-theme="dark"
-              >
-                <span class="demo-popover-item-left">${ICONS.moon}<span>Escuro</span></span>
-                ${demoDark ? ICONS.check : ''}
-              </button>
-            </div>`
-          : ''
-      }
+      <div class="demo-popover-sub-anchor">
+        <button
+          type="button"
+          role="menuitem"
+          aria-haspopup="menu"
+          aria-expanded="${aspetoOpen}"
+          class="demo-popover-item"
+          data-toggle-aspeto
+        >
+          <span class="demo-popover-item-left">${ICONS.sunMoon}<span>Aspeto</span></span>
+          ${ICONS.chevronRight}
+        </button>
+        ${
+          aspetoOpen
+            ? `<div class="demo-popover demo-popover-aspeto" role="menu" aria-label="Aspeto">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="${!demoDark}"
+                  class="demo-popover-item${!demoDark ? ' is-selected' : ''}"
+                  data-set-theme="light"
+                >
+                  <span class="demo-popover-item-left">${ICONS.sun}<span>Claro</span></span>
+                  ${!demoDark ? ICONS.check : ''}
+                </button>
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked="${demoDark}"
+                  class="demo-popover-item${demoDark ? ' is-selected' : ''}"
+                  data-set-theme="dark"
+                >
+                  <span class="demo-popover-item-left">${ICONS.moon}<span>Escuro</span></span>
+                  ${demoDark ? ICONS.check : ''}
+                </button>
+              </div>`
+            : ''
+        }
+      </div>
     </div>`
 }
 

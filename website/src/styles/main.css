@@ -525,12 +525,14 @@ a.btn-primary:active {
   bottom: calc(100% + 8px);
 }
 
-.demo-popover-submenu {
-  margin-top: 2px;
-  padding-left: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.demo-popover-sub-anchor {
+  position: relative;
+}
+
+.demo-popover-aspeto {
+  left: calc(100% + 6px);
+  bottom: -6px;
+  min-width: 144px;
 }
 
 .demo-user-logo {
@@ -1905,6 +1907,11 @@ a.btn-primary:active {
   .demo-col-period,
   .demo-col-amount {
     display: none;
+  }
+
+  .demo-popover-aspeto {
+    left: calc(100% + 4px);
+    min-width: 124px;
   }
 
   .demo-doc-table {
