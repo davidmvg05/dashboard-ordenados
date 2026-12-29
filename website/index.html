@@ -16,22 +16,40 @@
     </script>
     <link rel="stylesheet" href="./src/styles/main.css" />
     <title>ORDENADOS — Dashboard de Ordenados local para Windows</title>
+    <meta name="title" content="ORDENADOS — Dashboard de Ordenados local para Windows" />
     <meta
       name="description"
       content="Aplicação desktop local para Windows que lê, organiza e resume os seus recibos de vencimento em PDF. 100% privada, sem nuvem nem contas."
     />
-    <meta property="og:title" content="ORDENADOS — Dashboard de Ordenados" />
+    <meta name="author" content="David Gomes" />
+    <meta name="generator" content="Vite" />
+    <link rel="icon" type="image/svg+xml" href="./logo/logotipo.svg" />
+    <link rel="canonical" href="https://davidmvg05.github.io/dashboard-de-ordenados/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://davidmvg05.github.io/dashboard-de-ordenados/" />
+    <meta property="og:title" content="ORDENADOS — Dashboard de Ordenados local para Windows" />
     <meta
       property="og:description"
       content="Organize os seus recibos de ordenado em PDF localmente no Windows. Gratuito, rápido e privado."
     />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="./media/ordenados-demo-poster.jpg" />
-    <link rel="icon" type="image/svg+xml" href="./logo/logotipo.svg" />
+    <meta property="og:image" content="https://davidmvg05.github.io/dashboard-de-ordenados/media/ordenados-demo-poster.jpg" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://davidmvg05.github.io/dashboard-de-ordenados/" />
+    <meta name="twitter:title" content="ORDENADOS — Dashboard de Ordenados local para Windows" />
+    <meta
+      name="twitter:description"
+      content="Organize os seus recibos de ordenado em PDF localmente no Windows. Gratuito, rápido e privado."
+    />
+    <meta name="twitter:image" content="https://davidmvg05.github.io/dashboard-de-ordenados/media/ordenados-demo-poster.jpg" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -42,16 +60,6 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="#inicio" class="brand-link" aria-label="ORDENADOS — Voltar ao início">
-          <span class="brand-logo-wrap">
-            <img
-              src="./logo/logotipo.svg"
-              alt=""
-              width="24"
-              height="24"
-              class="brand-logo"
-              aria-hidden="true"
-            />
-          </span>
           <span>ORDENADOS</span>
         </a>
 
@@ -114,7 +122,11 @@
       <section id="inicio" class="hero-section">
         <div class="container">
           <div class="hero-copy">
-            <h1 class="hero-title">Os seus ordenados organizados no seu PC.</h1>
+            <h1 class="hero-title">
+              Os seus
+              <span class="hero-word-ordenados"><span class="sr-only">o</span><img src="./logo/logotipo.svg" alt="" aria-hidden="true" class="hero-inline-logo" />rdenados</span>
+              organizados no seu PC.
+            </h1>
             <p class="hero-subtitle">
               Uma aplicação desktop minimalista para Windows que lê os seus recibos em PDF,
               organiza-os por ano e mostra a evolução salarial — sem nuvem nem contas.
@@ -162,7 +174,6 @@
       <section id="demo" class="section">
         <div class="container">
           <div class="section-header">
-            <p class="section-eyebrow">Pré-visualização</p>
             <h2 class="section-title">Experimente o Painel</h2>
             <p class="section-subtitle">
               Dados 100% fictícios (2024–2026). Passe o cursor no gráfico, alterne entre modo claro
@@ -178,7 +189,6 @@
       <section id="funcionalidades" class="section">
         <div class="container">
           <div class="section-header">
-            <p class="section-eyebrow">Funcionalidades</p>
             <h2 class="section-title">Simples, privada e pensada para durar</h2>
           </div>
 
@@ -255,16 +265,7 @@
       <section id="logotipo" class="section">
         <div class="container">
           <div class="logo-story-card">
-            <div class="logo-showcase">
-              <img
-                src="./logo/logotipo.svg"
-                alt="Logótipo ORDENADOS: letra O com padrões guilloché e aves inspirados nas futuras notas de Euro"
-                width="200"
-                height="200"
-              />
-            </div>
             <div class="logo-story-copy">
-              <p class="section-eyebrow">Identidade</p>
               <h2 class="section-title">A lógica do logótipo</h2>
               <p>
                 <strong>Ordenados</strong> trata de dinheiro — e o ordenado chega em
@@ -278,6 +279,14 @@
                 <strong>Gemini</strong> a partir das fotografias das futuras notas de Euro da União
                 Europeia.
               </p>
+            </div>
+            <div class="logo-story-bg" aria-hidden="true">
+              <img
+                src="./logo/logotipo.svg"
+                alt=""
+                width="160"
+                height="160"
+              />
             </div>
           </div>
         </div>

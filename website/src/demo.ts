@@ -115,11 +115,13 @@ function buildPlottedPoints(docs: DemoPayslip[]): {
 }
 
 const ICONS = {
-  sun: `<svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
-  moon: `<svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  sun: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
   chevronRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
   chevronDown: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
+  chevronsUpDown: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>`,
   arrowLeft: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`,
   file: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`,
   dashboard: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
@@ -184,18 +186,72 @@ function renderChartSvg(points: PlottedPoint[], maxValue: number): string {
     </svg>`
 }
 
+function renderFoldersPopover(yearSummaries: YearSummary[], selectedYear: number | null): string {
+  return `
+    <div class="demo-popover demo-popover-folders" role="menu" aria-label="Pastas de anos">
+      <p class="demo-popover-label">Pastas</p>
+      ${yearSummaries
+        .map(
+          (y) => `
+        <button
+          type="button"
+          role="menuitem"
+          class="demo-popover-item${selectedYear === y.year ? ' is-active' : ''}"
+          data-nav-year="${y.year}"
+        >
+          <span class="demo-popover-item-left">${ICONS.folder}<span class="tabular-nums">${y.year}</span></span>
+          <span class="demo-popover-count tabular-nums">${y.count}</span>
+        </button>`
+        )
+        .join('')}
+    </div>`
+}
+
+function renderUserPopover(demoDark: boolean, isCollapsed: boolean): string {
+  return `
+    <div class="demo-popover demo-popover-user${isCollapsed ? ' is-side' : ''}" role="menu" aria-label="Menu do utilizador">
+      <div class="demo-popover-header">
+        <span class="demo-sb-avatar demo-sb-avatar-sm" aria-hidden="true">DG</span>
+        <span class="demo-popover-username">Utilizador Demo</span>
+      </div>
+      <p class="demo-popover-label">Aspeto</p>
+      <button
+        type="button"
+        role="menuitemradio"
+        aria-checked="${!demoDark}"
+        class="demo-popover-item${!demoDark ? ' is-selected' : ''}"
+        data-set-theme="light"
+      >
+        <span class="demo-popover-item-left">${ICONS.sun}<span>Claro</span></span>
+        ${!demoDark ? ICONS.check : ''}
+      </button>
+      <button
+        type="button"
+        role="menuitemradio"
+        aria-checked="${demoDark}"
+        class="demo-popover-item${demoDark ? ' is-selected' : ''}"
+        data-set-theme="dark"
+      >
+        <span class="demo-popover-item-left">${ICONS.moon}<span>Escuro</span></span>
+        ${demoDark ? ICONS.check : ''}
+      </button>
+    </div>`
+}
+
 function renderSidebarMarkup(
   yearSummaries: YearSummary[],
   selectedYear: number | null,
   expandedYears: Set<number>,
   sidebarOpen: boolean,
-  demoDark: boolean
+  demoDark: boolean,
+  foldersMenuOpen: boolean,
+  userMenuOpen: boolean
 ): string {
   if (!sidebarOpen) {
     return `
       <div class="demo-sidebar-top demo-sidebar-top-collapsed">
         <button type="button" class="demo-sb-logo-btn" id="demo-sb-home-logo" aria-label="Ir para Painel" title="ORDENADOS">
-          <span class="demo-logo-plate"><img src="./logo/logotipo.svg" alt="" width="24" height="24" aria-hidden="true" /></span>
+          <img src="./logo/logotipo.svg" alt="" width="30" height="30" class="demo-sb-logo" aria-hidden="true" />
         </button>
         <button type="button" class="demo-sb-icon-btn" id="demo-sidebar-toggle" aria-label="Expandir barra lateral" title="Expandir barra lateral">
           ${ICONS.panelOpen}
@@ -214,33 +270,36 @@ function renderSidebarMarkup(
         >
           ${ICONS.dashboard}
         </button>
-        ${yearSummaries
-          .map(
-            (y) => `
+        <div class="demo-popover-anchor">
           <button
             type="button"
-            class="demo-sb-icon-btn demo-sb-year-dot${selectedYear === y.year ? ' is-active' : ''}"
-            data-nav-year="${y.year}"
-            aria-label="Abrir pasta ${y.year}"
-            title="${y.year}"
+            id="demo-collapsed-folders-btn"
+            class="demo-sb-icon-btn${selectedYear !== null ? ' is-active' : ''}"
+            aria-haspopup="menu"
+            aria-expanded="${foldersMenuOpen}"
+            aria-label="Pastas"
+            title="Pastas"
           >
             ${ICONS.folder}
-          </button>`
-          )
-          .join('')}
+          </button>
+          ${foldersMenuOpen ? renderFoldersPopover(yearSummaries, selectedYear) : ''}
+        </div>
       </nav>
       <div class="demo-sidebar-footer demo-sidebar-footer-collapsed">
-        <button
-          type="button"
-          class="demo-sb-icon-btn"
-          id="demo-sidebar-theme"
-          aria-pressed="${demoDark}"
-          aria-label="${demoDark ? 'Mudar para modo claro na demo' : 'Mudar para modo escuro na demo'}"
-          title="${demoDark ? 'Modo claro' : 'Modo escuro'}"
-        >
-          ${ICONS.sun}
-          ${ICONS.moon}
-        </button>
+        <div class="demo-popover-anchor">
+          <button
+            type="button"
+            id="demo-user-menu-btn"
+            class="demo-sb-user-btn demo-sb-user-btn-collapsed"
+            aria-haspopup="menu"
+            aria-expanded="${userMenuOpen}"
+            aria-label="Menu da conta: Utilizador Demo"
+            title="Utilizador Demo"
+          >
+            <span class="demo-sb-avatar" aria-hidden="true">DG</span>
+          </button>
+          ${userMenuOpen ? renderUserPopover(demoDark, true) : ''}
+        </div>
       </div>`
   }
 
@@ -292,7 +351,7 @@ function renderSidebarMarkup(
     <div class="demo-sidebar-top">
       <div class="demo-sb-brand-row">
         <button type="button" class="demo-sb-logo-btn" id="demo-sb-home-logo" aria-label="Ir para Painel">
-          <span class="demo-logo-plate demo-logo-plate-lg"><img src="./logo/logotipo.svg" alt="" width="30" height="30" aria-hidden="true" /></span>
+          <img src="./logo/logotipo.svg" alt="" width="38" height="38" class="demo-sb-logo" aria-hidden="true" />
         </button>
         <button type="button" class="demo-sb-icon-btn demo-sb-collapse-btn" id="demo-sidebar-toggle" aria-label="Recolher barra lateral" title="Recolher barra lateral">
           ${ICONS.panelClose}
@@ -318,21 +377,23 @@ function renderSidebarMarkup(
       </div>
     </nav>
     <div class="demo-sidebar-footer">
-      <div class="demo-sb-user">
-        <span class="demo-sb-avatar" aria-hidden="true">DG</span>
-        <span class="demo-sb-username">Utilizador Demo</span>
+      <div class="demo-popover-anchor demo-popover-anchor-full">
+        <button
+          type="button"
+          id="demo-user-menu-btn"
+          class="demo-sb-user-btn"
+          aria-haspopup="menu"
+          aria-expanded="${userMenuOpen}"
+          aria-label="Menu da conta: Utilizador Demo"
+        >
+          <span class="demo-sb-user">
+            <span class="demo-sb-avatar" aria-hidden="true">DG</span>
+            <span class="demo-sb-username">Utilizador Demo</span>
+          </span>
+          <span class="demo-sb-user-chevrons">${ICONS.chevronsUpDown}</span>
+        </button>
+        ${userMenuOpen ? renderUserPopover(demoDark, false) : ''}
       </div>
-      <button
-        type="button"
-        class="demo-sb-icon-btn"
-        id="demo-sidebar-theme"
-        aria-pressed="${demoDark}"
-        aria-label="${demoDark ? 'Mudar para modo claro na demo' : 'Mudar para modo escuro na demo'}"
-        title="${demoDark ? 'Modo claro' : 'Modo escuro'}"
-      >
-        ${ICONS.sun}
-        ${ICONS.moon}
-      </button>
     </div>`
 }
 
@@ -514,37 +575,12 @@ export function initDemo(containerId: string): void {
   let searchOpen = false
   let searchQuery = ''
   let showImportNotice = false
+  let foldersMenuOpen = false
+  let userMenuOpen = false
   const expandedYears = new Set<number>()
 
   container.innerHTML = `
     <div class="demo-window${demoDark ? ' demo-dark' : ''}" id="demo-window">
-      <div class="demo-titlebar">
-        <div class="demo-titlebar-left">
-          <span class="demo-titlebar-menu" aria-hidden="true">
-            <span class="demo-logo-plate demo-logo-plate-xs"><img src="./logo/logotipo.svg" alt="" width="14" height="14" /></span>
-            ${ICONS.chevronDown}
-          </span>
-        </div>
-        <div class="demo-titlebar-right">
-          <button
-            type="button"
-            class="demo-theme-btn"
-            id="demo-theme-toggle"
-            aria-pressed="${demoDark}"
-            aria-label="${demoDark ? 'Ativar modo claro na demo' : 'Ativar modo escuro na demo'}"
-          >
-            ${ICONS.sun}
-            ${ICONS.moon}
-            <span class="demo-theme-label">${demoDark ? 'Claro' : 'Escuro'}</span>
-          </button>
-          <span class="demo-win-controls" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
-          </span>
-        </div>
-      </div>
-
       <div class="demo-app-shell">
         <aside class="demo-sidebar" id="demo-sidebar" aria-label="Barra lateral da aplicação"></aside>
         <div class="demo-main" id="demo-body"></div>
@@ -573,40 +609,27 @@ export function initDemo(containerId: string): void {
   const demoWindow = container.querySelector('#demo-window') as HTMLDivElement
   const demoSidebar = container.querySelector('#demo-sidebar') as HTMLElement
   const demoBody = container.querySelector('#demo-body') as HTMLDivElement
-  const demoThemeBtn = container.querySelector('#demo-theme-toggle') as HTMLButtonElement
-  const demoThemeLabel = demoThemeBtn.querySelector('.demo-theme-label') as HTMLSpanElement
   const searchOverlay = container.querySelector('#demo-search-overlay') as HTMLDivElement
   const searchInput = container.querySelector('#demo-search-input') as HTMLInputElement
   const searchResults = container.querySelector('#demo-search-results') as HTMLDivElement
   const searchCloseBtn = container.querySelector('#demo-search-close') as HTMLButtonElement
 
-  function syncDemoThemeButton(): void {
+  function setDemoTheme(dark: boolean): void {
+    demoDark = dark
     demoWindow.classList.toggle('demo-dark', demoDark)
-    demoThemeBtn.setAttribute('aria-pressed', String(demoDark))
-    demoThemeBtn.setAttribute(
-      'aria-label',
-      demoDark ? 'Ativar modo claro na demo' : 'Ativar modo escuro na demo'
-    )
-    demoThemeLabel.textContent = demoDark ? 'Claro' : 'Escuro'
-    const sbTheme = demoSidebar.querySelector('#demo-sidebar-theme') as HTMLButtonElement | null
-    if (sbTheme) {
-      sbTheme.setAttribute('aria-pressed', String(demoDark))
-      sbTheme.setAttribute(
-        'aria-label',
-        demoDark ? 'Mudar para modo claro na demo' : 'Mudar para modo escuro na demo'
-      )
-    }
+    userMenuOpen = false
+    renderSidebar()
   }
 
-  function toggleDemoTheme(): void {
-    demoDark = !demoDark
-    syncDemoThemeButton()
+  function closeMenus(): void {
+    if (!foldersMenuOpen && !userMenuOpen) return
+    foldersMenuOpen = false
+    userMenuOpen = false
+    renderSidebar()
   }
-
-  demoThemeBtn.addEventListener('click', toggleDemoTheme)
 
   function getSearchItems(): SearchItem[] {
-    const items: SearchItem[] = [
+    return [
       {
         id: 'action-panel',
         group: 'Ações rápidas',
@@ -624,7 +647,7 @@ export function initDemo(containerId: string): void {
         label: 'Alternar tema',
         subtitle: demoDark ? 'Mudar para modo claro' : 'Mudar para modo escuro',
         action: () => {
-          toggleDemoTheme()
+          setDemoTheme(!demoDark)
           closeSearch()
         }
       },
@@ -651,7 +674,6 @@ export function initDemo(containerId: string): void {
         }
       }))
     ]
-    return items
   }
 
   function renderSearchResults(): void {
@@ -704,6 +726,9 @@ export function initDemo(containerId: string): void {
   }
 
   function openSearch(): void {
+    foldersMenuOpen = false
+    userMenuOpen = false
+    renderSidebar()
     searchOpen = true
     searchQuery = ''
     searchOverlay.hidden = false
@@ -730,10 +755,22 @@ export function initDemo(containerId: string): void {
     }
   })
 
+  document.addEventListener('click', (event) => {
+    if (!foldersMenuOpen && !userMenuOpen) return
+    const target = event.target as Node | null
+    if (target && demoSidebar.contains(target)) return
+    closeMenus()
+  })
+
   demoWindow.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && searchOpen) {
-      event.preventDefault()
-      closeSearch()
+    if (event.key === 'Escape') {
+      if (searchOpen) {
+        event.preventDefault()
+        closeSearch()
+      } else if (foldersMenuOpen || userMenuOpen) {
+        event.preventDefault()
+        closeMenus()
+      }
     }
   })
 
@@ -744,25 +781,53 @@ export function initDemo(containerId: string): void {
       selectedYear,
       expandedYears,
       sidebarOpen,
-      demoDark
+      demoDark,
+      foldersMenuOpen,
+      userMenuOpen
     )
 
     demoSidebar.querySelector('#demo-sidebar-toggle')?.addEventListener('click', () => {
       sidebarOpen = !sidebarOpen
+      foldersMenuOpen = false
+      userMenuOpen = false
       renderSidebar()
     })
 
     demoSidebar.querySelector('#demo-search-trigger')?.addEventListener('click', openSearch)
-    demoSidebar.querySelector('#demo-sidebar-theme')?.addEventListener('click', toggleDemoTheme)
+
+    demoSidebar.querySelector('#demo-collapsed-folders-btn')?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      foldersMenuOpen = !foldersMenuOpen
+      userMenuOpen = false
+      renderSidebar()
+    })
+
+    demoSidebar.querySelector('#demo-user-menu-btn')?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      userMenuOpen = !userMenuOpen
+      foldersMenuOpen = false
+      renderSidebar()
+    })
+
+    demoSidebar.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        setDemoTheme(btn.dataset.setTheme === 'dark')
+      })
+    })
 
     demoSidebar.querySelector('#demo-sb-home-logo')?.addEventListener('click', () => {
       selectedYear = null
+      foldersMenuOpen = false
+      userMenuOpen = false
       render(true)
     })
 
     demoSidebar.querySelectorAll<HTMLButtonElement>('[data-nav-panel]').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedYear = null
+        foldersMenuOpen = false
+        userMenuOpen = false
         render(true)
       })
     })
@@ -786,6 +851,8 @@ export function initDemo(containerId: string): void {
         const yr = Number(btn.dataset.navYear)
         if (!Number.isFinite(yr)) return
         selectedYear = yr
+        foldersMenuOpen = false
+        userMenuOpen = false
         render(true)
       })
     })

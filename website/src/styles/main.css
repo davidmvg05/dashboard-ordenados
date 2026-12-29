@@ -22,6 +22,7 @@
   --radius-card: 10px;
   --radius-modal: 12px;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   color-scheme: light;
 }
@@ -76,6 +77,17 @@ img,
 video,
 svg {
   max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+.brand-link,
+.hero-title,
+.section-title,
+.cta-title,
+.feature-title {
+  font-family: var(--font-display);
 }
 
 table,
@@ -278,30 +290,11 @@ a.btn-primary:active {
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   color: var(--text-primary);
   text-decoration: none;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.brand-logo-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background-color: #FFFFFF;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.brand-logo {
-  width: 24px;
-  height: 24px;
-  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .header-nav {
@@ -348,6 +341,18 @@ a.btn-primary:active {
   letter-spacing: -0.03em;
   line-height: 1.12;
   color: var(--text-primary);
+}
+
+.hero-word-ordenados {
+  white-space: nowrap;
+}
+
+.hero-inline-logo {
+  display: inline-block;
+  height: 0.88em;
+  width: auto;
+  vertical-align: -0.09em;
+  margin-right: -0.01em;
 }
 
 .hero-subtitle {
@@ -437,102 +442,161 @@ a.btn-primary:active {
   --demo-focus: #FAFAFA;
 }
 
-/* Barra de título igual à app Electron */
-.demo-titlebar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 36px;
-  padding: 0 10px;
-  background-color: var(--demo-titlebar);
-}
-
-.demo-titlebar-left {
-  display: inline-flex;
-  align-items: center;
-}
-
-.demo-titlebar-menu {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--demo-text-primary);
-}
-
-.demo-titlebar-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.demo-win-controls {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 4px;
-}
-
-.demo-win-controls span {
-  display: inline-block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background-color: var(--demo-border-strong);
-  opacity: 0.65;
-}
-
-.demo-logo-plate {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  background-color: #FFFFFF;
-  flex-shrink: 0;
-}
-
-.demo-logo-plate-lg {
-  width: 38px;
-  height: 38px;
-}
-
-.demo-logo-plate-xs {
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-}
-
-.demo-theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 9px;
-  border-radius: var(--radius-control);
-  border: none;
-  background-color: var(--demo-canvas);
-  color: var(--demo-text-primary);
-  font-size: 0.75rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.demo-theme-btn:hover {
-  background-color: var(--demo-hover);
-}
-
-.demo-theme-btn:focus-visible {
-  outline: 2px solid var(--demo-focus);
-  outline-offset: 2px;
-}
-
-/* App Shell: Sidebar à esquerda + Área principal */
+/* App Shell: Sidebar à esquerda + Área principal (sem titlebar) */
 .demo-app-shell {
   display: flex;
   min-height: 520px;
   background-color: var(--demo-canvas);
+}
+
+.demo-sb-logo {
+  display: block;
+  object-fit: contain;
+}
+
+.demo-popover-anchor {
+  position: relative;
+}
+
+.demo-popover-anchor-full {
+  width: 100%;
+}
+
+.demo-sb-user-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--demo-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.demo-sb-user-btn:hover {
+  background-color: var(--demo-hover);
+}
+
+.demo-sb-user-btn-collapsed {
+  justify-content: center;
+  width: auto;
+  padding: 4px;
+}
+
+.demo-sb-user-chevrons {
+  display: inline-flex;
+  color: var(--demo-text-muted);
+  flex-shrink: 0;
+}
+
+.demo-sb-avatar-sm {
+  width: 22px;
+  height: 22px;
+  font-size: 0.625rem;
+}
+
+.demo-popover {
+  position: absolute;
+  z-index: 30;
+  min-width: 184px;
+  padding: 6px;
+  border-radius: 8px;
+  background-color: var(--demo-elevated);
+  border: 1px solid var(--demo-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.demo-dark .demo-popover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.demo-popover-folders {
+  left: calc(100% + 10px);
+  top: 0;
+}
+
+.demo-popover-user {
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+}
+
+.demo-popover-user.is-side {
+  left: calc(100% + 10px);
+  right: auto;
+  bottom: 0;
+}
+
+.demo-popover-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--demo-border);
+}
+
+.demo-popover-username {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--demo-text-primary);
+}
+
+.demo-popover-label {
+  margin: 2px 0 4px;
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--demo-text-muted);
+}
+
+.demo-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--demo-text-primary);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.demo-popover-item:hover,
+.demo-popover-item:focus-visible {
+  background-color: var(--demo-hover);
+  outline: none;
+}
+
+.demo-popover-item.is-active {
+  background-color: var(--demo-accent-bg);
+  color: var(--demo-accent-fg);
+  font-weight: 500;
+}
+
+.demo-popover-item.is-selected {
+  font-weight: 600;
+}
+
+.demo-popover-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-popover-count {
+  font-size: 0.75rem;
+  opacity: 0.75;
 }
 
 .demo-sidebar {
@@ -802,9 +866,7 @@ a.btn-primary:active {
 .demo-sidebar-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 10px 12px;
+  padding: 10px 8px 12px;
 }
 
 .demo-sidebar-footer-collapsed {
@@ -1290,15 +1352,15 @@ a.btn-primary:active {
 
 .feature-bg-icon {
   position: absolute;
-  right: 16px;
-  bottom: 12px;
-  width: 76px;
-  height: 76px;
+  right: 18px;
+  bottom: 14px;
+  width: 84px;
+  height: 84px;
   color: var(--text-primary);
-  opacity: 0.08;
+  opacity: 0.09;
   pointer-events: none;
   transform-origin: bottom right;
-  transition: transform 380ms var(--ease-out), opacity 380ms var(--ease-out);
+  transition: transform 360ms var(--ease-out), opacity 360ms var(--ease-out);
 }
 
 .feature-bg-icon svg {
@@ -1309,8 +1371,8 @@ a.btn-primary:active {
 
 .feature-card:hover .feature-bg-icon,
 .feature-card:focus-within .feature-bg-icon {
-  transform: scale(5.4) translate(-4%, -2%);
-  opacity: 0.09;
+  transform: scale(2.0) translate(-4%, -4%);
+  opacity: 0.14;
 }
 
 .feature-title {
@@ -1340,44 +1402,29 @@ a.btn-primary:active {
 }
 
 /* ==========================================================================
-   Secção 4 — A Lógica do Logótipo (sem bordas)
+   Secção 4 — A Lógica do Logótipo (card único, logo transparente de fundo)
    ========================================================================== */
 
 .logo-story-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px;
-  align-items: center;
-  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  padding: 36px;
   border-radius: var(--radius-modal);
   background-color: var(--bg-surface);
+  transition: background-color 220ms var(--ease-out);
 }
 
-.logo-showcase {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px;
-  border-radius: var(--radius-card);
-  /* Base neutra clara mantém o traço guilloché e as aves nítidos em Light e Dark Mode */
-  background-color: #FFFFFF;
-}
-
-.logo-showcase img {
-  width: 200px;
-  height: 200px;
-  display: block;
+.logo-story-card:hover {
+  background-color: var(--bg-hover);
 }
 
 .logo-story-copy {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.logo-story-copy .section-eyebrow {
-  margin-bottom: 0;
-  text-align: left;
+  max-width: 64ch;
 }
 
 .logo-story-copy .section-title {
@@ -1398,9 +1445,34 @@ a.btn-primary:active {
 
 .logo-story-note {
   margin-top: 4px;
-  padding-top: 14px;
+  padding-top: 12px;
   font-size: 0.875rem !important;
   color: var(--text-muted) !important;
+}
+
+.logo-story-bg {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  width: 148px;
+  height: 148px;
+  opacity: 0.18;
+  pointer-events: none;
+  transform-origin: bottom right;
+  transition: transform 360ms var(--ease-out), opacity 360ms var(--ease-out);
+}
+
+.logo-story-bg img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.logo-story-card:hover .logo-story-bg,
+.logo-story-card:focus-within .logo-story-bg {
+  transform: scale(1.65) translate(-4%, -4%);
+  opacity: 0.24;
 }
 
 /* ==========================================================================
@@ -1518,17 +1590,12 @@ a.btn-primary:active {
   }
 
   .logo-story-card {
-    padding: 20px;
-    gap: 20px;
+    padding: 24px 20px;
   }
 
-  .logo-showcase {
-    padding: 24px;
-  }
-
-  .logo-showcase img {
-    width: 156px;
-    height: 156px;
+  .logo-story-bg {
+    width: 112px;
+    height: 112px;
   }
 
   .cta-card {
@@ -1553,10 +1620,6 @@ a.btn-primary:active {
     display: flex;
   }
 
-  .demo-win-controls {
-    display: inline-flex;
-  }
-
   .hero-title {
     font-size: 2.75rem;
   }
@@ -1567,9 +1630,7 @@ a.btn-primary:active {
   }
 
   .logo-story-card {
-    grid-template-columns: 280px minmax(0, 1fr);
-    padding: 36px;
-    gap: 40px;
+    padding: 44px;
   }
 
   .footer-inner {
@@ -1635,7 +1696,9 @@ a.btn-primary:active {
   }
 
   .feature-card:hover .feature-bg-icon,
-  .feature-card:focus-within .feature-bg-icon {
+  .feature-card:focus-within .feature-bg-icon,
+  .logo-story-card:hover .logo-story-bg,
+  .logo-story-card:focus-within .logo-story-bg {
     transform: none;
   }
 
