@@ -1,27 +1,21 @@
 <script setup lang="ts">
 import type { DocumentType } from '#shared/types'
 
-const MONTHS_PT = [
-  { value: 1, label: '01 - Janeiro' },
-  { value: 2, label: '02 - Fevereiro' },
-  { value: 3, label: '03 - Março' },
-  { value: 4, label: '04 - Abril' },
-  { value: 5, label: '05 - Maio' },
-  { value: 6, label: '06 - Junho' },
-  { value: 7, label: '07 - Julho' },
-  { value: 8, label: '08 - Agosto' },
-  { value: 9, label: '09 - Setembro' },
-  { value: 10, label: '10 - Outubro' },
-  { value: 11, label: '11 - Novembro' },
-  { value: 12, label: '12 - Dezembro' }
-]
-
 const DOC_TYPES: DocumentType[] = [
   'Ordenado',
   'Subsídio de Férias',
   'Subsídio de Natal',
   'Outro'
 ]
+
+const { t, months, docTypeLabel } = useI18n()
+
+const monthOptions = computed(() =>
+  months.value.map((name, idx) => ({
+    value: idx + 1,
+    label: `${String(idx + 1).padStart(2, '0')} - ${name}`
+  }))
+)
 
 const {
   activeDialog,
@@ -89,13 +83,13 @@ watch(
 
 const dialogTitle = computed(() => {
   switch (activeDialog.value?.type) {
-    case 'rename-doc': return 'Renomear ficheiro'
-    case 'move-doc': return 'Mover para pasta'
-    case 'edit-meta': return 'Editar metadados'
-    case 'delete-doc': return 'Eliminar ficheiro'
-    case 'create-folder': return 'Criar nova pasta'
-    case 'rename-folder': return 'Renomear pasta'
-    case 'delete-folder': return 'Eliminar pasta'
+    case 'rename-doc': return t('dialogs.renameDocTitle')
+    case 'move-doc': return t('dialogs.moveDocTitle')
+    case 'edit-meta': return t('dialogs.editMetaTitle')
+    case 'delete-doc': return t('dialogs.deleteDocTitle')
+    case 'create-folder': return t('dialogs.createFolderTitle')
+    case 'rename-folder': return t('dialogs.renameFolderTitle')
+    case 'delete-folder': return t('dialogs.deleteFolderTitle')
     default: return ''
   }
 })
@@ -115,7 +109,7 @@ async function handleSubmit() {
     if (dlg.type === 'rename-doc') {
       const trimmed = renameValue.value.trim()
       if (!trimmed) {
-        formError.value = 'Introduza um nome válido.'
+        formError.value = t('dialogs.renameDocError')
         return
       }
       const res = await renameDoc(dlg.doc.id, trimmed)
@@ -123,7 +117,7 @@ async function handleSubmit() {
     } else if (dlg.type === 'move-doc') {
       const target = moveTarget.value.trim()
       if (!target) {
-        formError.value = 'Indique a pasta de destino.'
+        formError.value = t('dialogs.moveDocError')
         return
       }
       const res = await moveDoc(dlg.doc.id, target, learnRule.value)
@@ -133,14 +127,14 @@ async function handleSubmit() {
         ? Number(metaGrossAmount.value.replace(',', '.'))
         : null
       if (parsedGross !== null && !Number.isFinite(parsedGross)) {
-        formError.value = 'Valor bruto inválido.'
+        formError.value = t('dialogs.invalidGross')
         return
       }
       const parsedAmount = metaNetAmount.value.trim()
         ? Number(metaNetAmount.value.replace(',', '.'))
         : null
       if (parsedAmount !== null && !Number.isFinite(parsedAmount)) {
-        formError.value = 'Valor líquido inválido.'
+        formError.value = t('dialogs.invalidNet')
         return
       }
       const res = await updateDocMeta(dlg.doc.id, {
@@ -159,7 +153,7 @@ async function handleSubmit() {
     } else if (dlg.type === 'create-folder') {
       const path = folderNameValue.value.trim()
       if (!path) {
-        formError.value = 'Indique o nome da pasta.'
+        formError.value = t('dialogs.createFolderError')
         return
       }
       const ok = await createFolder(path)
@@ -167,7 +161,7 @@ async function handleSubmit() {
     } else if (dlg.type === 'rename-folder') {
       const name = folderNameValue.value.trim()
       if (!name) {
-        formError.value = 'Indique o novo nome da pasta.'
+        formError.value = t('dialogs.renameFolderError')
         return
       }
       const ok = await renameFolder(dlg.folder.path, name)
@@ -179,7 +173,7 @@ async function handleSubmit() {
 
     closeDialog()
   } catch (err) {
-    formError.value = err instanceof Error ? err.message : 'Operação falhou. Tente novamente.'
+    formError.value = err instanceof Error ? err.message : t('dialogs.genericError')
   } finally {
     submitting.value = false
   }
@@ -190,7 +184,7 @@ async function handleSubmit() {
   <UModal
     v-model:open="isOpen"
     :title="dialogTitle"
-    :ui="{ content: 'max-w-md' }"
+    :ui="{ content: 'max-w-md divide-y-0', header: 'border-0 pb-2', body: 'border-0 py-3', footer: 'border-0 pt-2' }"
   >
     <template #body>
       <form id="document-dialog-form" class="space-y-4" @submit.prevent="handleSubmit">
@@ -199,9 +193,9 @@ async function handleSubmit() {
           <span class="text-xs">{{ formError }}</span>
         </div>
 
-        <!-- Renomear ficheiro -->
+        <!-- Rename file -->
         <div v-if="activeDialog?.type === 'rename-doc'">
-          <label for="dlg-rename" class="field-label">Novo nome do ficheiro PDF</label>
+          <label for="dlg-rename" class="field-label">{{ t('dialogs.renameDocLabel') }}</label>
           <input
             id="dlg-rename"
             v-model="renameValue"
@@ -211,16 +205,16 @@ async function handleSubmit() {
           >
         </div>
 
-        <!-- Mover ficheiro -->
+        <!-- Move file -->
         <template v-else-if="activeDialog?.type === 'move-doc'">
           <div>
-            <label for="dlg-move" class="field-label">Pasta de destino (existente ou nova)</label>
+            <label for="dlg-move" class="field-label">{{ t('dialogs.moveDocLabel') }}</label>
             <input
               id="dlg-move"
               v-model="moveTarget"
               type="text"
               list="move-folder-list"
-              placeholder="Ex.: 2025/04-Abril ou Despesas Médicas"
+              :placeholder="t('dialogs.moveDocPlaceholder')"
               class="field-input"
               autofocus
             >
@@ -236,19 +230,19 @@ async function handleSubmit() {
               class="native-checkbox mt-0.5"
             >
             <span>
-              <strong>Aprender esta regra para futuros ficheiros semelhantes</strong><br>
+              <strong>{{ t('dialogs.moveDocLearnTitle') }}</strong><br>
               <span style="color: var(--text-secondary);">
-                Da próxima vez que importar um recibo idêntico, a aplicação sugere esta pasta automaticamente.
+                {{ t('dialogs.moveDocLearnDesc') }}
               </span>
             </span>
           </label>
         </template>
 
-        <!-- Editar metadados -->
+        <!-- Edit metadata -->
         <template v-else-if="activeDialog?.type === 'edit-meta'">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="dlg-meta-year" class="field-label">Ano</label>
+              <label for="dlg-meta-year" class="field-label">{{ t('dialogs.year') }}</label>
               <input
                 id="dlg-meta-year"
                 v-model.number="metaYear"
@@ -259,13 +253,13 @@ async function handleSubmit() {
               >
             </div>
             <div>
-              <label for="dlg-meta-month" class="field-label">Mês</label>
+              <label for="dlg-meta-month" class="field-label">{{ t('dialogs.month') }}</label>
               <select
                 id="dlg-meta-month"
                 v-model.number="metaMonth"
                 class="field-input tabular-nums"
               >
-                <option v-for="m in MONTHS_PT" :key="m.value" :value="m.value">
+                <option v-for="m in monthOptions" :key="m.value" :value="m.value">
                   {{ m.label }}
                 </option>
               </select>
@@ -273,89 +267,89 @@ async function handleSubmit() {
           </div>
 
           <div>
-            <label for="dlg-meta-type" class="field-label">Tipo de documento</label>
+            <label for="dlg-meta-type" class="field-label">{{ t('dialogs.docType') }}</label>
             <select id="dlg-meta-type" v-model="metaDocType" class="field-input">
-              <option v-for="t in DOC_TYPES" :key="t" :value="t">{{ t }}</option>
+              <option v-for="dt in DOC_TYPES" :key="dt" :value="dt">{{ docTypeLabel(dt) }}</option>
             </select>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="dlg-meta-gross" class="field-label">Valor bruto (EUR)</label>
+              <label for="dlg-meta-gross" class="field-label">{{ t('dialogs.grossAmount') }}</label>
               <input
                 id="dlg-meta-gross"
                 v-model="metaGrossAmount"
                 type="text"
                 inputmode="decimal"
-                placeholder="Ex.: 1650,00"
+                placeholder="1650,00"
                 class="field-input tabular-nums"
               >
             </div>
             <div>
-              <label for="dlg-meta-amount" class="field-label">Valor líquido (EUR)</label>
+              <label for="dlg-meta-amount" class="field-label">{{ t('dialogs.netAmount') }}</label>
               <input
                 id="dlg-meta-amount"
                 v-model="metaNetAmount"
                 type="text"
                 inputmode="decimal"
-                placeholder="Ex.: 1250,40"
+                placeholder="1250,40"
                 class="field-input tabular-nums"
               >
             </div>
           </div>
 
           <div>
-            <label for="dlg-meta-entity" class="field-label">Entidade</label>
+            <label for="dlg-meta-entity" class="field-label">{{ t('dialogs.entity') }}</label>
             <input
               id="dlg-meta-entity"
               v-model="metaEntity"
               type="text"
-              placeholder="Opcional"
+              :placeholder="t('dialogs.optional')"
               class="field-input"
             >
           </div>
 
           <div>
-            <label for="dlg-meta-notes" class="field-label">Notas</label>
+            <label for="dlg-meta-notes" class="field-label">{{ t('dialogs.notes') }}</label>
             <textarea
               id="dlg-meta-notes"
               v-model="metaNotes"
               rows="2"
-              placeholder="Notas internas opcionais"
+              :placeholder="t('dialogs.notesPlaceholder')"
               class="field-input"
             />
           </div>
         </template>
 
-        <!-- Eliminar ficheiro -->
+        <!-- Delete file -->
         <div v-else-if="activeDialog?.type === 'delete-doc'" class="space-y-2 text-sm">
           <p style="color: var(--text-primary);">
-            Tem a certeza de que pretende eliminar permanentemente o ficheiro:
+            {{ t('dialogs.deleteDocConfirm') }}
           </p>
           <p class="font-semibold break-all" style="color: var(--text-primary);">
             {{ activeDialog.doc.fileName }}
           </p>
           <p class="text-xs" style="color: var(--text-secondary);">
-            Esta ação remove o PDF do cofre local e não pode ser anulada.
+            {{ t('dialogs.deleteDocWarn') }}
           </p>
         </div>
 
-        <!-- Criar pasta -->
+        <!-- Create folder -->
         <div v-else-if="activeDialog?.type === 'create-folder'">
-          <label for="dlg-create-folder" class="field-label">Nome ou caminho da pasta</label>
+          <label for="dlg-create-folder" class="field-label">{{ t('dialogs.createFolderLabel') }}</label>
           <input
             id="dlg-create-folder"
             v-model="folderNameValue"
             type="text"
-            placeholder="Ex.: Subsídios ou 2025/Prémios"
+            :placeholder="t('dialogs.createFolderPlaceholder')"
             class="field-input"
             autofocus
           >
         </div>
 
-        <!-- Renomear pasta -->
+        <!-- Rename folder -->
         <div v-else-if="activeDialog?.type === 'rename-folder'">
-          <label for="dlg-rename-folder" class="field-label">Novo nome da pasta</label>
+          <label for="dlg-rename-folder" class="field-label">{{ t('dialogs.renameFolderLabel') }}</label>
           <input
             id="dlg-rename-folder"
             v-model="folderNameValue"
@@ -364,17 +358,17 @@ async function handleSubmit() {
             autofocus
           >
           <p class="mt-1.5 text-xs" style="color: var(--text-secondary);">
-            Pasta atual: {{ activeDialog.folder.path }}
+            {{ t('dialogs.renameFolderCurrent', { path: activeDialog.folder.path }) }}
           </p>
         </div>
 
-        <!-- Eliminar pasta -->
+        <!-- Delete folder -->
         <div v-else-if="activeDialog?.type === 'delete-folder'" class="space-y-2 text-sm">
           <p style="color: var(--text-primary);">
-            Tem a certeza de que pretende eliminar a pasta <strong>{{ activeDialog.folder.path }}</strong>?
+            {{ t('dialogs.deleteFolderConfirm', { path: activeDialog.folder.path }) }}
           </p>
           <p class="text-xs" style="color: var(--text-secondary);">
-            Certifique-se de que não existem ficheiros importantes nesta pasta antes de continuar.
+            {{ t('dialogs.deleteFolderWarn') }}
           </p>
         </div>
       </form>
@@ -383,7 +377,7 @@ async function handleSubmit() {
     <template #footer>
       <div class="flex w-full items-center justify-end gap-2">
         <button type="button" class="btn-secondary" @click="closeDialog">
-          Cancelar
+          {{ t('common.cancel') }}
         </button>
         <button
           type="submit"
@@ -392,7 +386,7 @@ async function handleSubmit() {
           :class="{ 'btn-destructive': isDestructive }"
           :disabled="submitting"
         >
-          {{ submitting ? 'A guardar…' : isDestructive ? 'Eliminar' : 'Guardar' }}
+          {{ submitting ? t('common.saving') : isDestructive ? t('common.delete') : t('common.save') }}
         </button>
       </div>
     </template>

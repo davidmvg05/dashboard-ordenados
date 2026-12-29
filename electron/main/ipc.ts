@@ -1,9 +1,14 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { dialog, ipcMain, shell, type BrowserWindow } from 'electron'
+import { app, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
 import type {
+  AppBootstrapConfig,
+  AppLanguage,
   AppSettings,
+  ChangeVaultResult,
+  DeleteDocResult,
+  DeleteFolderResult,
   DocMetaUpdate,
   DocumentRecord,
   DocumentSource,
@@ -12,20 +17,28 @@ import type {
   ImportCommitItem,
   IpcResult,
   MoveResult,
+  OnboardingPayload,
   RoutingRule,
   UndoMoveToken,
+  UpdateStatus,
   VaultSnapshot,
 } from '../../shared/types'
+import {
+  isValidLanguage,
+  readAppConfig,
+  validateVaultRootPath,
+  writeAppConfig,
+} from './app-config'
 import { learnFromMove, routeDocument } from './folder-router'
 import { buildStandardFileName, parsePdfFile } from './pdf-parser'
-import type { VaultStore } from './store'
+import { migrateVaultDirectory, type VaultStore } from './store'
+import { checkForUpdates, getUpdateStatus, installUpdate } from './updater'
 import {
+  assertRealPathInsideRoot,
   buildFolderTree,
   computeFileSha256,
   copyOrMoveFileIntoVault,
   createVaultFolder,
-  deleteVaultFile,
-  deleteVaultFolder,
   flattenFolderPaths,
   moveVaultFile,
   normalizeRelativePath,
@@ -99,10 +112,215 @@ async function buildSnapshot(store: VaultStore): Promise<VaultSnapshot> {
   }
 }
 
+function assertLanguage(value: unknown): AppLanguage {
+  if (isValidLanguage(value)) {
+    return value
+  }
+  throw new Error('Idioma inválido.')
+}
+
+type TrashEntry =
+  | {
+      kind: 'folder'
+      folderPath: string
+      trashPath: string
+      hadDiskFolder: boolean
+      documents: DocumentRecord[]
+    }
+  | {
+      kind: 'doc'
+      doc: DocumentRecord
+      trashPath: string
+      hadDiskFile: boolean
+    }
+
+const TRASH_RETENTION_MS = 10 * 60 * 1000
+
+async function movePathSafe(srcPath: string, dstPath: string): Promise<void> {
+  await fs.mkdir(path.dirname(dstPath), { recursive: true })
+  try {
+    await fs.rename(srcPath, dstPath)
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | undefined)?.code
+    if (code !== 'EXDEV' && code !== 'EPERM') {
+      throw err
+    }
+    await fs.cp(srcPath, dstPath, { recursive: true, force: true })
+    await fs.rm(srcPath, { recursive: true, force: true })
+  }
+}
+
+async function moveToTrash(filesRoot: string, srcPath: string, trashPath: string): Promise<void> {
+  const realSrc = await assertRealPathInsideRoot(filesRoot, srcPath)
+  await movePathSafe(realSrc, trashPath)
+}
+
 export function registerIpcHandlers(
   store: VaultStore,
   getWindow: () => BrowserWindow | null,
+  userDataPath: string,
 ): void {
+  const trashMap = new Map<string, TrashEntry>()
+
+  const scheduleTrashCleanup = (undoId: string): void => {
+    const timer = setTimeout(() => {
+      trashMap.delete(undoId)
+      const entryDir = path.join(store.trashRoot, undoId)
+      void fs.rm(entryDir, { recursive: true, force: true }).catch(() => undefined)
+    }, TRASH_RETENTION_MS)
+    timer.unref?.()
+  }
+  // ---- App Bootstrap & Config ----
+  ipcMain.handle('app:getVersion', async (): Promise<string> => {
+    return app.getVersion()
+  })
+
+  ipcMain.handle('app:getBootstrap', async (): Promise<IpcResult<AppBootstrapConfig>> => {
+    try {
+      return ok(await readAppConfig(userDataPath))
+    } catch (err) {
+      return fail(err, 'Não foi possível ler a configuração da aplicação.')
+    }
+  })
+
+  ipcMain.handle(
+    'app:completeOnboarding',
+    async (
+      _event,
+      payload: unknown,
+    ): Promise<IpcResult<{ bootstrap: AppBootstrapConfig; snapshot: VaultSnapshot }>> => {
+      try {
+        if (!payload || typeof payload !== 'object') {
+          throw new Error('Dados de configuração inicial inválidos.')
+        }
+        const input = payload as OnboardingPayload
+        const language = assertLanguage(input.language)
+        if (input.theme !== 'light' && input.theme !== 'dark') {
+          throw new Error('Tema inválido.')
+        }
+
+        if (input.vaultRoot !== undefined && input.vaultRoot !== '') {
+          const targetRoot = validateVaultRootPath(input.vaultRoot)
+          const samePath =
+            process.platform === 'win32'
+              ? targetRoot.toLowerCase() === store.vaultRoot.toLowerCase()
+              : targetRoot === store.vaultRoot
+          if (!samePath) {
+            await migrateVaultDirectory(store.vaultRoot, targetRoot)
+            await store.switchVaultRoot(targetRoot)
+          }
+        }
+
+        const currentSettings = await store.readSettings()
+        await store.writeSettings({
+          ...currentSettings,
+          theme: input.theme,
+        })
+
+        const bootstrap = await writeAppConfig(userDataPath, {
+          language,
+          onboardingCompleted: true,
+          vaultRoot: store.vaultRoot,
+        })
+
+        return ok({
+          bootstrap,
+          snapshot: await buildSnapshot(store),
+        })
+      } catch (err) {
+        return fail(err, 'Não foi possível concluir a configuração inicial.')
+      }
+    },
+  )
+
+  ipcMain.handle(
+    'app:setLanguage',
+    async (_event, language: unknown): Promise<IpcResult<AppBootstrapConfig>> => {
+      try {
+        const validLanguage = assertLanguage(language)
+        const bootstrap = await writeAppConfig(userDataPath, { language: validLanguage })
+        return ok(bootstrap)
+      } catch (err) {
+        return fail(err, 'Não foi possível guardar o idioma.')
+      }
+    },
+  )
+
+  ipcMain.handle('app:pickVaultFolder', async (): Promise<IpcResult<string | null>> => {
+    try {
+      const win = getWindow()
+      const options: Electron.OpenDialogOptions = {
+        title: 'Selecionar pasta do cofre',
+        properties: ['openDirectory', 'createDirectory'],
+      }
+      const res = win
+        ? await dialog.showOpenDialog(win, options)
+        : await dialog.showOpenDialog(options)
+      if (res.canceled || !res.filePaths[0]) {
+        return ok(null)
+      }
+      return ok(validateVaultRootPath(res.filePaths[0]))
+    } catch (err) {
+      return fail(err, 'Não foi possível selecionar a pasta do cofre.')
+    }
+  })
+
+  ipcMain.handle(
+    'app:changeVaultFolder',
+    async (_event, targetPath: unknown): Promise<IpcResult<ChangeVaultResult>> => {
+      try {
+        const validatedTarget = validateVaultRootPath(targetPath)
+        const { migratedCount } = await migrateVaultDirectory(store.vaultRoot, validatedTarget)
+        await store.switchVaultRoot(validatedTarget)
+        const bootstrap = await writeAppConfig(userDataPath, { vaultRoot: store.vaultRoot })
+        const snapshot = await buildSnapshot(store)
+        return ok({
+          bootstrap,
+          snapshot,
+          migratedCount,
+        })
+      } catch (err) {
+        return fail(err, 'Não foi possível alterar a pasta do cofre.')
+      }
+    },
+  )
+
+  // ---- Updates ----
+  ipcMain.handle(
+    'updates:check',
+    async (_event, showNoUpdateDialog?: unknown): Promise<IpcResult<UpdateStatus>> => {
+      try {
+        const config = await readAppConfig(userDataPath)
+        const status = await checkForUpdates({
+          currentVersion: app.getVersion(),
+          language: config.language,
+          win: getWindow(),
+          showNoUpdateDialog: Boolean(showNoUpdateDialog),
+        })
+        return ok(status)
+      } catch (err) {
+        return fail(err, 'Não foi possível verificar atualizações.')
+      }
+    },
+  )
+
+  ipcMain.handle('updates:install', async (): Promise<IpcResult<void>> => {
+    try {
+      await installUpdate()
+      return ok(undefined)
+    } catch (err) {
+      return fail(err, 'Não foi possível abrir a página de atualização.')
+    }
+  })
+
+  ipcMain.handle('updates:getStatus', async (): Promise<IpcResult<UpdateStatus>> => {
+    try {
+      return ok(getUpdateStatus(app.getVersion()))
+    } catch (err) {
+      return fail(err, 'Não foi possível obter o estado das atualizações.')
+    }
+  })
+
   // ---- Vault & Folders ----
   ipcMain.handle('vault:list', async (): Promise<IpcResult<VaultSnapshot>> => {
     try {
@@ -162,25 +380,104 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('vault:deleteFolder', async (_event, folderPath: unknown) => {
-    try {
-      const safePath = normalizeRelativePath(
-        assertNonEmptyString(folderPath, 'Caminho da pasta'),
-        false,
-      )
-      await deleteVaultFolder(store.filesRoot, safePath)
+  ipcMain.handle(
+    'vault:deleteFolder',
+    async (_event, folderPath: unknown): Promise<IpcResult<DeleteFolderResult>> => {
+      try {
+        const safePath = normalizeRelativePath(
+          assertNonEmptyString(folderPath, 'Caminho da pasta'),
+          false,
+        )
+        const absFolder = resolveSafePath(store.filesRoot, safePath)
+        const undoId = `undo-${crypto.randomUUID()}`
+        const trashPath = path.join(store.trashRoot, undoId, 'payload')
 
-      const documents = await store.readIndex()
-      const prefix = `${safePath}/`
-      const remaining = documents.filter(
-        (doc) => doc.folderPath !== safePath && !doc.folderPath.startsWith(prefix),
-      )
-      await store.writeIndex(remaining)
-      return ok(await buildSnapshot(store))
-    } catch (err) {
-      return fail(err, 'Não foi possível eliminar a pasta.')
-    }
-  })
+        let hadDiskFolder = false
+        try {
+          const stat = await fs.lstat(absFolder)
+          if (stat.isSymbolicLink()) {
+            await fs.unlink(absFolder)
+          } else {
+            await moveToTrash(store.filesRoot, absFolder, trashPath)
+            hadDiskFolder = true
+          }
+        } catch (err) {
+          const code = (err as NodeJS.ErrnoException | undefined)?.code
+          if (code !== 'ENOENT') throw err
+        }
+
+        const documents = await store.readIndex()
+        const prefix = `${safePath}/`
+        const removedDocs: DocumentRecord[] = []
+        const remaining: DocumentRecord[] = []
+        for (const doc of documents) {
+          if (doc.folderPath === safePath || doc.folderPath.startsWith(prefix)) {
+            removedDocs.push(doc)
+          } else {
+            remaining.push(doc)
+          }
+        }
+
+        trashMap.set(undoId, {
+          kind: 'folder',
+          folderPath: safePath,
+          trashPath,
+          hadDiskFolder,
+          documents: removedDocs,
+        })
+        scheduleTrashCleanup(undoId)
+
+        await store.writeIndex(remaining)
+        return ok({ snapshot: await buildSnapshot(store), undoId })
+      } catch (err) {
+        return fail(err, 'Não foi possível eliminar a pasta.')
+      }
+    },
+  )
+
+  ipcMain.handle(
+    'vault:restoreDeleted',
+    async (_event, undoId: unknown): Promise<IpcResult<VaultSnapshot>> => {
+      try {
+        const id = assertNonEmptyString(undoId, 'ID de restauro')
+        const entry = trashMap.get(id)
+        if (!entry) {
+          throw new Error('Nothing to restore or recovery window expired.')
+        }
+
+        if (entry.kind === 'folder') {
+          if (entry.hadDiskFolder) {
+            const targetAbs = resolveSafePath(store.filesRoot, entry.folderPath)
+            await movePathSafe(entry.trashPath, targetAbs)
+          }
+          const documents = await store.readIndex()
+          const existingIds = new Set(documents.map((d) => d.id))
+          const restored = entry.documents.filter((d) => !existingIds.has(d.id))
+          if (restored.length > 0) {
+            await store.writeIndex([...restored, ...documents])
+          }
+        } else {
+          if (entry.hadDiskFile) {
+            const targetAbs = resolveSafePath(store.filesRoot, entry.doc.relativePath)
+            await movePathSafe(entry.trashPath, targetAbs)
+          }
+          const documents = await store.readIndex()
+          if (!documents.some((d) => d.id === entry.doc.id)) {
+            await store.writeIndex([entry.doc, ...documents])
+          }
+        }
+
+        trashMap.delete(id)
+        await fs
+          .rm(path.join(store.trashRoot, id), { recursive: true, force: true })
+          .catch(() => undefined)
+
+        return ok(await buildSnapshot(store))
+      } catch (err) {
+        return fail(err, 'Nothing to restore or recovery window expired.')
+      }
+    },
+  )
 
   ipcMain.handle('vault:openExternal', async (_event, docId: unknown): Promise<IpcResult<void>> => {
     try {
@@ -225,7 +522,7 @@ export function registerIpcHandlers(
       const id = assertNonEmptyString(docId, 'ID do documento')
       const doc = await store.findDocumentById(id)
       if (!doc) throw new Error('Documento não encontrado.')
-      // Garante que o caminho existe e é válido dentro do cofre
+      // Ensure path exists and stays inside the vault
       resolveSafePath(store.filesRoot, doc.relativePath)
       return ok(`app://doc/${encodeURIComponent(doc.id)}`)
     } catch (err) {
@@ -448,7 +745,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('doc:delete', async (_event, docId: unknown): Promise<IpcResult<void>> => {
+  ipcMain.handle('doc:delete', async (_event, docId: unknown): Promise<IpcResult<DeleteDocResult>> => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       const documents = await store.readIndex()
@@ -456,10 +753,35 @@ export function registerIpcHandlers(
       if (idx < 0) throw new Error('Documento não encontrado.')
       const doc = documents[idx]!
 
-      await deleteVaultFile(store.filesRoot, doc.relativePath)
+      const absFile = resolveSafePath(store.filesRoot, doc.relativePath)
+      const undoId = `undo-${crypto.randomUUID()}`
+      const trashPath = path.join(store.trashRoot, undoId, 'payload')
+
+      let hadDiskFile = false
+      try {
+        const stat = await fs.lstat(absFile)
+        if (stat.isSymbolicLink()) {
+          await fs.unlink(absFile)
+        } else {
+          await moveToTrash(store.filesRoot, absFile, trashPath)
+          hadDiskFile = true
+        }
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException | undefined)?.code
+        if (code !== 'ENOENT') throw err
+      }
+
+      trashMap.set(undoId, {
+        kind: 'doc',
+        doc,
+        trashPath,
+        hadDiskFile,
+      })
+      scheduleTrashCleanup(undoId)
+
       documents.splice(idx, 1)
       await store.writeIndex(documents)
-      return ok(undefined)
+      return ok({ undoId })
     } catch (err) {
       return fail(err, 'Não foi possível eliminar o documento.')
     }

@@ -1,14 +1,17 @@
+import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { app, BrowserWindow, Menu, nativeTheme, protocol } from 'electron'
+import { getDefaultVaultRoot, readAppConfig } from './app-config'
 import { registerIpcHandlers } from './ipc'
 import { VaultStore } from './store'
 import { assertRealPathInsideRoot, isPathInsideRoot, resolveSafePath } from './vault'
 
+app.setName('ORDENADOS')
 app.disableHardwareAcceleration()
 app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256 --optimize-for-size')
 
-// Registo do protocolo privilegiado antes de app.whenReady()
+// Register privileged app protocol before app.whenReady()
 protocol.registerSchemesAsPrivileged([
   {
     scheme: 'app',
@@ -58,7 +61,7 @@ function registerAppProtocol(store: VaultStore): void {
     try {
       const url = new URL(request.url)
 
-      // app://doc/<docId> -> serve PDF validado do cofre interno
+      // app://doc/<docId> -> serve validated PDF from the internal vault
       if (url.hostname === 'doc') {
         let docId: string
         try {
@@ -93,7 +96,7 @@ function registerAppProtocol(store: VaultStore): void {
         })
       }
 
-      // app://app/... ou app://-/... -> serve SPA estático de .output/public
+      // app://app/... or app://-/... -> serve static SPA from .output/public
       if (url.hostname === 'app' || url.hostname === '-') {
         let decodedPath: string
         try {
@@ -123,7 +126,7 @@ function registerAppProtocol(store: VaultStore): void {
             targetFile = path.join(targetFile, 'index.html')
           }
         } catch {
-          // Fallback SPA apenas para rotas sem extensão
+          // SPA fallback only for extensionless routes
           if (!path.extname(relPath)) {
             targetFile = path.join(staticRoot, 'index.html')
           } else {
@@ -174,6 +177,7 @@ function isAllowedNavigation(targetUrl: string): boolean {
 
 function createMainWindow(initialDark: boolean): BrowserWindow {
   const preloadPath = path.resolve(__dirname, '../preload/index.cjs')
+  const iconPath = path.resolve(app.getAppPath(), 'public', 'logo', 'logotipo.png')
 
   const win = new BrowserWindow({
     width: 1280,
@@ -181,7 +185,8 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
     minWidth: 380,
     minHeight: 600,
     show: false,
-    title: 'Dashboard de Ordenados',
+    title: 'ORDENADOS',
+    ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     backgroundColor: initialDark ? '#0A0A0A' : '#FFFFFF',
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
@@ -203,10 +208,10 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
     },
   })
 
-  // Remove a barra de menu nativa (File, Edit, View, Window)
+  // Remove native menu bar (File, Edit, View, Window)
   win.removeMenu()
 
-  // Bloqueia navegação externa e popups não autorizados
+  // Block unauthorized external navigation and popups
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (event, url) => {
     if (!isAllowedNavigation(url)) {
@@ -235,12 +240,19 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
-  const vaultRoot = path.join(app.getPath('userData'), 'vault')
-  const store = new VaultStore(vaultRoot)
-  await store.init()
+  const userDataPath = app.getPath('userData')
+  const appConfig = await readAppConfig(userDataPath)
+  let store = new VaultStore(appConfig.vaultRoot)
+  try {
+    await store.init()
+  } catch {
+    console.warn('[main] Cofre configurado indisponível; a usar pasta por defeito.')
+    store = new VaultStore(getDefaultVaultRoot(userDataPath))
+    await store.init()
+  }
 
   registerAppProtocol(store)
-  registerIpcHandlers(store, () => mainWindow)
+  registerIpcHandlers(store, () => mainWindow, userDataPath)
 
   const settings = await store.readSettings()
   const initialDark =

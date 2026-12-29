@@ -1,5 +1,7 @@
 import type {
+  AppBootstrapConfig,
   AppSettings,
+  ChangeVaultResult,
   DocMetaUpdate,
   DocumentRecord,
   DocumentSource,
@@ -8,8 +10,10 @@ import type {
   ImportCommitItem,
   LearnedRoutingRule,
   MoveResult,
+  OnboardingPayload,
   RoutingRule,
   UndoMoveToken,
+  UpdateStatus,
   VaultSnapshot
 } from '#shared/types'
 
@@ -87,9 +91,17 @@ function flattenFolderNodes(nodes: FolderNode[]): FolderNode[] {
 export function useVault() {
   const toast = useToast()
   const { setTheme } = useTheme()
+  const { t, setLanguage } = useI18n()
   const openSearch = useState<boolean>('vault:openSearch', () => false)
 
   const snapshot = useState<VaultSnapshot | null>('vault:snapshot', () => null)
+  const bootstrap = useState<AppBootstrapConfig | null>('vault:bootstrap', () => null)
+  const appVersion = useState<string>('vault:appVersion', () => '0.1.0')
+  const updateStatus = useState<UpdateStatus>('vault:updateStatus', () => ({
+    state: 'idle',
+    currentVersion: '0.1.0'
+  }))
+  const onboardingOpen = useState<boolean>('vault:onboardingOpen', () => false)
   const browserRules = useState<RoutingRule[]>('vault:browserRules', () => [])
   const loading = useState<boolean>('vault:loading', () => false)
   const error = useState<string | null>('vault:error', () => null)
@@ -108,6 +120,9 @@ export function useVault() {
   )
   const learnedRules = computed<LearnedRoutingRule[]>(() => snapshot.value?.learnedRules ?? [])
   const settings = computed<AppSettings>(() => snapshot.value?.settings ?? DEFAULT_SETTINGS)
+  const vaultRoot = computed<string>(
+    () => bootstrap.value?.vaultRoot || snapshot.value?.vaultRoot || ''
+  )
   const flatFolders = computed<FolderNode[]>(() => flattenFolderNodes(folders.value))
   const selectedDoc = computed<DocumentRecord | null>(
     () => documents.value.find((doc) => doc.id === selectedDocId.value) ?? null
@@ -116,7 +131,7 @@ export function useVault() {
   function reportError(message: string): void {
     error.value = message
     toast.add({
-      title: 'Ocorreu um erro',
+      title: t('common.errorTitle'),
       description: message,
       icon: 'i-lucide-alert-circle'
     })
@@ -142,7 +157,7 @@ export function useVault() {
       applySnapshot(res.data)
       return res.data
     } catch {
-      reportError('Não foi possível carregar o cofre de documentos.')
+      reportError(t('toasts.vaultLoadError'))
       return null
     } finally {
       loading.value = false
@@ -158,9 +173,169 @@ export function useVault() {
       return
     }
 
-    const loaded = await refresh()
+    const [bootstrapRes, versionRes, loaded] = await Promise.all([
+      window.api.app?.getBootstrap ? window.api.app.getBootstrap() : Promise.resolve(null),
+      window.api.app?.getVersion ? window.api.app.getVersion() : Promise.resolve(null),
+      refresh()
+    ])
+
+    if (typeof versionRes === 'string' && versionRes.trim()) {
+      appVersion.value = versionRes.trim()
+      updateStatus.value = {
+        ...updateStatus.value,
+        currentVersion: versionRes.trim()
+      }
+    }
+
+    if (bootstrapRes && bootstrapRes.ok) {
+      bootstrap.value = bootstrapRes.data
+      setLanguage(bootstrapRes.data.language, false)
+      if (!bootstrapRes.data.onboardingCompleted) {
+        onboardingOpen.value = true
+      }
+    }
+
     if (loaded?.settings?.theme) {
       setTheme(loaded.settings.theme, false)
+    }
+  }
+
+  async function completeOnboarding(payload: OnboardingPayload): Promise<boolean> {
+    if (!import.meta.client || !window.api?.app?.completeOnboarding) {
+      setLanguage(payload.language, false)
+      setTheme(payload.theme, false)
+      onboardingOpen.value = false
+      return true
+    }
+
+    loading.value = true
+    error.value = null
+    try {
+      const res = await window.api.app.completeOnboarding(payload)
+      if (!res.ok) {
+        reportError(res.error)
+        return false
+      }
+      bootstrap.value = res.data.bootstrap
+      applySnapshot(res.data.snapshot)
+      setLanguage(res.data.bootstrap.language, false)
+      setTheme(res.data.snapshot.settings.theme, false)
+      onboardingOpen.value = false
+      return true
+    } catch {
+      reportError(t('dialogs.genericError'))
+      return false
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function pickVaultFolder(): Promise<string | null> {
+    if (!import.meta.client || !window.api?.app?.pickVaultFolder) {
+      toast.add({
+        title: t('common.desktopOnly'),
+        description: t('common.desktopOnlyDesc'),
+        icon: 'i-lucide-info'
+      })
+      return null
+    }
+    try {
+      const res = await window.api.app.pickVaultFolder()
+      if (!res.ok) {
+        reportError(res.error)
+        return null
+      }
+      return res.data
+    } catch {
+      reportError(t('toasts.vaultPickError'))
+      return null
+    }
+  }
+
+  async function changeVaultFolder(targetPath: string): Promise<ChangeVaultResult | null> {
+    if (!import.meta.client || !window.api?.app?.changeVaultFolder) return null
+    loading.value = true
+    error.value = null
+    try {
+      const res = await window.api.app.changeVaultFolder(targetPath)
+      if (!res.ok) {
+        reportError(res.error)
+        return null
+      }
+      bootstrap.value = res.data.bootstrap
+      applySnapshot(res.data.snapshot)
+      toast.add({
+        title: t('profile.folderChangedTitle'),
+        description: res.data.migratedCount > 0
+          ? t('profile.folderChangedMigrated', {
+              count: res.data.migratedCount,
+              path: res.data.bootstrap.vaultRoot
+            })
+          : t('profile.folderChangedDesc', { path: res.data.bootstrap.vaultRoot }),
+        icon: 'i-lucide-check'
+      })
+      return res.data
+    } catch {
+      reportError(t('toasts.vaultChangeError'))
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function checkForUpdates(showNoUpdateDialog = true): Promise<UpdateStatus | null> {
+    if (!import.meta.client || !window.api?.updates?.check) return null
+    updateStatus.value = {
+      ...updateStatus.value,
+      state: 'checking',
+      currentVersion: appVersion.value
+    }
+    try {
+      const res = await window.api.updates.check(showNoUpdateDialog)
+      if (!res.ok) {
+        updateStatus.value = {
+          state: 'error',
+          currentVersion: appVersion.value,
+          message: res.error
+        }
+        toast.add({
+          title: t('toasts.updateErrorTitle'),
+          description: res.error,
+          icon: 'i-lucide-alert-circle'
+        })
+        return updateStatus.value
+      }
+      updateStatus.value = res.data
+      if (res.data.state === 'available' && res.data.availableVersion) {
+        toast.add({
+          title: t('toasts.updateAvailableTitle'),
+          description: t('toasts.updateAvailableDesc', { version: res.data.availableVersion }),
+          icon: 'i-lucide-download'
+        })
+      }
+      return res.data
+    } catch {
+      updateStatus.value = {
+        state: 'error',
+        currentVersion: appVersion.value
+      }
+      toast.add({
+        title: t('toasts.updateErrorTitle'),
+        icon: 'i-lucide-alert-circle'
+      })
+      return updateStatus.value
+    }
+  }
+
+  async function installUpdate(): Promise<void> {
+    if (!import.meta.client || !window.api?.updates?.install) return
+    try {
+      const res = await window.api.updates.install()
+      if (!res.ok) {
+        reportError(res.error)
+      }
+    } catch {
+      reportError(t('toasts.updateInstallError'))
     }
   }
 
@@ -203,7 +378,7 @@ export function useVault() {
           if (row) {
             row.status = 'error'
             row.percent = 100
-            row.errorMessage = 'Não foi possível ler o ficheiro PDF.'
+            row.errorMessage = t('importModal.readError')
           }
           continue
         }
@@ -220,7 +395,7 @@ export function useVault() {
           if (row) {
             row.status = 'duplicate'
             row.percent = 100
-            row.errorMessage = 'Duplicado já existente no cofre.'
+            row.errorMessage = t('importModal.duplicateDesc')
           }
           continue
         }
@@ -267,7 +442,7 @@ export function useVault() {
       importCandidates.value = [...collected]
       return collected
     } catch {
-      reportError('Não foi possível importar os ficheiros PDF selecionados.')
+      reportError(t('importModal.importBatchError'))
       return collected
     } finally {
       loading.value = false
@@ -277,8 +452,8 @@ export function useVault() {
   async function selectFilesAndAnalyze(): Promise<ImportCandidate[]> {
     if (!import.meta.client || !window.api) {
       toast.add({
-        title: 'Disponível na app desktop',
-        description: 'A importação de PDFs requer a aplicação Electron.',
+        title: t('common.desktopOnly'),
+        description: t('common.desktopOnlyDesc'),
         icon: 'i-lucide-info'
       })
       return []
@@ -309,13 +484,15 @@ export function useVault() {
       importModalOpen.value = false
       importCandidates.value = []
       toast.add({
-        title: items.length === 1 ? 'Folha importada' : `${items.length} folhas importadas`,
-        description: 'Os ficheiros foram organizados no cofre local.',
+        title: items.length === 1
+          ? t('importModal.importedOne')
+          : t('importModal.importedMany', { count: items.length }),
+        description: t('importModal.importedDesc'),
         icon: 'i-lucide-check'
       })
       return true
     } catch {
-      reportError('Não foi possível concluir a importação dos PDFs.')
+      reportError(t('toasts.importCommitError'))
       return false
     } finally {
       loading.value = false
@@ -339,7 +516,7 @@ export function useVault() {
       snapshot.value = { ...snapshot.value, folders: res.data }
     }
     toast.add({
-      title: 'Pasta criada',
+      title: t('toasts.folderCreated'),
       description: folderPath,
       icon: 'i-lucide-folder-plus'
     })
@@ -355,9 +532,24 @@ export function useVault() {
     }
     applySnapshot(res.data)
     toast.add({
-      title: 'Pasta renomeada',
+      title: t('toasts.folderRenamed'),
       description: newName,
       icon: 'i-lucide-check'
+    })
+    return true
+  }
+
+  async function restoreDeleted(undoId: string): Promise<boolean> {
+    if (!import.meta.client || !window.api?.vault?.restoreDeleted) return false
+    const res = await window.api.vault.restoreDeleted(undoId)
+    if (!res.ok) {
+      reportError(res.error)
+      return false
+    }
+    applySnapshot(res.data)
+    toast.add({
+      title: t('toasts.restored'),
+      icon: 'i-lucide-undo-2'
     })
     return true
   }
@@ -369,11 +561,26 @@ export function useVault() {
       reportError(res.error)
       return false
     }
-    applySnapshot(res.data)
+    applySnapshot(res.data.snapshot)
+    const { undoId } = res.data
     toast.add({
-      title: 'Pasta eliminada',
+      title: t('toasts.folderDeleted'),
       description: folderPath,
-      icon: 'i-lucide-trash-2'
+      icon: 'i-lucide-trash-2',
+      orientation: 'horizontal',
+      close: false,
+      duration: 8000,
+      actions: [
+        {
+          icon: 'i-lucide-undo-2',
+          color: 'neutral',
+          variant: 'ghost',
+          size: 'sm',
+          onClick: () => {
+            void restoreDeleted(undoId)
+          }
+        }
+      ]
     })
     return true
   }
@@ -387,7 +594,7 @@ export function useVault() {
     }
     await refresh()
     toast.add({
-      title: 'Ficheiro renomeado',
+      title: t('toasts.fileRenamed'),
       description: res.data.fileName,
       icon: 'i-lucide-check'
     })
@@ -403,8 +610,8 @@ export function useVault() {
     }
     applySnapshot(res.data)
     toast.add({
-      title: 'Movimento anulado',
-      description: 'O ficheiro e a regra foram restaurados.',
+      title: t('toasts.moveUndone'),
+      description: t('toasts.moveUndoneDesc'),
       icon: 'i-lucide-undo-2'
     })
     return true
@@ -425,12 +632,12 @@ export function useVault() {
     const { learnedRule, undoToken } = res.data
     if (learnedRule) {
       toast.add({
-        title: 'Regra de encaminhamento aprendida',
-        description: `PDFs semelhantes serão sugeridos para "${targetFolder}".`,
+        title: t('toasts.learnedRuleTitle'),
+        description: t('toasts.learnedRuleDesc', { folder: targetFolder }),
         icon: 'i-lucide-sparkles',
         actions: [
           {
-            label: 'Anular',
+            label: t('toasts.undo'),
             onClick: () => {
               void undoMove(undoToken)
             }
@@ -439,12 +646,12 @@ export function useVault() {
       })
     } else {
       toast.add({
-        title: 'Ficheiro movido',
-        description: `Movido para "${targetFolder}".`,
+        title: t('toasts.fileMoved'),
+        description: t('toasts.fileMovedDesc', { folder: targetFolder }),
         icon: 'i-lucide-folder-input',
         actions: [
           {
-            label: 'Anular',
+            label: t('toasts.undo'),
             onClick: () => {
               void undoMove(undoToken)
             }
@@ -467,7 +674,7 @@ export function useVault() {
     }
     await refresh()
     toast.add({
-      title: 'Metadados atualizados',
+      title: t('toasts.metaUpdated'),
       description: res.data.fileName,
       icon: 'i-lucide-check'
     })
@@ -481,14 +688,29 @@ export function useVault() {
       reportError(res.error)
       return false
     }
+    const { undoId } = res.data
     if (selectedDocId.value === docId) {
       selectedDocId.value = null
     }
     await refresh()
     toast.add({
-      title: 'Folha eliminada',
-      description: 'O ficheiro foi removido do cofre local.',
-      icon: 'i-lucide-trash-2'
+      title: t('toasts.fileDeleted'),
+      description: t('toasts.fileDeletedDesc'),
+      icon: 'i-lucide-trash-2',
+      orientation: 'horizontal',
+      close: false,
+      duration: 8000,
+      actions: [
+        {
+          icon: 'i-lucide-undo-2',
+          color: 'neutral',
+          variant: 'ghost',
+          size: 'sm',
+          onClick: () => {
+            void restoreDeleted(undoId)
+          }
+        }
+      ]
     })
     return true
   }
@@ -535,7 +757,7 @@ export function useVault() {
       browserRules.value = list
       saveBrowserRules(list)
       toast.add({
-        title: 'Regra guardada',
+        title: t('toasts.ruleSaved'),
         description: rule.name,
         icon: 'i-lucide-check'
       })
@@ -550,7 +772,7 @@ export function useVault() {
       snapshot.value = { ...snapshot.value, rules: res.data }
     }
     toast.add({
-      title: 'Regra guardada',
+      title: t('toasts.ruleSaved'),
       description: rule.name,
       icon: 'i-lucide-check'
     })
@@ -564,7 +786,7 @@ export function useVault() {
       browserRules.value = next
       saveBrowserRules(next)
       toast.add({
-        title: 'Regra eliminada',
+        title: t('toasts.ruleDeleted'),
         icon: 'i-lucide-trash-2'
       })
       return true
@@ -578,7 +800,7 @@ export function useVault() {
       snapshot.value = { ...snapshot.value, rules: res.data }
     }
     toast.add({
-      title: 'Regra eliminada',
+      title: t('toasts.ruleDeleted'),
       icon: 'i-lucide-trash-2'
     })
     return true
@@ -595,7 +817,7 @@ export function useVault() {
       snapshot.value = { ...snapshot.value, learnedRules: res.data }
     }
     toast.add({
-      title: 'Regra aprendida removida',
+      title: t('toasts.learnedRuleDeleted'),
       icon: 'i-lucide-trash-2'
     })
     return true
@@ -615,7 +837,7 @@ export function useVault() {
       setTheme(patch.theme, false)
     }
     toast.add({
-      title: 'Definições guardadas',
+      title: t('toasts.settingsSaved'),
       icon: 'i-lucide-check'
     })
     return true
@@ -631,6 +853,11 @@ export function useVault() {
 
   return {
     snapshot,
+    bootstrap,
+    appVersion,
+    updateStatus,
+    onboardingOpen,
+    vaultRoot,
     documents,
     folders,
     rules,
@@ -649,6 +876,11 @@ export function useVault() {
     activeDialog,
     refresh,
     init,
+    completeOnboarding,
+    pickVaultFolder,
+    changeVaultFolder,
+    checkForUpdates,
+    installUpdate,
     selectFilesAndAnalyze,
     analyzePaths,
     commitImport,
@@ -656,6 +888,7 @@ export function useVault() {
     createFolder,
     renameFolder,
     deleteFolder,
+    restoreDeleted,
     renameDoc,
     moveDoc,
     undoMove,

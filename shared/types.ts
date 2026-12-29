@@ -144,12 +144,71 @@ export interface RulesListResult {
   learnedRules: LearnedRoutingRule[]
 }
 
+export type AppLanguage = 'de' | 'en' | 'es' | 'fr' | 'pt'
+
+export interface AppBootstrapConfig {
+  vaultRoot: string
+  defaultVaultRoot: string
+  language: AppLanguage
+  onboardingCompleted: boolean
+}
+
+export type UpdateState =
+  | 'idle'
+  | 'checking'
+  | 'available'
+  | 'not-available'
+  | 'error'
+
+export interface UpdateStatus {
+  state: UpdateState
+  currentVersion: string
+  availableVersion?: string
+  releaseUrl?: string
+  message?: string
+}
+
+export interface OnboardingPayload {
+  language: AppLanguage
+  theme: 'light' | 'dark'
+  vaultRoot?: string
+}
+
+export interface ChangeVaultResult {
+  bootstrap: AppBootstrapConfig
+  snapshot: VaultSnapshot
+  migratedCount: number
+}
+
+export interface DeleteFolderResult {
+  snapshot: VaultSnapshot
+  undoId: string
+}
+
+export interface DeleteDocResult {
+  undoId: string
+}
+
 export interface DesktopApi {
+  app: {
+    getVersion: () => Promise<string>
+    getBootstrap: () => Promise<IpcResult<AppBootstrapConfig>>
+    completeOnboarding: (payload: OnboardingPayload) => Promise<IpcResult<{ bootstrap: AppBootstrapConfig; snapshot: VaultSnapshot }>>
+    setLanguage: (language: AppLanguage) => Promise<IpcResult<AppBootstrapConfig>>
+    pickVaultFolder: () => Promise<IpcResult<string | null>>
+    changeVaultFolder: (targetPath: string) => Promise<IpcResult<ChangeVaultResult>>
+  }
+  updates: {
+    check: (showNoUpdateDialog?: boolean) => Promise<IpcResult<UpdateStatus>>
+    install: () => Promise<IpcResult<void>>
+    getStatus: () => Promise<IpcResult<UpdateStatus>>
+  }
   vault: {
     list: () => Promise<IpcResult<VaultSnapshot>>
     createFolder: (folderPath: string) => Promise<IpcResult<FolderNode[]>>
     renameFolder: (oldPath: string, newName: string) => Promise<IpcResult<VaultSnapshot>>
-    deleteFolder: (folderPath: string) => Promise<IpcResult<VaultSnapshot>>
+    deleteFolder: (folderPath: string) => Promise<IpcResult<DeleteFolderResult>>
+    restoreDeleted: (undoId: string) => Promise<IpcResult<VaultSnapshot>>
     openExternal: (docId: string) => Promise<IpcResult<void>>
     revealInFolder: (docId: string) => Promise<IpcResult<void>>
     openVaultFolder: () => Promise<IpcResult<void>>
@@ -160,7 +219,7 @@ export interface DesktopApi {
     move: (docId: string, targetFolder: string, learnRule?: boolean) => Promise<IpcResult<MoveResult>>
     undoMove: (token: UndoMoveToken) => Promise<IpcResult<VaultSnapshot>>
     updateMeta: (docId: string, patch: DocMetaUpdate) => Promise<IpcResult<DocumentRecord>>
-    delete: (docId: string) => Promise<IpcResult<void>>
+    delete: (docId: string) => Promise<IpcResult<DeleteDocResult>>
   }
   import: {
     selectFiles: () => Promise<IpcResult<string[]>>

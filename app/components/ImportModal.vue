@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const { t } = useI18n()
 const {
   importModalOpen,
   importCandidates,
@@ -22,15 +23,15 @@ function close() {
 <template>
   <UModal
     v-model:open="importModalOpen"
-    title="Importação de PDFs"
-    description="Os ficheiros são analisados e organizados automaticamente no cofre local."
-    :ui="{ content: 'max-w-xl' }"
+    :title="t('importModal.title')"
+    :description="t('importModal.description')"
+    :ui="{ content: 'max-w-xl divide-y-0', header: 'border-0 pb-2', body: 'border-0 py-3', footer: 'border-0 pt-2' }"
     :dismissible="!loading"
   >
     <template #body>
       <div class="space-y-2.5" role="status" aria-live="polite">
         <p v-if="importProgress.length === 0" class="text-sm py-6 text-center" style="color: var(--text-secondary);">
-          Nenhum ficheiro em processamento.
+          {{ t('importModal.empty') }}
         </p>
 
         <div
@@ -42,22 +43,22 @@ function close() {
             <span class="truncate font-medium" style="color: var(--text-primary);">{{ prog.fileName }}</span>
             <span class="inline-flex items-center gap-1.5 shrink-0 tabular-nums" style="color: var(--text-secondary);">
               <template v-if="prog.status === 'pending'">
-                <span>Em fila</span>
+                <span>{{ t('importModal.statusPending') }}</span>
               </template>
               <template v-else-if="prog.status === 'reading' || prog.status === 'importing'">
-                <span>A processar…</span>
+                <span>{{ t('importModal.statusProcessing') }}</span>
               </template>
               <template v-else-if="prog.status === 'done'">
                 <UIcon name="i-lucide-check" class="size-3.5" style="color: var(--text-primary);" aria-hidden="true" />
-                <span style="color: var(--text-primary);">Importado com êxito</span>
+                <span style="color: var(--text-primary);">{{ t('importModal.statusDone') }}</span>
               </template>
               <template v-else-if="prog.status === 'duplicate'">
                 <UIcon name="i-lucide-info" class="size-3.5" aria-hidden="true" />
-                <span>Duplicado</span>
+                <span>{{ t('importModal.statusDuplicate') }}</span>
               </template>
               <template v-else-if="prog.status === 'error'">
                 <UIcon name="i-lucide-x-circle" class="size-3.5" style="color: var(--text-primary);" aria-hidden="true" />
-                <span style="color: var(--text-primary);">Erro</span>
+                <span style="color: var(--text-primary);">{{ t('importModal.statusError') }}</span>
               </template>
             </span>
           </div>
@@ -93,7 +94,7 @@ function close() {
           :disabled="loading"
           @click="close"
         >
-          Concluir
+          {{ t('importModal.done') }}
         </button>
       </div>
     </template>

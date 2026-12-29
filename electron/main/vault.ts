@@ -4,19 +4,19 @@ import fsp from 'node:fs/promises'
 import path from 'node:path'
 import type { DocumentRecord, FolderNode } from '../../shared/types'
 
-export const MONTH_NAMES_PT: readonly string[] = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
+export const MONTH_NAMES_EN: readonly string[] = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ]
 
 const WINDOWS_RESERVED_NAMES = new Set([
@@ -44,14 +44,14 @@ const WINDOWS_RESERVED_NAMES = new Set([
   'LPT9',
 ])
 
-export function getMonthNamePt(month: number): string {
+export function getMonthNameEn(month: number): string {
   const index = Math.max(1, Math.min(12, Math.trunc(month))) - 1
-  return MONTH_NAMES_PT[index] ?? 'Janeiro'
+  return MONTH_NAMES_EN[index] ?? 'January'
 }
 
 export function formatMonthFolder(month: number): string {
   const m = Math.max(1, Math.min(12, Math.trunc(month)))
-  return `${String(m).padStart(2, '0')}-${getMonthNamePt(m)}`
+  return `${String(m).padStart(2, '0')}-${getMonthNameEn(m)}`
 }
 
 export function normalizeRelativePath(input: string, allowEmpty = false): string {
@@ -148,7 +148,7 @@ export function sanitizeFileName(rawName: string): string {
     : cleaned
 
   let stem = withoutExt.replace(/[. ]+$/g, '')
-  if (!stem) stem = 'documento'
+  if (!stem) stem = 'document'
   if (WINDOWS_RESERVED_NAMES.has(stem.toUpperCase())) {
     stem = `${stem}_doc`
   }
@@ -238,7 +238,7 @@ export async function copyOrMoveFileIntoVault(
       try {
         await fsp.unlink(sourcePath)
       } catch {
-        // Ignora erro ao remover origem após cópia bem-sucedida
+        // Ignore error when removing source file after successful copy
       }
     }
   } else {
@@ -440,7 +440,7 @@ function sortFolderNodes(nodes: FolderNode[]): void {
     if (a.kind === 'month') return -1
     if (b.kind === 'month') return 1
 
-    return a.name.localeCompare(b.name, 'pt-PT', { sensitivity: 'base' })
+    return a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
   })
 
   for (const node of nodes) {
@@ -461,7 +461,7 @@ export async function buildFolderTree(
     try {
       folderSet.add(normalizeRelativePath(rel, false))
     } catch {
-      // Ignora pastas com nomes inválidos
+      // Ignore folders with invalid names
     }
   }
 
@@ -477,7 +477,7 @@ export async function buildFolderTree(
         folderSet.add(acc)
       }
     } catch {
-      // Ignora registos com caminho inválido
+      // Ignore records with invalid paths
     }
   }
 
@@ -511,7 +511,7 @@ export async function buildFolderTree(
     }
   }
 
-  // Acumula contagens nos nós pai (ex.: pasta do ano mostra o total do ano)
+  // Roll up counts into parent nodes (e.g. year folder shows total for the year)
   const rollup = (node: FolderNode): number => {
     let total = node.count
     if (node.children) {

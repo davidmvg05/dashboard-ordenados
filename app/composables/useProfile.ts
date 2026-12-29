@@ -12,8 +12,8 @@ const DEFAULT_PROFILE: UserProfile = {
 }
 
 export async function compressAvatarFile(file: File, maxSize = 256): Promise<string> {
-  if (!['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type)) {
-    throw new Error('Formato inválido. Utilize PNG, JPG, GIF ou WebP.')
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    throw new Error('Formato inválido. Utilize JPG, PNG ou WebP.')
   }
   if (file.size > 10 * 1024 * 1024) {
     throw new Error('A imagem deve ter no máximo 10 MB.')
@@ -48,7 +48,7 @@ export async function compressAvatarFile(file: File, maxSize = 256): Promise<str
 
   ctx.drawImage(img, 0, 0, width, height)
 
-  // Reduz automaticamente o tamanho final (WebP preferencial, fallback JPEG)
+  // Automatically shrink output size (prefer WebP, fallback to JPEG)
   const webp = canvas.toDataURL('image/webp', 0.82)
   if (webp.startsWith('data:image/webp')) return webp
   return canvas.toDataURL('image/jpeg', 0.82)

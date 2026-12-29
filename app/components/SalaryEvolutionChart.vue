@@ -1,20 +1,4 @@
 <script lang="ts">
-const MONTHS_SHORT = [
-  'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
-  'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'
-]
-
-const eurFormatter = new Intl.NumberFormat('pt-PT', {
-  style: 'currency',
-  currency: 'EUR',
-  maximumFractionDigits: 0
-})
-
-const eurExact = new Intl.NumberFormat('pt-PT', {
-  style: 'currency',
-  currency: 'EUR'
-})
-
 const SVG_W = 920
 const SVG_H = 220
 const PAD = { top: 16, right: 16, bottom: 28, left: 54 }
@@ -29,6 +13,8 @@ const props = defineProps<{
   documents: DocumentRecord[]
 }>()
 
+const { t, monthsShort, formatCurrency } = useI18n()
+
 interface ChartPoint {
   key: string
   label: string
@@ -39,6 +25,7 @@ interface ChartPoint {
 }
 
 const points = computed<ChartPoint[]>(() => {
+  const shortNames = monthsShort.value
   const buckets = new Map<string, ChartPoint>()
   for (const doc of props.documents) {
     const hasNet = typeof doc.netAmount === 'number' && Number.isFinite(doc.netAmount)
@@ -49,7 +36,7 @@ const points = computed<ChartPoint[]>(() => {
     const key = `${doc.year}-${mm}`
     const existing = buckets.get(key) ?? {
       key,
-      label: `${MONTHS_SHORT[doc.month - 1] ?? mm} ${String(doc.year).slice(-2)}`,
+      label: `${shortNames[doc.month - 1] ?? mm} ${String(doc.year).slice(-2)}`,
       net: 0,
       gross: 0,
       hasNet: false,
@@ -124,43 +111,43 @@ const hoveredPoint = computed(() =>
   <div class="chart-card">
     <div class="chart-header">
       <div>
-        <h2 class="chart-title">Evolução do ordenado</h2>
-        <p class="chart-subtitle">Soma mensal dos valores lidos nos PDFs importados.</p>
+        <h2 class="chart-title">{{ t('chart.title') }}</h2>
+        <p class="chart-subtitle">{{ t('chart.subtitle') }}</p>
       </div>
-      <div class="chart-legend" aria-label="Legenda do gráfico">
+      <div class="chart-legend" :aria-label="t('chart.legendAria')">
         <span class="legend-item">
           <span class="legend-line legend-net" aria-hidden="true" />
-          <span>Líquido</span>
+          <span>{{ t('chart.net') }}</span>
         </span>
         <span class="legend-item">
           <span class="legend-line legend-gross" aria-hidden="true" />
-          <span>Bruto</span>
+          <span>{{ t('chart.gross') }}</span>
         </span>
       </div>
     </div>
 
     <div v-if="points.length === 0" class="chart-empty">
-      <p class="chart-empty-title">Sem valores salariais registados</p>
+      <p class="chart-empty-title">{{ t('chart.emptyTitle') }}</p>
       <p class="chart-empty-text">
-        Ao importar recibos em PDF, os valores líquido e bruto serão somados aqui por mês.
+        {{ t('chart.emptyText') }}
       </p>
     </div>
 
     <div v-else class="chart-body">
       <div v-if="hoveredPoint" class="chart-tooltip tabular-nums">
         <span class="font-medium">{{ hoveredPoint.label }}</span>
-        <span v-if="hoveredPoint.hasNet">Líquido: {{ eurExact.format(hoveredPoint.net) }}</span>
-        <span v-if="hoveredPoint.hasGross">Bruto: {{ eurExact.format(hoveredPoint.gross) }}</span>
+        <span v-if="hoveredPoint.hasNet">{{ t('chart.net') }}: {{ formatCurrency(hoveredPoint.net, true) }}</span>
+        <span v-if="hoveredPoint.hasGross">{{ t('chart.gross') }}: {{ formatCurrency(hoveredPoint.gross, true) }}</span>
       </div>
 
       <svg
         :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
         class="chart-svg"
         role="img"
-        aria-label="Gráfico de evolução mensal do salário líquido e bruto"
+        :aria-label="t('chart.svgAria')"
         @mouseleave="hoveredIndex = null"
       >
-        <!-- Grelha horizontal discreta -->
+        <!-- Subtle horizontal grid -->
         <g v-for="tick in yTicks" :key="tick.y">
           <line
             :x1="PAD.left"
@@ -178,11 +165,11 @@ const hoveredPoint = computed(() =>
             font-size="10"
             class="tabular-nums"
           >
-            {{ eurFormatter.format(tick.value) }}
+            {{ formatCurrency(tick.value, false) }}
           </text>
         </g>
 
-        <!-- Linha Salário Bruto (tracejada) -->
+        <!-- Gross salary line (dashed) -->
         <polyline
           v-if="grossLine"
           :points="grossLine"
@@ -194,7 +181,7 @@ const hoveredPoint = computed(() =>
           stroke-linejoin="round"
         />
 
-        <!-- Linha Salário Líquido (sólida) -->
+        <!-- Net salary line (solid) -->
         <polyline
           v-if="netLine"
           :points="netLine"
@@ -205,7 +192,7 @@ const hoveredPoint = computed(() =>
           stroke-linejoin="round"
         />
 
-        <!-- Pontos interativos e rótulos do eixo X -->
+        <!-- Interactive points and X-axis labels -->
         <g v-for="(p, i) in plottedPoints" :key="p.key">
           <circle
             v-if="p.hasGross"

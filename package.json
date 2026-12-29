@@ -1,9 +1,10 @@
 {
   "name": "dashboard-de-ordenados",
+  "productName": "ORDENADOS",
   "private": true,
   "version": "0.1.0",
   "author": "TSDT Farmácia Hospitalar",
-  "description": "Aplicação desktop local para gerir e organizar folhas de ordenado",
+  "description": "Local desktop application to manage and organize payslips",
   "main": "dist-electron/main/index.cjs",
   "scripts": {
     "dev": "nuxt dev",
@@ -16,6 +17,8 @@
     "test:core": "esbuild tests/core.test.ts --bundle --platform=node --format=cjs --external:pdfjs-dist --outfile=.tmp-tests/core.test.cjs && node --test .tmp-tests/core.test.cjs && node -e \"require('node:fs').rmSync('.tmp-tests',{recursive:true,force:true})\""
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
     "pdfjs-dist": "5.4.296"
   },
   "devDependencies": {

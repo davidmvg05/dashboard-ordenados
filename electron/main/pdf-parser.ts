@@ -2,7 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { DocumentType } from '../../shared/types'
-import { getMonthNamePt } from './vault'
+import { getMonthNameEn } from './vault'
 
 type PdfJsModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs')
 let pdfjsPromise: Promise<PdfJsModule> | null = null
@@ -79,6 +79,7 @@ export interface ParsedPdfInfo {
 }
 
 const MONTH_TOKEN_MAP: Readonly<Record<string, number>> = {
+  // Portuguese
   janeiro: 1,
   jan: 1,
   fevereiro: 2,
@@ -103,6 +104,24 @@ const MONTH_TOKEN_MAP: Readonly<Record<string, number>> = {
   nov: 11,
   dezembro: 12,
   dez: 12,
+  // English
+  january: 1,
+  february: 2,
+  feb: 2,
+  march: 3,
+  april: 4,
+  apr: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  aug: 8,
+  september: 9,
+  october: 10,
+  oct: 10,
+  november: 11,
+  december: 12,
+  dec: 12,
 }
 
 const STOP_WORDS = new Set([
@@ -154,6 +173,23 @@ const STOP_WORDS = new Set([
   'outubro',
   'novembro',
   'dezembro',
+  'feb',
+  'apr',
+  'aug',
+  'oct',
+  'dec',
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
 ])
 
 const PAYSLIP_KEYWORDS = [
@@ -301,7 +337,7 @@ function matchAmountByPatterns(text: string, patterns: RegExp[]): number | undef
 function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?: number } {
   if (!text) return {}
 
-  // 1. Delimitar o bloco de totais a partir do primeiro rótulo relevante (com margem anterior de 200 chars)
+  // 1. Scope totals block from the first relevant label (with 200-char leading margin)
   const startMatch =
     /total\s+il[ií]quido/i.exec(text) ??
     /total\s+descontos/i.exec(text) ??
@@ -311,7 +347,7 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
     ? text.slice(Math.max(0, startMatch.index - 200), startMatch.index + 800)
     : text
 
-  // 2. Verificação rótulo -> valor na mesma linha dentro do bloco de totais
+  // 2. Check label -> value on the same line inside the totals block
   const lineGrossMatch = new RegExp(`total\\s+il[ií]quido[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i').exec(totalsBlock)
   const lineDiscountsMatch = new RegExp(`total\\s+descontos[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i').exec(totalsBlock)
   const lineNetMatch = new RegExp(`total\\s+l[ií]quido[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i').exec(totalsBlock)
@@ -326,7 +362,7 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
     return { grossAmount: lineGross, netAmount: lineNet }
   }
 
-  // 3. Verificação por invariante (g - d ≈ n) para layouts em 2 colunas / rótulos empilhados
+  // 3. Invariant check (g - d ≈ n) for 2-column / stacked-label layouts
   const moneyRegex = new RegExp(MONEY_SOURCE, 'g')
   const values: number[] = []
   let m: RegExpExecArray | null
@@ -360,7 +396,7 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
     }
   }
 
-  // 4. Fallback ordenado por prioridade estrita (uma regex por nível)
+  // 4. Fallback ordered by strict priority (one regex per tier)
   const grossPatterns = [
     new RegExp(`total\\s+il[ií]quido[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
     new RegExp(`(?:sal[aá]rio\\s+bruto|total\\s+bruto|total\\s+(?:de\\s+)?vencimentos|total\\s+abonos|gross\\s+pay)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
@@ -376,7 +412,7 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
   const grossAmount = lineGross ?? matchAmountByPatterns(text, grossPatterns)
   const netAmount = lineNet ?? matchAmountByPatterns(text, netPatterns)
 
-  // Manter valores encontrados por rótulo exato mesmo se houver inconsistência; nunca trocar cegamente
+  // Keep values matched by exact label even if inconsistent; never swap blindly
   void lineDiscounts
   return { grossAmount, netAmount }
 }
@@ -434,7 +470,7 @@ export function buildDocumentSignature(
 }
 
 export function buildStandardFileName(_year: number, month: number): string {
-  return `Talão de Vencimento - ${getMonthNamePt(month)}.pdf`
+  return `Payslip - ${getMonthNameEn(month)}.pdf`
 }
 
 export function analyzeTextAndFilename(
@@ -500,7 +536,7 @@ export function extractTotalsFromPositionedItems(
   const valid = items.filter((it) => typeof it.str === 'string' && it.str.trim().length > 0)
   if (valid.length === 0) return {}
 
-  // Agrupar itens por linha horizontal (|y1 - y2| <= 6)
+  // Group items by horizontal line (|y1 - y2| <= 6)
   const lines: PositionedTextItem[][] = []
   for (const item of valid) {
     let targetLine: PositionedTextItem[] | undefined
@@ -517,7 +553,7 @@ export function extractTotalsFromPositionedItems(
     }
   }
 
-  // Ordenar cada linha por x ascendente e juntar segmentos adjacentes (gap <= 8)
+  // Sort each line by ascending x and merge adjacent segments (gap <= 8)
   const segments: TextSegment[] = []
   for (const line of lines) {
     line.sort((a, b) => a.x - b.x)
@@ -546,7 +582,7 @@ export function extractTotalsFromPositionedItems(
     const labelSeg = segments.find((seg) => labelRegex.test(seg.text))
     if (!labelSeg) return undefined
 
-    // Valor fundido no mesmo segmento do rótulo
+    // Value merged into the same segment as the label
     const inlineMatch = new RegExp(
       `${labelRegex.source}[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`,
       'i',
@@ -556,7 +592,7 @@ export function extractTotalsFromPositionedItems(
       if (inlineVal !== undefined) return inlineVal
     }
 
-    // Valor em segmento separado à direita na mesma faixa horizontal (|Δy| <= 14)
+    // Value in a separate segment to the right on the same horizontal band (|Δy| <= 14)
     const moneyRegex = new RegExp(MONEY_SOURCE, 'g')
     let best: { value: number; dist: number } | undefined
     for (const seg of segments) {
@@ -703,14 +739,14 @@ export async function parsePdfFile(filePath: string): Promise<ParsedPdfInfo> {
       try {
         await doc.destroy()
       } catch {
-        // Ignorar erros ao libertar o documento PDF
+        // Ignore errors while destroying PDF document
       }
     }
     if (loadingTask) {
       try {
         await loadingTask.destroy()
       } catch {
-        // Ignorar erros ao libertar a tarefa PDF
+        // Ignore errors while destroying PDF loading task
       }
     }
   }

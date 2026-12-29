@@ -11,7 +11,7 @@ export default defineNuxtConfig({
     head: {
       title: 'ORDENADOS — Gestão Salarial • Dashboard',
       htmlAttrs: {
-        lang: 'pt-PT'
+        lang: 'en'
       },
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/logo/logotipo.svg' }
@@ -40,6 +40,7 @@ export default defineNuxtConfig({
         'lucide:chevrons-up-down',
         'lucide:plus',
         'lucide:ellipsis-vertical',
+        'lucide:ellipsis',
         'lucide:folder',
         'lucide:folder-open',
         'lucide:folder-plus',
@@ -64,7 +65,12 @@ export default defineNuxtConfig({
         'lucide:undo-2',
         'lucide:sparkles',
         'lucide:external-link',
-        'lucide:x'
+        'lucide:x',
+        'lucide:loader-circle',
+        'lucide:download',
+        'lucide:globe',
+        'lucide:hard-drive',
+        'lucide:refresh-cw'
       ]
     }
   }

@@ -1,15 +1,3 @@
-<script lang="ts">
-const MONTHS_PT = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-]
-
-const eurFormatter = new Intl.NumberFormat('pt-PT', {
-  style: 'currency',
-  currency: 'EUR'
-})
-</script>
-
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
 import type { DocumentRecord } from '#shared/types'
@@ -21,8 +9,8 @@ const props = withDefaults(defineProps<{
   showFolder?: boolean
   viewMode?: 'list' | 'grid'
 }>(), {
-  emptyTitle: 'Nenhuma folha encontrada',
-  emptyDescription: 'Importe PDFs ou ajuste os filtros de pesquisa para ver documentos aqui.',
+  emptyTitle: '',
+  emptyDescription: '',
   showFolder: true,
   viewMode: 'list'
 })
@@ -31,6 +19,8 @@ const emit = defineEmits<{
   select: [doc: DocumentRecord]
 }>()
 
+const { t, intlLocale, months, formatCurrency } = useI18n()
+
 const {
   selectedDocId,
   openDialog,
@@ -38,22 +28,25 @@ const {
   revealInFolder
 } = useVault()
 
+const resolvedEmptyTitle = computed(() => props.emptyTitle || t('docList.emptyTitle'))
+const resolvedEmptyDesc = computed(() => props.emptyDescription || t('docList.emptyDesc'))
+
 const sortedItems = computed(() =>
   [...props.items].sort((a, b) =>
     (b.year - a.year) ||
     (a.month - b.month) ||
-    a.fileName.localeCompare(b.fileName, 'pt-PT')
+    a.fileName.localeCompare(b.fileName, intlLocale.value)
   )
 )
 
 function formatPeriod(year: number, month: number): string {
-  const name = MONTHS_PT[month - 1] ?? String(month).padStart(2, '0')
+  const name = months.value[month - 1] ?? String(month).padStart(2, '0')
   return `${name} ${year}`
 }
 
 function formatAmount(amount?: number): string {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) return '—'
-  return eurFormatter.format(amount)
+  return formatCurrency(amount, true)
 }
 
 function selectDoc(doc: DocumentRecord) {
@@ -85,32 +78,32 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
     map.set(doc.id, [
       [
         {
-          label: 'Abrir',
+          label: t('docList.open'),
           icon: 'i-lucide-eye',
           onSelect: () => { void openExternal(doc.id) }
         },
         {
-          label: 'Renomear',
+          label: t('docList.rename'),
           icon: 'i-lucide-pencil',
           onSelect: () => openDialog({ type: 'rename-doc', doc })
         },
         {
-          label: 'Mover para...',
+          label: t('docList.moveTo'),
           icon: 'i-lucide-folder-sync',
           onSelect: () => openDialog({ type: 'move-doc', doc })
         },
         {
-          label: 'Editar metadados',
+          label: t('docList.editMeta'),
           icon: 'i-lucide-file-pen-line',
           onSelect: () => openDialog({ type: 'edit-meta', doc })
         },
         {
-          label: 'Revelar na pasta',
+          label: t('docList.revealInFolder'),
           icon: 'i-lucide-folder-open',
           onSelect: () => { void revealInFolder(doc.id) }
         },
         {
-          label: 'Eliminar',
+          label: t('docList.delete'),
           icon: 'i-lucide-trash-2',
           onSelect: () => openDialog({ type: 'delete-doc', doc })
         }
@@ -124,28 +117,28 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
 <template>
   <div v-if="items.length === 0" class="doc-empty">
     <h2 class="text-base font-semibold" style="color: var(--text-primary);">
-      {{ emptyTitle }}
+      {{ resolvedEmptyTitle }}
     </h2>
     <p class="mt-2 text-sm max-w-md" style="color: var(--text-secondary);">
-      {{ emptyDescription }}
+      {{ resolvedEmptyDesc }}
     </p>
     <div v-if="$slots.emptyActions" class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
       <slot name="emptyActions" />
     </div>
   </div>
 
-  <!-- Vista em Lista (Tabela Semântica) -->
+  <!-- List view (semantic table) -->
   <div v-else-if="viewMode === 'list'" class="doc-table-wrap">
     <table class="doc-table">
-      <caption class="sr-only">Lista de folhas de ordenado e documentos</caption>
+      <caption class="sr-only">{{ t('docList.caption') }}</caption>
       <thead>
         <tr>
-          <th scope="col">Ficheiro</th>
-          <th scope="col" class="col-period">Período</th>
-          <th scope="col" class="col-amount text-right">Bruto</th>
-          <th scope="col" class="col-amount text-right">Líquido</th>
+          <th scope="col">{{ t('docList.file') }}</th>
+          <th scope="col" class="col-period">{{ t('docList.period') }}</th>
+          <th scope="col" class="col-amount text-right">{{ t('docList.gross') }}</th>
+          <th scope="col" class="col-amount text-right">{{ t('docList.net') }}</th>
           <th scope="col" class="col-actions text-right">
-            <span class="sr-only">Ações</span>
+            <span class="sr-only">{{ t('docList.actions') }}</span>
           </th>
         </tr>
       </thead>
@@ -171,20 +164,20 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
                   v-if="doc.suggestedByLearnedRule"
                   class="learned-badge shrink-0"
                   :class="{ 'is-inverted': selectedDocId === doc.id }"
-                  title="Encaminhado por regra aprendida"
+                  :title="t('docList.learnedTitle')"
                 >
-                  Aprendida
+                  {{ t('docList.learnedBadge') }}
                 </span>
               </div>
               <div class="mobile-meta tabular-nums">
                 <span>{{ formatPeriod(doc.year, doc.month) }}</span>
                 <template v-if="typeof doc.grossAmount === 'number'">
                   <span aria-hidden="true">·</span>
-                  <span>Bruto: {{ formatAmount(doc.grossAmount) }}</span>
+                  <span>{{ t('docList.gross') }}: {{ formatAmount(doc.grossAmount) }}</span>
                 </template>
                 <template v-if="typeof doc.netAmount === 'number'">
                   <span aria-hidden="true">·</span>
-                  <span>Líquido: {{ formatAmount(doc.netAmount) }}</span>
+                  <span>{{ t('docList.net') }}: {{ formatAmount(doc.netAmount) }}</span>
                 </template>
               </div>
             </div>
@@ -208,7 +201,7 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
                 type="button"
                 class="icon-btn"
                 :class="{ 'is-inverted': selectedDocId === doc.id }"
-                :aria-label="`Ações para ${doc.fileName}`"
+                :aria-label="t('docList.actionsFor', { name: doc.fileName })"
               >
                 ···
               </button>
@@ -219,8 +212,8 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
     </table>
   </div>
 
-  <!-- Vista em Grelha (Cartões) -->
-  <div v-else class="doc-grid" role="list" aria-label="Lista de folhas de ordenado">
+  <!-- Grid view (cards) -->
+  <div v-else class="doc-grid" role="list" :aria-label="t('docList.listAria')">
     <article
       v-for="doc in sortedItems"
       :key="doc.id"
@@ -249,7 +242,7 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
               type="button"
               class="icon-btn"
               :class="{ 'is-inverted': selectedDocId === doc.id }"
-              :aria-label="`Ações para ${doc.fileName}`"
+              :aria-label="t('docList.actionsFor', { name: doc.fileName })"
             >
               ···
             </button>
@@ -263,11 +256,11 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
 
       <div class="mt-4 grid grid-cols-2 gap-3 tabular-nums">
         <div class="flex flex-col gap-0.5">
-          <span class="text-[11px] card-meta">Bruto</span>
+          <span class="text-[11px] card-meta">{{ t('docList.gross') }}</span>
           <span class="text-sm font-medium">{{ formatAmount(doc.grossAmount) }}</span>
         </div>
         <div class="flex flex-col gap-0.5">
-          <span class="text-[11px] card-meta">Líquido</span>
+          <span class="text-[11px] card-meta">{{ t('docList.net') }}</span>
           <span class="text-sm font-semibold">{{ formatAmount(doc.netAmount) }}</span>
         </div>
       </div>
@@ -277,7 +270,7 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
           class="learned-badge shrink-0"
           :class="{ 'is-inverted': selectedDocId === doc.id }"
         >
-          Aprendida
+          {{ t('docList.learnedBadge') }}
         </span>
       </div>
     </article>
@@ -487,7 +480,7 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
   border-top-color: var(--accent-fg);
 }
 
-/* Breakpoints obrigatórios (Design System.md) */
+/* Required breakpoints (Design System.md) */
 @media (max-width: 480px) {
   .col-period,
   .col-amount {

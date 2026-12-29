@@ -5,7 +5,7 @@ import type {
   RoutingRule,
 } from '../../shared/types'
 import { buildDocumentSignature } from './pdf-parser'
-import { formatMonthFolder, getMonthNamePt, normalizeRelativePath } from './vault'
+import { formatMonthFolder, getMonthNameEn, normalizeRelativePath } from './vault'
 
 export interface RoutingInput {
   fileName: string
@@ -26,7 +26,7 @@ export interface RoutingDecision {
 
 export function renderFolderTemplate(template: string, year: number, month: number): string {
   const monthPadded = String(Math.max(1, Math.min(12, Math.trunc(month)))).padStart(2, '0')
-  const monthName = getMonthNamePt(month)
+  const monthName = getMonthNameEn(month)
   const replaced = template
     .replace(/\{year\}/gi, String(year))
     .replace(/\{month\}/gi, monthPadded)
@@ -47,7 +47,7 @@ function safeRuleMatch(pattern: string, target: string): boolean {
       const regex = new RegExp(trimmed, 'i')
       return regex.test(target)
     } catch {
-      // Fallback para correspondência literal caso a regex não seja válida
+      // Fallback to literal substring match if regex is invalid
     }
   }
   return target.toLowerCase().includes(trimmed.toLowerCase())
@@ -108,7 +108,7 @@ export function routeDocument(
   learnedRules: LearnedRoutingRule[],
   _existingFolders: string[] = [],
 ): RoutingDecision {
-  // 1. Regras aprendidas pelo utilizador (maior prioridade)
+  // 1. User-learned rules (highest priority)
   const learned = matchLearnedRule(input, learnedRules)
   if (learned) {
     try {
@@ -118,11 +118,11 @@ export function routeDocument(
         matchedRuleId: learned.id,
       }
     } catch {
-      // Fallback caso o template seja inválido
+      // Fallback if template is invalid
     }
   }
 
-  // 2. Regras manuais ativas
+  // 2. Active manual rules
   const manual = matchManualRule(input, rules)
   if (manual) {
     try {
@@ -132,11 +132,11 @@ export function routeDocument(
         matchedRuleId: manual.id,
       }
     } catch {
-      // Fallback caso o template seja inválido
+      // Fallback if template is invalid
     }
   }
 
-  // 3. Regra padrão Ano (sem subpastas automáticas)
+  // 3. Default year folder (no automatic subfolders)
   return {
     suggestedFolder: String(input.year),
     reason: 'date',

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
+const { t } = useI18n()
 
 const {
   documents,
@@ -22,7 +23,7 @@ const breadcrumbs = computed(() => {
 
 const folderTitle = computed(() => {
   const last = breadcrumbs.value[breadcrumbs.value.length - 1]
-  return last ? last.label : folderPath.value || 'Pasta'
+  return last ? last.label : folderPath.value || t('folders.defaultTitle')
 })
 
 const folderDocuments = computed(() => {
@@ -38,11 +39,11 @@ const viewMode = ref<'list' | 'grid'>('list')
 
 <template>
   <div class="page-shell">
-    <!-- Breadcrumb semântico -->
-    <nav aria-label="Localização da pasta" class="breadcrumb">
+    <!-- Semantic breadcrumb -->
+    <nav :aria-label="t('folders.breadcrumbAria')" class="breadcrumb">
       <ol class="flex flex-wrap items-center gap-1.5 text-xs">
         <li>
-          <NuxtLink to="/" class="breadcrumb-link">Painel</NuxtLink>
+          <NuxtLink to="/" class="breadcrumb-link">{{ t('nav.dashboard') }}</NuxtLink>
         </li>
         <li
           v-for="(crumb, index) in breadcrumbs"
@@ -69,7 +70,9 @@ const viewMode = ref<'list' | 'grid'>('list')
       <div class="min-w-0">
         <h1 class="page-title truncate">{{ folderTitle }}</h1>
         <p class="page-subtitle tabular-nums">
-          {{ folderDocuments.length }} {{ folderDocuments.length === 1 ? 'folha nesta pasta' : 'folhas nesta pasta' }}
+          {{ folderDocuments.length === 1
+            ? t('folders.docsInFolderOne', { count: folderDocuments.length })
+            : t('folders.docsInFolderMany', { count: folderDocuments.length }) }}
         </p>
       </div>
 
@@ -80,23 +83,23 @@ const viewMode = ref<'list' | 'grid'>('list')
           @click="selectFilesAndAnalyze"
         >
           <UIcon name="i-lucide-upload" class="size-3.5" aria-hidden="true" />
-          <span>Importar para aqui</span>
+          <span>{{ t('folders.importHere') }}</span>
         </button>
       </div>
     </div>
 
-    <section aria-label="Documentos da pasta">
+    <section :aria-label="t('folders.documentsAria')">
       <DocumentList
         :items="folderDocuments"
         :view-mode="viewMode"
         :show-folder="true"
-        empty-title="Esta pasta está vazia"
-        empty-description="Importe PDFs ou arraste ficheiros de outras pastas para aqui."
+        :empty-title="t('folders.emptyTitle')"
+        :empty-description="t('folders.emptyDesc')"
       >
         <template #emptyActions>
           <button type="button" class="btn-primary" @click="selectFilesAndAnalyze">
             <UIcon name="i-lucide-upload" class="size-4" aria-hidden="true" />
-            <span>Importar PDFs</span>
+            <span>{{ t('dashboard.importPdfs') }}</span>
           </button>
         </template>
       </DocumentList>

@@ -45,6 +45,6 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Dashboard de Ordenados
+  shortcutName: ORDENADOS
   deleteAppDataOnUninstall: false
   artifactName: "${productName}-Setup-${version}.${ext}"

@@ -1,9 +1,11 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
 @import "tailwindcss";
 @import "@nuxt/ui";
 
 /* ==========================================================================
-   Design Tokens — Monocromático P&B (Light & Dark Mode)
-   Fonte de verdade: Design System.md
+   Design Tokens — Monochrome B&W (Light & Dark Mode)
+   Source of truth: Design System.md
    ========================================================================== */
 
 :root {
@@ -29,9 +31,10 @@
   --radius-control: 6px;
   --radius-card: 8px;
   --radius-modal: 10px;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Space Grotesk Variable', 'Space Grotesk', 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Mapeamento Nuxt UI v4 -> P&B estrito */
+  /* Nuxt UI v4 -> strict B&W mapping */
   --ui-bg: var(--bg-canvas);
   --ui-bg-muted: var(--bg-surface);
   --ui-bg-elevated: var(--bg-elevated);
@@ -73,7 +76,7 @@
   --accent-fg: #0A0A0A;
   --focus-ring: #FAFAFA;
 
-  /* Mapeamento Nuxt UI v4 -> P&B estrito (Dark) */
+  /* Nuxt UI v4 -> strict B&W mapping (Dark) */
   --ui-bg: var(--bg-canvas);
   --ui-bg-muted: var(--bg-surface);
   --ui-bg-elevated: var(--bg-elevated);
@@ -115,15 +118,23 @@
     padding: 0;
   }
 
-  /* Tipografia tabular para números, datas, tamanhos e anos */
+  h1,
+  h2,
+  h3,
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  /* Tabular typography for numbers, dates, sizes, and years */
   table,
   time,
   input[type="number"],
   .tabular-nums {
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Anel de foco acessível (WCAG 2.4.7 / 2.4.11) */
+  /* Accessible focus ring (WCAG 2.4.7 / 2.4.11) */
   :focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
@@ -142,7 +153,7 @@
   }
 }
 
-/* Skip link para leitores de ecrã e teclado */
+/* Skip link for screen readers and keyboard navigation */
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -163,7 +174,7 @@
   transform: translateY(0);
 }
 
-/* Micro-interações discretas */
+/* Subtle micro-interactions */
 .stagger-item {
   opacity: 1;
   transform: none;
@@ -193,7 +204,7 @@
   }
 }
 
-/* Barra de título personalizada (Windows overlay) */
+/* Custom titlebar (Windows overlay) */
 .app-titlebar {
   height: 36px;
   flex-shrink: 0;
@@ -231,7 +242,15 @@
   background-color: var(--bg-hover);
 }
 
-/* Estrutura do shell principal */
+.titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 138px;
+  -webkit-app-region: no-drag;
+}
+
+/* Main shell structure */
 .app-shell {
   display: flex;
   height: calc(100vh - 36px);
@@ -241,12 +260,15 @@
   color: var(--text-primary);
 }
 
-/* Mantém a barra lateral fechada (só ícones) visível em mobile e tablet, sem menu hamburger */
+/* Keep collapsed sidebar (icons only) visible on mobile and tablet without hamburger menu */
 .sidebar-always-visible,
 .sidebar-always-visible [data-slot="container"],
+.sidebar-always-visible [data-slot="inner"],
 .sidebar-always-visible [data-slot="header"],
+.sidebar-always-visible [data-slot="body"],
 .sidebar-always-visible [data-slot="footer"] {
   border: none !important;
+  border-color: transparent !important;
 }
 
 .sidebar-always-visible {
@@ -313,7 +335,7 @@
 }
 
 /* ==========================================================================
-   Utilitários responsivos com os 6 breakpoints obrigatórios (Design System.md)
+   Responsive utilities with the 6 required breakpoints (Design System.md)
    ========================================================================== */
 
 .dashboard-grid {
@@ -351,7 +373,7 @@
   }
 }
 
-/* 2. Mobile pequeno (sobrescreve regras de 576px em ecrãs <= 480px) */
+/* 2. Small mobile (overrides 576px rules on screens <= 480px) */
 @media (max-width: 480px) {
   .app-main {
     padding: 0.75rem;
@@ -367,7 +389,7 @@
   }
 }
 
-/* 3. Tablet / Janela estreita */
+/* 3. Tablet / Narrow window */
 @media (min-width: 768px) {
   .app-main {
     padding: 1.25rem;
@@ -387,7 +409,7 @@
   }
 }
 
-/* 4. Desktop compacto / Janela dividida */
+/* 4. Compact desktop / Split window */
 @media (min-width: 992px) {
   .app-main {
     padding: 1.5rem;
@@ -399,7 +421,7 @@
   }
 }
 
-/* 5. Desktop padrão */
+/* 5. Standard desktop */
 @media (min-width: 1200px) {
   .app-main {
     padding: 1.5rem 2rem;
@@ -418,7 +440,7 @@
   }
 }
 
-/* 6. Ecrã largo */
+/* 6. Wide screen */
 @media (min-width: 1400px) {
   .app-main-inner {
     max-width: 90rem;
@@ -432,7 +454,7 @@
   }
 }
 
-/* Movimento reduzido obrigatório (WCAG / Design System.md) */
+/* Mandatory reduced motion support (WCAG / Design System.md) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

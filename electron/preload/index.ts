@@ -1,21 +1,40 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type {
+  AppLanguage,
   AppSettings,
   DesktopApi,
   DocMetaUpdate,
   DocumentSource,
   ImportCommitItem,
+  OnboardingPayload,
   RoutingRule,
   UndoMoveToken,
 } from '../../shared/types'
 
 const api: DesktopApi = {
+  app: {
+    getVersion: () => ipcRenderer.invoke('app:getVersion'),
+    getBootstrap: () => ipcRenderer.invoke('app:getBootstrap'),
+    completeOnboarding: (payload: OnboardingPayload) =>
+      ipcRenderer.invoke('app:completeOnboarding', payload),
+    setLanguage: (language: AppLanguage) => ipcRenderer.invoke('app:setLanguage', language),
+    pickVaultFolder: () => ipcRenderer.invoke('app:pickVaultFolder'),
+    changeVaultFolder: (targetPath: string) =>
+      ipcRenderer.invoke('app:changeVaultFolder', targetPath),
+  },
+  updates: {
+    check: (showNoUpdateDialog?: boolean) =>
+      ipcRenderer.invoke('updates:check', showNoUpdateDialog),
+    install: () => ipcRenderer.invoke('updates:install'),
+    getStatus: () => ipcRenderer.invoke('updates:getStatus'),
+  },
   vault: {
     list: () => ipcRenderer.invoke('vault:list'),
     createFolder: (folderPath: string) => ipcRenderer.invoke('vault:createFolder', folderPath),
     renameFolder: (oldPath: string, newName: string) =>
       ipcRenderer.invoke('vault:renameFolder', oldPath, newName),
     deleteFolder: (folderPath: string) => ipcRenderer.invoke('vault:deleteFolder', folderPath),
+    restoreDeleted: (undoId: string) => ipcRenderer.invoke('vault:restoreDeleted', undoId),
     openExternal: (docId: string) => ipcRenderer.invoke('vault:openExternal', docId),
     revealInFolder: (docId: string) => ipcRenderer.invoke('vault:revealInFolder', docId),
     openVaultFolder: () => ipcRenderer.invoke('vault:openVaultFolder'),

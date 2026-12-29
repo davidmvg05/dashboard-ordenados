@@ -1,20 +1,12 @@
 <script lang="ts">
-const eurFormatter = new Intl.NumberFormat('pt-PT', {
-  style: 'currency',
-  currency: 'EUR'
-})
-
 function compareByLatest<T extends { year: number; month: number; importedAt: string }>(a: T, b: T): number {
   return (b.year - a.year) || (b.month - a.month) || b.importedAt.localeCompare(a.importedAt)
-}
-
-function formatTotal(value: number, hasValue: boolean): string {
-  return hasValue ? eurFormatter.format(value) : '—'
 }
 </script>
 
 <script setup lang="ts">
 const router = useRouter()
+const { t, formatCurrency } = useI18n()
 const {
   documents,
   folders,
@@ -31,6 +23,10 @@ interface YearSummaryRow {
   hasNet: boolean
 }
 
+function formatTotal(value: number, hasValue: boolean): string {
+  return hasValue ? formatCurrency(value, true) : '—'
+}
+
 const yearCount = computed(() => {
   const years = new Set(documents.value.map((d) => d.year))
   return years.size
@@ -41,7 +37,7 @@ const latestNetFormatted = computed(() => {
     .filter((d) => typeof d.netAmount === 'number' && Number.isFinite(d.netAmount))
     .sort(compareByLatest)[0]
   if (!latest || typeof latest.netAmount !== 'number') return '—'
-  return eurFormatter.format(latest.netAmount)
+  return formatCurrency(latest.netAmount, true)
 })
 
 const latestGrossFormatted = computed(() => {
@@ -49,7 +45,7 @@ const latestGrossFormatted = computed(() => {
     .filter((d) => typeof d.grossAmount === 'number' && Number.isFinite(d.grossAmount))
     .sort(compareByLatest)[0]
   if (!latest || typeof latest.grossAmount !== 'number') return '—'
-  return eurFormatter.format(latest.grossAmount)
+  return formatCurrency(latest.grossAmount, true)
 })
 
 const yearRows = computed<YearSummaryRow[]>(() => {
@@ -110,50 +106,50 @@ function openYear(folderPath: string): void {
 <template>
   <div class="page-shell">
     <div class="page-header">
-      <h1 class="page-title">Painel</h1>
+      <h1 class="page-title">{{ t('dashboard.title') }}</h1>
       <button
         type="button"
         class="btn-primary-mono inline-flex items-center rounded-[var(--radius-control)] px-3.5 py-1.5 text-sm font-medium whitespace-nowrap cursor-pointer"
-        aria-label="Importar PDFs"
+        :aria-label="t('dashboard.importPdfs')"
         @click="selectFilesAndAnalyze"
       >
-        Importar PDFs
+        {{ t('dashboard.importPdfs') }}
       </button>
     </div>
 
-    <!-- 4 cartões KPI em linha (2x2 em ecrãs mais estreitos, 4 colunas >= 992px) -->
-    <section aria-label="Resumo geral" class="summary-grid">
+    <!-- 4 KPI summary cards (2x2 on narrow screens, 4 columns >= 992px) -->
+    <section :aria-label="t('dashboard.summaryAria')" class="summary-grid">
       <div class="summary-card">
-        <span class="summary-label">Vencimentos</span>
+        <span class="summary-label">{{ t('dashboard.payslips') }}</span>
         <span class="summary-value tabular-nums">{{ documents.length }}</span>
       </div>
       <div class="summary-card">
-        <span class="summary-label">Anos</span>
+        <span class="summary-label">{{ t('dashboard.years') }}</span>
         <span class="summary-value tabular-nums">{{ yearCount }}</span>
       </div>
       <div class="summary-card">
-        <span class="summary-label">Último líquido</span>
+        <span class="summary-label">{{ t('dashboard.latestNet') }}</span>
         <span class="summary-value tabular-nums">{{ latestNetFormatted }}</span>
       </div>
       <div class="summary-card">
-        <span class="summary-label">Último bruto</span>
+        <span class="summary-label">{{ t('dashboard.latestGross') }}</span>
         <span class="summary-value tabular-nums">{{ latestGrossFormatted }}</span>
       </div>
     </section>
 
-    <!-- Gráfico de evolução salarial a largura total -->
-    <section aria-label="Evolução salarial">
+    <!-- Full-width salary evolution chart -->
+    <section :aria-label="t('dashboard.evolutionAria')">
       <SalaryEvolutionChart :documents="documents" />
     </section>
 
-    <!-- Tabela de resumo por ano -->
-    <section aria-label="Resumo por ano">
+    <!-- Yearly summary table -->
+    <section :aria-label="t('dashboard.yearlySummaryAria')">
       <div v-if="yearRows.length === 0" class="years-empty">
         <h2 class="text-base font-semibold" style="color: var(--text-primary);">
-          Ainda não tem folhas importadas
+          {{ t('dashboard.emptyTitle') }}
         </h2>
         <p class="mt-2 text-sm max-w-md" style="color: var(--text-secondary);">
-          Importe os seus recibos em PDF para começar.
+          {{ t('dashboard.emptyDesc') }}
         </p>
         <div class="mt-6">
           <button
@@ -161,22 +157,22 @@ function openYear(folderPath: string): void {
             class="btn-primary"
             @click="selectFilesAndAnalyze"
           >
-            Importar PDF
+            {{ t('dashboard.emptyCta') }}
           </button>
         </div>
       </div>
 
       <div v-else class="years-table-wrap">
         <table class="years-table">
-          <caption class="sr-only">Resumo anual de vencimentos</caption>
+          <caption class="sr-only">{{ t('dashboard.caption') }}</caption>
           <thead>
             <tr>
-              <th scope="col">Ano</th>
-              <th scope="col">Vencimentos</th>
-              <th scope="col" class="col-gross text-right">Total Bruto</th>
-              <th scope="col" class="text-right">Total Líquido</th>
+              <th scope="col">{{ t('dashboard.year') }}</th>
+              <th scope="col">{{ t('dashboard.payslips') }}</th>
+              <th scope="col" class="col-gross text-right">{{ t('dashboard.totalGross') }}</th>
+              <th scope="col" class="text-right">{{ t('dashboard.totalNet') }}</th>
               <th scope="col" class="col-chevron text-right">
-                <span class="sr-only">Abrir</span>
+                <span class="sr-only">{{ t('dashboard.open') }}</span>
               </th>
             </tr>
           </thead>
@@ -187,7 +183,7 @@ function openYear(folderPath: string): void {
               class="year-row"
               tabindex="0"
               role="link"
-              :aria-label="'Abrir pasta do ano ' + row.year"
+              :aria-label="t('dashboard.openYearAria', { year: row.year })"
               @click="openYear(row.folderPath)"
               @keydown.enter.prevent="openYear(row.folderPath)"
               @keydown.space.prevent="openYear(row.folderPath)"

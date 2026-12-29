@@ -22,7 +22,14 @@ import {
   isPathInsideRoot,
   resolveSafePath,
 } from '../electron/main/vault'
-import { VaultStore, createDefaultRules } from '../electron/main/store'
+import { VaultStore, createDefaultRules, migrateVaultDirectory } from '../electron/main/store'
+import {
+  getDefaultVaultRoot,
+  isValidLanguage,
+  readAppConfig,
+  writeAppConfig,
+} from '../electron/main/app-config'
+import { compareSemver, isNewerVersion } from '../electron/main/updater'
 import type {
   DocumentRecord,
   LearnedRoutingRule,
@@ -87,10 +94,10 @@ describe('vault', () => {
 
   it('buildFolderTree builds structure, classifies kinds, sorts PT-PT, and rolls up counts', async () => {
     await withTempDir(async (dir) => {
-      await fsp.mkdir(path.join(dir, '2024', '12-Dezembro'), { recursive: true })
-      await fsp.mkdir(path.join(dir, '2025', '01-Janeiro'), { recursive: true })
-      await fsp.mkdir(path.join(dir, '2025', '03-Março'), { recursive: true })
-      await fsp.mkdir(path.join(dir, 'Arquivo'), { recursive: true })
+      await fsp.mkdir(path.join(dir, '2024', '12-December'), { recursive: true })
+      await fsp.mkdir(path.join(dir, '2025', '01-January'), { recursive: true })
+      await fsp.mkdir(path.join(dir, '2025', '03-March'), { recursive: true })
+      await fsp.mkdir(path.join(dir, 'Archive'), { recursive: true })
 
       const makeDoc = (id: string, folderPath: string, fileName: string): DocumentRecord => ({
         id,
@@ -107,10 +114,10 @@ describe('vault', () => {
       })
 
       const docs: DocumentRecord[] = [
-        makeDoc('1', '2025/01-Janeiro', 'recibo-jan.pdf'),
-        makeDoc('2', '2025/03-Março', 'recibo-mar.pdf'),
-        makeDoc('3', '2025/03-Março', 'bonus-mar.pdf'),
-        makeDoc('4', '2024/12-Dezembro', 'recibo-dez.pdf'),
+        makeDoc('1', '2025/01-January', 'recibo-jan.pdf'),
+        makeDoc('2', '2025/03-March', 'recibo-mar.pdf'),
+        makeDoc('3', '2025/03-March', 'bonus-mar.pdf'),
+        makeDoc('4', '2024/12-December', 'recibo-dez.pdf'),
       ]
 
       const tree = await buildFolderTree(dir, docs)
@@ -122,18 +129,18 @@ describe('vault', () => {
       assert.equal(tree[0]?.year, 2025)
       assert.equal(tree[0]?.count, 3)
       assert.equal(tree[0]?.children?.length, 2)
-      assert.equal(tree[0]?.children?.[0]?.name, '01-Janeiro')
+      assert.equal(tree[0]?.children?.[0]?.name, '01-January')
       assert.equal(tree[0]?.children?.[0]?.kind, 'month')
       assert.equal(tree[0]?.children?.[0]?.month, 1)
       assert.equal(tree[0]?.children?.[0]?.count, 1)
-      assert.equal(tree[0]?.children?.[1]?.name, '03-Março')
+      assert.equal(tree[0]?.children?.[1]?.name, '03-March')
       assert.equal(tree[0]?.children?.[1]?.count, 2)
 
       assert.equal(tree[1]?.name, '2024')
       assert.equal(tree[1]?.kind, 'year')
       assert.equal(tree[1]?.count, 1)
 
-      assert.equal(tree[2]?.name, 'Arquivo')
+      assert.equal(tree[2]?.name, 'Archive')
       assert.equal(tree[2]?.kind, 'custom')
       assert.equal(tree[2]?.count, 0)
     })
@@ -200,6 +207,18 @@ describe('vault', () => {
       const second = await store.readIndex()
       assert.equal(second.length, 1)
       assert.equal(second[0]!.fileName, 'Talão de Vencimento - Janeiro.pdf')
+    })
+  })
+
+  it('VaultStore.init() removes stale .trash directory', async () => {
+    await withTempDir(async (dir) => {
+      const store = new VaultStore(dir)
+      const staleDir = path.join(store.trashRoot, 'undo-stale-123')
+      await fsp.mkdir(staleDir, { recursive: true })
+      await fsp.writeFile(path.join(staleDir, 'payload'), Buffer.from('stale', 'utf8'))
+
+      await store.init()
+      await assert.rejects(() => fsp.access(store.trashRoot))
     })
   })
 
@@ -311,9 +330,9 @@ describe('pdf-parser analyzeTextAndFilename', () => {
     assert.equal(info.grossAmount, 1650)
     assert.equal(info.netAmount, 1210.45)
     assert.equal(info.isLikelyPayslip, true)
-    assert.equal(buildStandardFileName(info.year, info.month), 'Talão de Vencimento - Setembro.pdf')
-    assert.equal(buildStandardFileName(2025, 1), 'Talão de Vencimento - Janeiro.pdf')
-    assert.equal(buildStandardFileName(2025, 3), 'Talão de Vencimento - Março.pdf')
+    assert.equal(buildStandardFileName(info.year, info.month), 'Payslip - September.pdf')
+    assert.equal(buildStandardFileName(2025, 1), 'Payslip - January.pdf')
+    assert.equal(buildStandardFileName(2025, 3), 'Payslip - March.pdf')
   })
 
   it('extracts row-order 2-column payslip totals (Total Ilíquido / Total Descontos / Total Líquido)', () => {
@@ -589,7 +608,7 @@ describe('folder-router', () => {
 
   it('folderToTemplate converts literal year and month folder prefixes into templates', () => {
     assert.equal(folderToTemplate('2025/Prémios', 2025, 3), '{year}/Prémios')
-    assert.equal(folderToTemplate('2025/03-Março/Extra', 2025, 3), '{year}/{month}-{monthName}/Extra')
+    assert.equal(folderToTemplate('2025/03-March/Extra', 2025, 3), '{year}/{month}-{monthName}/Extra')
     assert.equal(folderToTemplate('Arquivo/Geral', 2025, 3), 'Arquivo/Geral')
   })
 
@@ -629,5 +648,107 @@ describe('folder-router', () => {
     assert.equal(third.learnedRule.targetFolderTemplate, '{year}/Bónus')
     assert.equal(third.learnedRule.hits, 1)
     assert.equal(third.learnedRule.confidence, 0.7)
+  })
+})
+
+describe('app-config', () => {
+  it('readAppConfig returns defaults when missing and validates persisted values', async () => {
+    await withTempDir(async (userData) => {
+      const defaults = await readAppConfig(userData)
+      assert.equal(defaults.language, 'en')
+      assert.equal(defaults.onboardingCompleted, false)
+      assert.equal(defaults.defaultVaultRoot, getDefaultVaultRoot(userData))
+      assert.equal(defaults.vaultRoot, defaults.defaultVaultRoot)
+      assert.equal(isValidLanguage('pt'), true)
+      assert.equal(isValidLanguage('xx'), false)
+
+      const customVault = path.join(userData, 'custom-vault')
+      const updated = await writeAppConfig(userData, {
+        language: 'en',
+        onboardingCompleted: true,
+        vaultRoot: customVault,
+      })
+      assert.equal(updated.language, 'en')
+      assert.equal(updated.onboardingCompleted, true)
+      assert.equal(updated.vaultRoot, path.resolve(customVault))
+
+      const reloaded = await readAppConfig(userData)
+      assert.deepEqual(reloaded, updated)
+
+      await assert.rejects(() => writeAppConfig(userData, { vaultRoot: 'relative/path' }))
+      await assert.rejects(() => writeAppConfig(userData, { vaultRoot: `${customVault}\0bad` }))
+    })
+  })
+})
+
+describe('migrateVaultDirectory & switchVaultRoot', () => {
+  it('moves files and index to new directory, removes old directory, and switches store root', async () => {
+    await withTempDir(async (dir) => {
+      const oldRoot = path.join(dir, 'old-vault')
+      const newRoot = path.join(dir, 'new-vault')
+
+      const store = new VaultStore(oldRoot)
+      await store.init()
+
+      const relPath = '2025/Talão de Vencimento - Janeiro.pdf'
+      const absPdf = resolveSafePath(store.filesRoot, relPath)
+      await fsp.mkdir(path.dirname(absPdf), { recursive: true })
+      await fsp.writeFile(absPdf, Buffer.from('%PDF-1.4\nmigration-test\n', 'utf8'))
+
+      const doc: DocumentRecord = {
+        id: 'doc-migrate-1',
+        fileName: 'Talão de Vencimento - Janeiro.pdf',
+        relativePath: relPath,
+        folderPath: '2025',
+        year: 2025,
+        month: 1,
+        docType: 'Ordenado',
+        sizeBytes: 24,
+        sha256: 'hash-migrate',
+        importedAt: '2025-01-31T10:00:00.000Z',
+        source: 'batch',
+      }
+      await store.writeIndex([doc])
+
+      const result = await migrateVaultDirectory(oldRoot, newRoot)
+      assert.equal(result.migratedCount, 1)
+
+      // Old vault directory should be completely removed after verified migration
+      await assert.rejects(() => fsp.access(oldRoot))
+
+      // New vault contains the migrated PDF and index
+      const migratedPdf = path.join(newRoot, 'files', '2025', 'Talão de Vencimento - Janeiro.pdf')
+      await fsp.access(migratedPdf)
+
+      await store.switchVaultRoot(newRoot)
+      assert.equal(store.vaultRoot, path.resolve(newRoot))
+      const docs = await store.readIndex()
+      assert.equal(docs.length, 1)
+      assert.equal(docs[0]?.id, 'doc-migrate-1')
+    })
+  })
+
+  it('blocks identical and nested vault paths', async () => {
+    await withTempDir(async (dir) => {
+      const root = path.join(dir, 'vault')
+      const nested = path.join(root, 'sub-vault')
+
+      await assert.rejects(() => migrateVaultDirectory(root, root))
+      await assert.rejects(() => migrateVaultDirectory(root, nested))
+      await assert.rejects(() => migrateVaultDirectory(nested, root))
+    })
+  })
+})
+
+describe('updater semver', () => {
+  it('compareSemver and isNewerVersion compare versions accurately', () => {
+    assert.equal(compareSemver('0.1.0', '0.1.0'), 0)
+    assert.equal(compareSemver('v1.2.3', '1.2.3'), 0)
+    assert.equal(isNewerVersion('0.1.0', '0.2.0'), true)
+    assert.equal(isNewerVersion('0.1.0', 'v1.0.0'), true)
+    assert.equal(isNewerVersion('1.2.0', '1.1.9'), false)
+    assert.equal(isNewerVersion('1.0.0', '1.0.0'), false)
+    assert.equal(isNewerVersion('1.0.0-beta.1', '1.0.0'), true)
+    assert.equal(isNewerVersion('1.0.0', '1.0.0-beta.1'), false)
   })
 })

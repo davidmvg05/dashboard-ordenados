@@ -6,6 +6,7 @@ import type {
   LearnedRoutingRule,
   RoutingRule,
 } from '../../shared/types'
+import { isPathInsideRoot, resolveSafePath } from './vault'
 
 export interface RulesFileData {
   rules: RoutingRule[]
@@ -23,8 +24,8 @@ export function createDefaultRules(): RoutingRule[] {
   return [
     {
       id: 'default-subsidio-ferias',
-      name: 'Subsídio de Férias',
-      pattern: 'subs[ií]dio\\s+de\\s+f[eé]rias',
+      name: 'Holiday Allowance',
+      pattern: 'subs[ií]dio\\s+de\\s+f[eé]rias|holiday\\s+allowance',
       matchField: 'both',
       targetFolderTemplate: '{year}',
       docType: 'Subsídio de Férias',
@@ -33,8 +34,8 @@ export function createDefaultRules(): RoutingRule[] {
     },
     {
       id: 'default-subsidio-natal',
-      name: 'Subsídio de Natal',
-      pattern: 'subs[ií]dio\\s+de\\s+natal',
+      name: 'Christmas Allowance',
+      pattern: 'subs[ií]dio\\s+de\\s+natal|christmas\\s+allowance',
       matchField: 'both',
       targetFolderTemplate: '{year}',
       docType: 'Subsídio de Natal',
@@ -43,8 +44,8 @@ export function createDefaultRules(): RoutingRule[] {
     },
     {
       id: 'default-recibo-vencimento',
-      name: 'Recibo de Vencimento / Ordenado',
-      pattern: 'recibo\\s+de\\s+(vencimento|ordenado)|folha\\s+de\\s+ordenado|vencimento\\s+base',
+      name: 'Payslip / Salary',
+      pattern: 'recibo\\s+de\\s+(vencimento|ordenado)|folha\\s+de\\s+ordenado|vencimento\\s+base|\\bpayslip\\b',
       matchField: 'both',
       targetFolderTemplate: '{year}',
       docType: 'Ordenado',
@@ -76,30 +77,154 @@ async function readJsonOrDefault<T>(filePath: string, fallback: T): Promise<T> {
   }
 }
 
+async function pathExists(targetPath: string): Promise<boolean> {
+  try {
+    await fs.access(targetPath)
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function readIndexIfValid(indexPath: string): Promise<DocumentRecord[] | null> {
+  try {
+    const raw = await fs.readFile(indexPath, 'utf-8')
+    const parsed = JSON.parse(raw) as unknown
+    return Array.isArray(parsed) ? (parsed as DocumentRecord[]) : null
+  } catch {
+    return null
+  }
+}
+
+function areSamePath(a: string, b: string): boolean {
+  const ra = path.resolve(a)
+  const rb = path.resolve(b)
+  return process.platform === 'win32' ? ra.toLowerCase() === rb.toLowerCase() : ra === rb
+}
+
+export async function migrateVaultDirectory(
+  oldRoot: string,
+  newRoot: string,
+): Promise<{ migratedCount: number }> {
+  const src = path.resolve(oldRoot)
+  const dst = path.resolve(newRoot)
+
+  if (areSamePath(src, dst)) {
+    throw new Error('A pasta de destino é igual à pasta atual do cofre.')
+  }
+  if (isPathInsideRoot(src, dst)) {
+    throw new Error('A pasta de destino não pode estar dentro da pasta atual do cofre.')
+  }
+  if (isPathInsideRoot(dst, src)) {
+    throw new Error('A pasta atual do cofre não pode estar dentro da pasta de destino.')
+  }
+
+  await fs.mkdir(dst, { recursive: true })
+  const probePath = path.join(dst, `.write-probe-${process.pid}-${Date.now()}`)
+  try {
+    await fs.writeFile(probePath, 'ok', 'utf-8')
+  } finally {
+    await fs.rm(probePath, { force: true }).catch(() => undefined)
+  }
+
+  const srcFiles = path.join(src, 'files')
+  const srcMeta = path.join(src, 'meta')
+  const dstFiles = path.join(dst, 'files')
+  const dstMeta = path.join(dst, 'meta')
+
+  const srcIndex = await readIndexIfValid(path.join(srcMeta, 'index.json'))
+  const dstIndex = await readIndexIfValid(path.join(dstMeta, 'index.json'))
+  const srcHasFilesDir = await pathExists(srcFiles)
+  const srcHasMetaDir = await pathExists(srcMeta)
+  const srcHasDocs = Array.isArray(srcIndex) && srcIndex.length > 0
+  const dstHasValidVaultWithDocs = Array.isArray(dstIndex) && dstIndex.length > 0
+
+  let migratedCount = 0
+  if (srcHasDocs || (!dstHasValidVaultWithDocs && (srcHasFilesDir || srcHasMetaDir))) {
+    if (srcHasFilesDir) {
+      await fs.cp(srcFiles, dstFiles, { recursive: true, force: true })
+    } else {
+      await fs.mkdir(dstFiles, { recursive: true })
+    }
+
+    if (srcHasMetaDir) {
+      await fs.cp(srcMeta, dstMeta, { recursive: true, force: true })
+    } else {
+      await fs.mkdir(dstMeta, { recursive: true })
+    }
+
+    migratedCount = srcIndex?.length ?? 0
+  }
+
+  const verifiedIndexPath = path.join(dstMeta, 'index.json')
+  const verifiedIndex = await readIndexIfValid(verifiedIndexPath)
+  if (verifiedIndex === null) {
+    throw new Error('Verificação falhou: o índice (meta/index.json) não foi encontrado no destino.')
+  }
+
+  for (const doc of verifiedIndex) {
+    if (!doc || typeof doc.relativePath !== 'string') {
+      throw new Error('Verificação falhou: registo de documento inválido no índice.')
+    }
+    const targetDocPath = resolveSafePath(dstFiles, doc.relativePath)
+    await fs.access(targetDocPath)
+  }
+
+  // Only delete old vault data after destination verification succeeded.
+  await fs.rm(srcFiles, { recursive: true, force: true })
+  await fs.rm(srcMeta, { recursive: true, force: true })
+
+  try {
+    const remaining = await fs.readdir(src)
+    if (remaining.length === 0) {
+      await fs.rmdir(src)
+    }
+  } catch {
+    // Ignore if oldRoot already does not exist or cannot be removed.
+  }
+
+  return { migratedCount }
+}
+
 export class VaultStore {
-  readonly vaultRoot: string
-  readonly filesRoot: string
-  readonly metaRoot: string
-  readonly indexPath: string
-  readonly rulesPath: string
-  readonly settingsPath: string
+  vaultRoot!: string
+  filesRoot!: string
+  metaRoot!: string
+  trashRoot!: string
+  indexPath!: string
+  rulesPath!: string
+  settingsPath!: string
 
   private indexCache: DocumentRecord[] | null = null
   private rulesCache: RulesFileData | null = null
   private settingsCache: AppSettings | null = null
 
   constructor(vaultRoot: string) {
+    this.applyPaths(vaultRoot)
+  }
+
+  private applyPaths(vaultRoot: string): void {
     this.vaultRoot = path.resolve(vaultRoot)
     this.filesRoot = path.join(this.vaultRoot, 'files')
     this.metaRoot = path.join(this.vaultRoot, 'meta')
+    this.trashRoot = path.join(this.vaultRoot, '.trash')
     this.indexPath = path.join(this.metaRoot, 'index.json')
     this.rulesPath = path.join(this.metaRoot, 'rules.json')
     this.settingsPath = path.join(this.metaRoot, 'settings.json')
   }
 
+  async switchVaultRoot(newVaultRoot: string): Promise<void> {
+    this.applyPaths(newVaultRoot)
+    this.indexCache = null
+    this.rulesCache = null
+    this.settingsCache = null
+    await this.init()
+  }
+
   async init(): Promise<void> {
     await fs.mkdir(this.filesRoot, { recursive: true })
     await fs.mkdir(this.metaRoot, { recursive: true })
+    await fs.rm(this.trashRoot, { recursive: true, force: true }).catch(() => undefined)
 
     await this.ensureFile(this.indexPath, [])
     await this.ensureFile(this.rulesPath, {
