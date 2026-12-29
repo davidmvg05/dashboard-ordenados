@@ -876,8 +876,6 @@ a.btn-primary:active {
   gap: 16px;
   padding: 8px 10px;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--demo-border-strong) transparent;
 }
 
 .demo-sidebar-nav::-webkit-scrollbar {
@@ -1087,8 +1085,10 @@ a.btn-primary:active {
   gap: 18px;
   padding: 20px;
   background-color: var(--demo-canvas);
-  scrollbar-width: thin;
-  scrollbar-color: var(--demo-border-strong) transparent;
+}
+
+.demo-main > * {
+  flex-shrink: 0;
 }
 
 .demo-main::-webkit-scrollbar {
@@ -1325,6 +1325,7 @@ a.btn-primary:active {
 .demo-table-wrap {
   width: 100%;
   overflow-x: auto;
+  overflow-y: visible;
   border-radius: 10px;
   background-color: var(--demo-surface);
 }
