@@ -117,6 +117,9 @@ function buildPlottedPoints(docs: DemoPayslip[]): {
 const ICONS = {
   sun: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
   moon: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  sunMoon: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.3 17.7-1.4 1.4"/><path d="m19.1 4.9-1.4 1.4"/></svg>`,
+  user: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  alert: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
   chevronRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
   chevronDown: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
   chevronsUpDown: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>`,
@@ -222,46 +225,95 @@ function renderFoldersPopover(yearSummaries: YearSummary[], selectedYear: number
     </div>`
 }
 
-function renderUserPopover(demoDark: boolean, isCollapsed: boolean): string {
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => {
+    switch (ch) {
+      case '&': return '&amp;'
+      case '<': return '&lt;'
+      case '>': return '&gt;'
+      case '"': return '&quot;'
+      case "'": return '&#39;'
+      default: return ch
+    }
+  })
+}
+
+function renderUserPopover(
+  userName: string,
+  demoDark: boolean,
+  isCollapsed: boolean,
+  aspetoOpen: boolean
+): string {
+  const safeName = escapeHtml(userName)
   return `
     <div class="demo-popover demo-popover-user${isCollapsed ? ' is-side' : ''}" role="menu" aria-label="Menu do utilizador">
       <div class="demo-popover-header">
-        <span class="demo-sb-avatar demo-sb-avatar-sm" aria-hidden="true">DG</span>
-        <span class="demo-popover-username">Utilizador Demo</span>
+        <img src="./logo/logotipo.svg" alt="" width="24" height="24" class="demo-user-logo demo-user-logo-sm" aria-hidden="true" />
+        <span class="demo-popover-username">${safeName}</span>
       </div>
-      <p class="demo-popover-label">Aspeto</p>
       <button
         type="button"
-        role="menuitemradio"
-        aria-checked="${!demoDark}"
-        class="demo-popover-item${!demoDark ? ' is-selected' : ''}"
-        data-set-theme="light"
+        role="menuitem"
+        class="demo-popover-item"
+        data-open-profile
       >
-        <span class="demo-popover-item-left">${ICONS.sun}<span>Claro</span></span>
-        ${!demoDark ? ICONS.check : ''}
+        <span class="demo-popover-item-left">${ICONS.user}<span>Perfil</span></span>
       </button>
       <button
         type="button"
-        role="menuitemradio"
-        aria-checked="${demoDark}"
-        class="demo-popover-item${demoDark ? ' is-selected' : ''}"
-        data-set-theme="dark"
+        role="menuitem"
+        aria-expanded="${aspetoOpen}"
+        class="demo-popover-item"
+        data-toggle-aspeto
       >
-        <span class="demo-popover-item-left">${ICONS.moon}<span>Escuro</span></span>
-        ${demoDark ? ICONS.check : ''}
+        <span class="demo-popover-item-left">${ICONS.sunMoon}<span>Aspeto</span></span>
+        ${aspetoOpen ? ICONS.chevronDown : ICONS.chevronRight}
       </button>
+      ${
+        aspetoOpen
+          ? `<div class="demo-popover-submenu" role="group" aria-label="Aspeto">
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked="${!demoDark}"
+                class="demo-popover-item${!demoDark ? ' is-selected' : ''}"
+                data-set-theme="light"
+              >
+                <span class="demo-popover-item-left">${ICONS.sun}<span>Claro</span></span>
+                ${!demoDark ? ICONS.check : ''}
+              </button>
+              <button
+                type="button"
+                role="menuitemradio"
+                aria-checked="${demoDark}"
+                class="demo-popover-item${demoDark ? ' is-selected' : ''}"
+                data-set-theme="dark"
+              >
+                <span class="demo-popover-item-left">${ICONS.moon}<span>Escuro</span></span>
+                ${demoDark ? ICONS.check : ''}
+              </button>
+            </div>`
+          : ''
+      }
     </div>`
 }
 
 function renderSidebarMarkup(
   yearSummaries: YearSummary[],
+  activeView: 'panel' | 'year' | 'profile',
   selectedYear: number | null,
   expandedYears: Set<number>,
   sidebarOpen: boolean,
   demoDark: boolean,
   foldersMenuOpen: boolean,
-  userMenuOpen: boolean
+  userMenuOpen: boolean,
+  aspetoOpen: boolean,
+  userName: string
 ): string {
+  const safeName = escapeHtml(userName)
+  const isPanelActive = activeView === 'panel'
+  const isYearActive = activeView === 'year' && selectedYear !== null
+
   if (!sidebarOpen) {
     return `
       <div class="demo-sidebar-top demo-sidebar-top-collapsed">
@@ -278,7 +330,7 @@ function renderSidebarMarkup(
       <nav class="demo-sidebar-nav demo-sidebar-nav-collapsed" aria-label="Navegação da demo">
         <button
           type="button"
-          class="demo-sb-icon-btn${selectedYear === null ? ' is-active' : ''}"
+          class="demo-sb-icon-btn${isPanelActive ? ' is-active' : ''}"
           data-nav-panel
           aria-label="Painel"
           title="Painel"
@@ -289,7 +341,7 @@ function renderSidebarMarkup(
           <button
             type="button"
             id="demo-collapsed-folders-btn"
-            class="demo-sb-icon-btn${selectedYear !== null ? ' is-active' : ''}"
+            class="demo-sb-icon-btn${isYearActive ? ' is-active' : ''}"
             aria-haspopup="menu"
             aria-expanded="${foldersMenuOpen}"
             aria-label="Pastas"
@@ -297,7 +349,7 @@ function renderSidebarMarkup(
           >
             ${ICONS.folder}
           </button>
-          ${foldersMenuOpen ? renderFoldersPopover(yearSummaries, selectedYear) : ''}
+          ${foldersMenuOpen ? renderFoldersPopover(yearSummaries, activeView === 'year' ? selectedYear : null) : ''}
         </div>
       </nav>
       <div class="demo-sidebar-footer demo-sidebar-footer-collapsed">
@@ -308,12 +360,12 @@ function renderSidebarMarkup(
             class="demo-sb-user-btn demo-sb-user-btn-collapsed"
             aria-haspopup="menu"
             aria-expanded="${userMenuOpen}"
-            aria-label="Menu da conta: Utilizador Demo"
-            title="Utilizador Demo"
+            aria-label="Menu da conta: ${safeName}"
+            title="${safeName}"
           >
-            <span class="demo-sb-avatar" aria-hidden="true">DG</span>
+            <img src="./logo/logotipo.svg" alt="" width="28" height="28" class="demo-user-logo" aria-hidden="true" />
           </button>
-          ${userMenuOpen ? renderUserPopover(demoDark, true) : ''}
+          ${userMenuOpen ? renderUserPopover(userName, demoDark, true, aspetoOpen) : ''}
         </div>
       </div>`
   }
@@ -321,7 +373,7 @@ function renderSidebarMarkup(
   const yearsMarkup = yearSummaries
     .map((y) => {
       const isExpanded = expandedYears.has(y.year)
-      const isActive = selectedYear === y.year
+      const isActive = activeView === 'year' && selectedYear === y.year
       return `
       <div class="demo-sb-year-group">
         <div class="demo-sb-year-row${isActive ? ' is-active' : ''}">
@@ -380,7 +432,7 @@ function renderSidebarMarkup(
     <nav class="demo-sidebar-nav" aria-label="Navegação da demo">
       <button
         type="button"
-        class="demo-sb-nav-item${selectedYear === null ? ' is-active' : ''}"
+        class="demo-sb-nav-item${isPanelActive ? ' is-active' : ''}"
         data-nav-panel
       >
         ${ICONS.dashboard}
@@ -399,15 +451,15 @@ function renderSidebarMarkup(
           class="demo-sb-user-btn"
           aria-haspopup="menu"
           aria-expanded="${userMenuOpen}"
-          aria-label="Menu da conta: Utilizador Demo"
+          aria-label="Menu da conta: ${safeName}"
         >
           <span class="demo-sb-user">
-            <span class="demo-sb-avatar" aria-hidden="true">DG</span>
-            <span class="demo-sb-username">Utilizador Demo</span>
+            <img src="./logo/logotipo.svg" alt="" width="28" height="28" class="demo-user-logo" aria-hidden="true" />
+            <span class="demo-sb-username">${safeName}</span>
           </span>
           <span class="demo-sb-user-chevrons">${ICONS.chevronsUpDown}</span>
         </button>
-        ${userMenuOpen ? renderUserPopover(demoDark, false) : ''}
+        ${userMenuOpen ? renderUserPopover(userName, demoDark, false, aspetoOpen) : ''}
       </div>
     </div>`
 }
@@ -632,6 +684,70 @@ function renderYearDetailBody(
     </div>`
 }
 
+function renderProfileBody(
+  userName: string,
+  profileError: string | null,
+  profileNotice: string | null
+): string {
+  const safeName = escapeHtml(userName)
+  return `
+    <div class="demo-profile-content">
+      <div class="demo-profile-header">
+        <div>
+          <h3 class="demo-view-title" tabindex="-1">Perfil</h3>
+          <p class="demo-view-subtitle">
+            Mostrado no rodapé da barra lateral. Todos os dados ficam guardados localmente.
+          </p>
+        </div>
+        <button type="button" class="demo-import-btn" id="demo-profile-save">
+          Guardar alterações
+        </button>
+      </div>
+
+      ${
+        profileError
+          ? `<div role="alert" class="demo-profile-alert">${ICONS.alert}<span>${escapeHtml(profileError)}</span></div>`
+          : ''
+      }
+      ${
+        profileNotice
+          ? `<p role="status" aria-live="polite" class="demo-inline-notice">${escapeHtml(profileNotice)}</p>`
+          : ''
+      }
+
+      <div class="demo-profile-panel">
+        <div class="demo-profile-row">
+          <div class="demo-profile-row-copy">
+            <label for="demo-profile-name" class="demo-profile-label">Nome</label>
+            <p class="demo-profile-hint">Primeiro e último nome exibidos no menu da conta.</p>
+          </div>
+          <div class="demo-profile-row-control">
+            <input
+              id="demo-profile-name"
+              type="text"
+              value="${safeName}"
+              placeholder="Ex.: Ana Silva"
+              class="demo-profile-input"
+            />
+          </div>
+        </div>
+
+        <div class="demo-profile-row">
+          <div class="demo-profile-row-copy">
+            <span class="demo-profile-label">Avatar</span>
+            <p class="demo-profile-hint">JPG, GIF, WebP ou PNG até 10 MB. A imagem é reduzida automaticamente.</p>
+          </div>
+          <div class="demo-profile-row-control demo-profile-avatar-control">
+            <img src="./logo/logotipo.svg" alt="Avatar atual: logótipo ORDENADOS" width="36" height="36" class="demo-user-logo demo-user-logo-md" />
+            <button type="button" class="demo-profile-secondary-btn" id="demo-profile-avatar-btn">
+              Escolher
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>`
+}
+
 interface SearchItem {
   id: string
   group: string
@@ -647,10 +763,14 @@ export function initDemo(containerId: string): void {
   const yearSummaries = summarizeByYear(DEMO_PAYSLIPS)
   const { points, maxValue } = buildPlottedPoints(DEMO_PAYSLIPS)
 
+  let activeView: 'panel' | 'year' | 'profile' = 'panel'
   let selectedYear: number | null = null
   let selectedDocId: string | null = null
   let openDocMenuId: string | null = null
   let docActionNotice: string | null = null
+  let demoUserName = 'Utilizador Demo'
+  let profileError: string | null = null
+  let profileNotice: string | null = null
   let demoDark = document.documentElement.classList.contains('dark')
   let sidebarOpen = !window.matchMedia('(max-width: 768px)').matches
   let searchOpen = false
@@ -658,6 +778,7 @@ export function initDemo(containerId: string): void {
   let showImportNotice = false
   let foldersMenuOpen = false
   let userMenuOpen = false
+  let aspetoOpen = false
   const expandedYears = new Set<number>()
 
   container.innerHTML = `
@@ -699,6 +820,7 @@ export function initDemo(containerId: string): void {
     demoDark = dark
     demoWindow.classList.toggle('demo-dark', demoDark)
     userMenuOpen = false
+    aspetoOpen = false
     renderSidebar()
   }
 
@@ -708,15 +830,21 @@ export function initDemo(containerId: string): void {
     if (!hadSidebarMenus && !hadDocMenu) return
     foldersMenuOpen = false
     userMenuOpen = false
+    aspetoOpen = false
     openDocMenuId = null
     if (hadSidebarMenus) renderSidebar()
-    if (hadDocMenu && selectedYear !== null) render(false)
+    if (hadDocMenu && activeView === 'year' && selectedYear !== null) render(false)
   }
 
   function resetYearViewState(): void {
     selectedDocId = null
     openDocMenuId = null
     docActionNotice = null
+  }
+
+  function resetProfileFeedback(): void {
+    profileError = null
+    profileNotice = null
   }
 
   function getSearchItems(): SearchItem[] {
@@ -727,8 +855,24 @@ export function initDemo(containerId: string): void {
         label: 'Ir para Painel',
         subtitle: 'Visão geral de vencimentos e evolução salarial',
         action: () => {
+          activeView = 'panel'
           selectedYear = null
           resetYearViewState()
+          resetProfileFeedback()
+          closeSearch()
+          render(true)
+        }
+      },
+      {
+        id: 'action-profile',
+        group: 'Ações rápidas',
+        label: 'Perfil',
+        subtitle: 'Alterar nome e avatar exibidos na barra lateral',
+        action: () => {
+          activeView = 'profile'
+          selectedYear = null
+          resetYearViewState()
+          resetProfileFeedback()
           closeSearch()
           render(true)
         }
@@ -749,8 +893,10 @@ export function initDemo(containerId: string): void {
         label: String(y.year),
         subtitle: `${y.count} folhas · Líquido ${eurExact.format(y.totalNet)}`,
         action: () => {
+          activeView = 'year'
           selectedYear = y.year
           resetYearViewState()
+          resetProfileFeedback()
           closeSearch()
           render(true)
         }
@@ -761,8 +907,10 @@ export function initDemo(containerId: string): void {
         label: d.fileName,
         subtitle: `${MONTHS_LONG[d.month - 1] ?? d.month} ${d.year} · Líquido ${eurExact.format(d.netAmount)}`,
         action: () => {
+          activeView = 'year'
           selectedYear = d.year
           resetYearViewState()
+          resetProfileFeedback()
           selectedDocId = d.id
           closeSearch()
           render(true)
@@ -823,6 +971,7 @@ export function initDemo(containerId: string): void {
   function openSearch(): void {
     foldersMenuOpen = false
     userMenuOpen = false
+    aspetoOpen = false
     renderSidebar()
     searchOpen = true
     searchQuery = ''
@@ -873,18 +1022,22 @@ export function initDemo(containerId: string): void {
     demoSidebar.classList.toggle('is-collapsed', !sidebarOpen)
     demoSidebar.innerHTML = renderSidebarMarkup(
       yearSummaries,
+      activeView,
       selectedYear,
       expandedYears,
       sidebarOpen,
       demoDark,
       foldersMenuOpen,
-      userMenuOpen
+      userMenuOpen,
+      aspetoOpen,
+      demoUserName
     )
 
     demoSidebar.querySelector('#demo-sidebar-toggle')?.addEventListener('click', () => {
       sidebarOpen = !sidebarOpen
       foldersMenuOpen = false
       userMenuOpen = false
+      aspetoOpen = false
       renderSidebar()
     })
 
@@ -894,13 +1047,33 @@ export function initDemo(containerId: string): void {
       event.stopPropagation()
       foldersMenuOpen = !foldersMenuOpen
       userMenuOpen = false
+      aspetoOpen = false
       renderSidebar()
     })
 
     demoSidebar.querySelector('#demo-user-menu-btn')?.addEventListener('click', (event) => {
       event.stopPropagation()
       userMenuOpen = !userMenuOpen
+      if (!userMenuOpen) aspetoOpen = false
       foldersMenuOpen = false
+      renderSidebar()
+    })
+
+    demoSidebar.querySelector('[data-open-profile]')?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      userMenuOpen = false
+      aspetoOpen = false
+      foldersMenuOpen = false
+      activeView = 'profile'
+      selectedYear = null
+      resetYearViewState()
+      resetProfileFeedback()
+      render(true)
+    })
+
+    demoSidebar.querySelector('[data-toggle-aspeto]')?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      aspetoOpen = !aspetoOpen
       renderSidebar()
     })
 
@@ -912,19 +1085,25 @@ export function initDemo(containerId: string): void {
     })
 
     demoSidebar.querySelector('#demo-sb-home-logo')?.addEventListener('click', () => {
+      activeView = 'panel'
       selectedYear = null
       resetYearViewState()
+      resetProfileFeedback()
       foldersMenuOpen = false
       userMenuOpen = false
+      aspetoOpen = false
       render(true)
     })
 
     demoSidebar.querySelectorAll<HTMLButtonElement>('[data-nav-panel]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        activeView = 'panel'
         selectedYear = null
         resetYearViewState()
+        resetProfileFeedback()
         foldersMenuOpen = false
         userMenuOpen = false
+        aspetoOpen = false
         render(true)
       })
     })
@@ -947,10 +1126,13 @@ export function initDemo(containerId: string): void {
       btn.addEventListener('click', () => {
         const yr = Number(btn.dataset.navYear)
         if (!Number.isFinite(yr)) return
+        activeView = 'year'
         selectedYear = yr
         resetYearViewState()
+        resetProfileFeedback()
         foldersMenuOpen = false
         userMenuOpen = false
+        aspetoOpen = false
         render(true)
       })
     })
@@ -1017,8 +1199,10 @@ export function initDemo(containerId: string): void {
       const openYear = (): void => {
         const yr = Number(row.dataset.year)
         if (!Number.isFinite(yr)) return
+        activeView = 'year'
         selectedYear = yr
         resetYearViewState()
+        resetProfileFeedback()
         render(true)
       }
       row.addEventListener('click', openYear)
@@ -1034,13 +1218,59 @@ export function initDemo(containerId: string): void {
   function render(focusTarget = false): void {
     renderSidebar()
 
-    if (selectedYear === null) {
+    if (activeView === 'panel') {
       demoBody.innerHTML = renderOverviewBody(yearSummaries, points, maxValue, showImportNotice)
       attachOverviewInteractions()
       if (focusTarget) {
         const title = demoBody.querySelector('.demo-view-title') as HTMLElement | null
         title?.focus()
       }
+      return
+    }
+
+    if (activeView === 'profile') {
+      demoBody.innerHTML = renderProfileBody(demoUserName, profileError, profileNotice)
+      const nameInput = demoBody.querySelector('#demo-profile-name') as HTMLInputElement | null
+      const saveBtn = demoBody.querySelector('#demo-profile-save') as HTMLButtonElement | null
+      const avatarBtn = demoBody.querySelector('#demo-profile-avatar-btn') as HTMLButtonElement | null
+
+      const saveProfile = (): void => {
+        const nextName = (nameInput?.value ?? '').trim()
+        if (!nextName) {
+          profileError = 'Indique o seu nome.'
+          profileNotice = null
+          render(false)
+          return
+        }
+        demoUserName = nextName
+        profileError = null
+        profileNotice = 'Perfil guardado — Os seus dados foram atualizados na demonstração.'
+        render(false)
+      }
+
+      saveBtn?.addEventListener('click', saveProfile)
+      nameInput?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          saveProfile()
+        }
+      })
+      avatarBtn?.addEventListener('click', () => {
+        profileError = null
+        profileNotice = 'Modo demonstração — na aplicação Windows pode escolher uma imagem local para o avatar.'
+        render(false)
+      })
+
+      if (focusTarget) {
+        const title = demoBody.querySelector('.demo-view-title') as HTMLElement | null
+        title?.focus()
+      }
+      return
+    }
+
+    if (selectedYear === null) {
+      activeView = 'panel'
+      render(focusTarget)
       return
     }
 
@@ -1052,6 +1282,7 @@ export function initDemo(containerId: string): void {
     )
     const backBtn = demoBody.querySelector('#demo-back-btn') as HTMLButtonElement | null
     backBtn?.addEventListener('click', () => {
+      activeView = 'panel'
       selectedYear = null
       resetYearViewState()
       render(true)
