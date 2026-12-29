@@ -1,0 +1,50 @@
+appId: pt.tsdt.dashboard-ordenados
+productName: ORDENADOS
+asar: true
+compression: maximum
+directories:
+  output: release
+files:
+  - .output/public/**/*
+  - "!.output/public/logo/logotipo.png"
+  - dist-electron/**/*
+  - package.json
+  - "!node_modules/**/*.map"
+  - "!node_modules/**/*.d.ts"
+  - "!node_modules/**/*.d.cts"
+  - "!node_modules/**/*.d.mts"
+  - "!node_modules/**/test/**"
+  - "!node_modules/**/tests/**"
+  - "!node_modules/**/docs/**"
+  - "!node_modules/**/*.md"
+  - "!node_modules/@napi-rs/**"
+  - "!node_modules/pdfjs-dist/build/**"
+  - "!node_modules/pdfjs-dist/web/**"
+  - "!node_modules/pdfjs-dist/legacy/web/**"
+  - "!node_modules/pdfjs-dist/legacy/build/pdf.sandbox*"
+  - "!node_modules/pdfjs-dist/legacy/build/pdf.mjs"
+  - "!node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"
+  - "!node_modules/pdfjs-dist/legacy/image_decoders/**"
+  - "!node_modules/pdfjs-dist/image_decoders/**"
+  - "!node_modules/pdfjs-dist/wasm/**"
+  - "!node_modules/pdfjs-dist/cmaps/**"
+  - "!node_modules/pdfjs-dist/standard_fonts/**"
+  - "!node_modules/pdfjs-dist/iccs/**"
+  - "!node_modules/pdfjs-dist/types/**"
+win:
+  icon: public/logo/logotipo.png
+  signExecutable: false
+  target:
+    - portable
+    - nsis
+portable:
+  artifactName: "${productName}.${ext}"
+nsis:
+  script: build/installer.nsi
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Dashboard de Ordenados
+  deleteAppDataOnUninstall: false
+  artifactName: "${productName}-Setup-${version}.${ext}"

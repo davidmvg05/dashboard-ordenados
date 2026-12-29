@@ -1,0 +1,633 @@
+import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import fsp from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { describe, it } from 'node:test'
+import {
+  folderToTemplate,
+  learnFromMove,
+  routeDocument,
+} from '../electron/main/folder-router'
+import {
+  analyzeTextAndFilename,
+  buildStandardFileName,
+  extractTotalsFromPositionedItems,
+  parsePdfFile,
+} from '../electron/main/pdf-parser'
+import {
+  buildFolderTree,
+  computeFileSha256,
+  copyOrMoveFileIntoVault,
+  isPathInsideRoot,
+  resolveSafePath,
+} from '../electron/main/vault'
+import { VaultStore, createDefaultRules } from '../electron/main/store'
+import type {
+  DocumentRecord,
+  LearnedRoutingRule,
+  RoutingRule,
+} from '../shared/types'
+
+async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), 'ordenados-test-'))
+  try {
+    await fn(dir)
+  } finally {
+    await fsp.rm(dir, { recursive: true, force: true })
+  }
+}
+
+describe('vault', () => {
+  it('resolveSafePath accepts valid relative paths and normalizes separators', () => {
+    const root = path.resolve(os.tmpdir(), 'vault-root-test')
+    const resolved = resolveSafePath(root, '2025/03-Março/recibo.pdf')
+    assert.equal(resolved, path.resolve(root, '2025', '03-Março', 'recibo.pdf'))
+
+    const fromBackslash = resolveSafePath(root, '2025\\01-Janeiro\\folha.pdf')
+    assert.equal(fromBackslash, path.resolve(root, '2025', '01-Janeiro', 'folha.pdf'))
+  })
+
+  it('resolveSafePath blocks traversal, absolute paths, drive letters, and null bytes', () => {
+    const root = path.resolve(os.tmpdir(), 'vault-root-test')
+
+    assert.throws(() => resolveSafePath(root, '../secret.pdf'))
+    assert.throws(() => resolveSafePath(root, '2025/../../secret.pdf'))
+    assert.throws(() => resolveSafePath(root, '/etc/passwd'))
+    assert.throws(() => resolveSafePath(root, '\\Windows\\System32'))
+    assert.throws(() => resolveSafePath(root, 'C:\\Windows\\win.ini'))
+    assert.throws(() => resolveSafePath(root, 'D:/docs/recibo.pdf'))
+    assert.throws(() => resolveSafePath(root, '2025/recibo\0.pdf'))
+    assert.throws(() => resolveSafePath(root, '   '))
+  })
+
+  it('isPathInsideRoot accurately checks root containment', () => {
+    const root = path.resolve(os.tmpdir(), 'vault-root-boundary')
+    const inside = path.join(root, '2025', '01-Janeiro', 'doc.pdf')
+    const siblingPrefix = `${root}-other`
+    const outside = path.join(siblingPrefix, 'doc.pdf')
+
+    assert.equal(isPathInsideRoot(root, inside), true)
+    assert.equal(isPathInsideRoot(root, root), false)
+    assert.equal(isPathInsideRoot(root, outside), false)
+    assert.equal(isPathInsideRoot(root, path.resolve(root, '..', 'outside.pdf')), false)
+  })
+
+  it('computeFileSha256 computes exact SHA-256 digest of a temp file', async () => {
+    await withTempDir(async (dir) => {
+      const filePath = path.join(dir, 'sample.pdf')
+      const content = Buffer.from('%PDF-1.4\nRecibo de vencimento teste\n', 'utf8')
+      await fsp.writeFile(filePath, content)
+
+      const expected = crypto.createHash('sha256').update(content).digest('hex')
+      const actual = await computeFileSha256(filePath)
+      assert.equal(actual, expected)
+    })
+  })
+
+  it('buildFolderTree builds structure, classifies kinds, sorts PT-PT, and rolls up counts', async () => {
+    await withTempDir(async (dir) => {
+      await fsp.mkdir(path.join(dir, '2024', '12-Dezembro'), { recursive: true })
+      await fsp.mkdir(path.join(dir, '2025', '01-Janeiro'), { recursive: true })
+      await fsp.mkdir(path.join(dir, '2025', '03-Março'), { recursive: true })
+      await fsp.mkdir(path.join(dir, 'Arquivo'), { recursive: true })
+
+      const makeDoc = (id: string, folderPath: string, fileName: string): DocumentRecord => ({
+        id,
+        fileName,
+        relativePath: `${folderPath}/${fileName}`,
+        folderPath,
+        year: 2025,
+        month: 1,
+        docType: 'Ordenado',
+        sizeBytes: 1024,
+        sha256: `sha-${id}`,
+        importedAt: '2025-01-15T10:00:00.000Z',
+        source: 'batch',
+      })
+
+      const docs: DocumentRecord[] = [
+        makeDoc('1', '2025/01-Janeiro', 'recibo-jan.pdf'),
+        makeDoc('2', '2025/03-Março', 'recibo-mar.pdf'),
+        makeDoc('3', '2025/03-Março', 'bonus-mar.pdf'),
+        makeDoc('4', '2024/12-Dezembro', 'recibo-dez.pdf'),
+      ]
+
+      const tree = await buildFolderTree(dir, docs)
+      assert.equal(tree.length, 3)
+
+      // Years descending first, then custom folders
+      assert.equal(tree[0]?.name, '2025')
+      assert.equal(tree[0]?.kind, 'year')
+      assert.equal(tree[0]?.year, 2025)
+      assert.equal(tree[0]?.count, 3)
+      assert.equal(tree[0]?.children?.length, 2)
+      assert.equal(tree[0]?.children?.[0]?.name, '01-Janeiro')
+      assert.equal(tree[0]?.children?.[0]?.kind, 'month')
+      assert.equal(tree[0]?.children?.[0]?.month, 1)
+      assert.equal(tree[0]?.children?.[0]?.count, 1)
+      assert.equal(tree[0]?.children?.[1]?.name, '03-Março')
+      assert.equal(tree[0]?.children?.[1]?.count, 2)
+
+      assert.equal(tree[1]?.name, '2024')
+      assert.equal(tree[1]?.kind, 'year')
+      assert.equal(tree[1]?.count, 1)
+
+      assert.equal(tree[2]?.name, 'Arquivo')
+      assert.equal(tree[2]?.kind, 'custom')
+      assert.equal(tree[2]?.count, 0)
+    })
+  })
+
+  it('VaultStore.findDocumentById finds a document, isolates mutations via defensive clone, and returns undefined for a missing id', async () => {
+    await withTempDir(async (dir) => {
+      const store = new VaultStore(dir)
+      await store.init()
+      const sample: DocumentRecord = {
+        id: 'doc-find-1',
+        fileName: 'Talão de Vencimento - Fevereiro.pdf',
+        relativePath: '2025/Talão de Vencimento - Fevereiro.pdf',
+        folderPath: '2025',
+        year: 2025,
+        month: 2,
+        docType: 'Ordenado',
+        sizeBytes: 1024,
+        sha256: 'def',
+        importedAt: '2025-02-28T10:00:00.000Z',
+        source: 'batch',
+      }
+      await store.writeIndex([sample])
+
+      const found = await store.findDocumentById('doc-find-1')
+      assert.ok(found)
+      assert.equal(found.id, 'doc-find-1')
+      assert.equal(found.fileName, 'Talão de Vencimento - Fevereiro.pdf')
+
+      found.fileName = 'MUTATED.pdf'
+      const refetch = await store.findDocumentById('doc-find-1')
+      assert.ok(refetch)
+      assert.equal(refetch.fileName, 'Talão de Vencimento - Fevereiro.pdf')
+
+      const missing = await store.findDocumentById('doc-does-not-exist')
+      assert.equal(missing, undefined)
+    })
+  })
+
+  it('VaultStore isolates cached index mutations via defensive cloning', async () => {
+    await withTempDir(async (dir) => {
+      const store = new VaultStore(dir)
+      await store.init()
+      const sample: DocumentRecord = {
+        id: 'doc-cache-1',
+        fileName: 'Talão de Vencimento - Janeiro.pdf',
+        relativePath: '2025/Talão de Vencimento - Janeiro.pdf',
+        folderPath: '2025',
+        year: 2025,
+        month: 1,
+        docType: 'Ordenado',
+        sizeBytes: 512,
+        sha256: 'abc',
+        importedAt: '2025-01-31T10:00:00.000Z',
+        source: 'batch',
+      }
+      await store.writeIndex([sample])
+
+      const first = await store.readIndex()
+      assert.equal(first.length, 1)
+      first[0]!.fileName = 'MUTATED.pdf'
+      first.push({ ...sample, id: 'doc-cache-2' })
+
+      const second = await store.readIndex()
+      assert.equal(second.length, 1)
+      assert.equal(second[0]!.fileName, 'Talão de Vencimento - Janeiro.pdf')
+    })
+  })
+
+  it('copyOrMoveFileIntoVault moves a file when deleteSource is true', async () => {
+    await withTempDir(async (dir) => {
+      const srcDir = path.join(dir, 'src')
+      const filesRoot = path.join(dir, 'vault', 'files')
+      await fsp.mkdir(srcDir, { recursive: true })
+      const srcFile = path.join(srcDir, 'orig.pdf')
+      await fsp.writeFile(srcFile, Buffer.from('%PDF-1.4\nmove test\n', 'utf8'))
+
+      const result = await copyOrMoveFileIntoVault(filesRoot, srcFile, '2025', 'Talão de Vencimento - Janeiro.pdf', true)
+      assert.equal(result.folderPath, '2025')
+      assert.equal(result.fileName, 'Talão de Vencimento - Janeiro.pdf')
+      assert.ok(result.sizeBytes > 0)
+
+      await assert.rejects(() => fsp.access(srcFile))
+      const destStat = await fsp.stat(path.join(filesRoot, '2025', 'Talão de Vencimento - Janeiro.pdf'))
+      assert.equal(destStat.size, result.sizeBytes)
+    })
+  })
+})
+
+describe('pdf-parser analyzeTextAndFilename', () => {
+  const refDate = new Date('2025-05-10T12:00:00.000Z')
+
+  it('extracts numeric year-month, Ordenado type, netAmount, entity, and payslip flag', () => {
+    const info = analyzeTextAndFilename(
+      'recibo_ordenado_2025-03.pdf',
+      'Recibo de Vencimento\nEntidade Empregadora: Farmácia Central\nTotal Líquido a Receber: 1.450,75 €',
+      refDate,
+    )
+
+    assert.equal(info.year, 2025)
+    assert.equal(info.month, 3)
+    assert.equal(info.docType, 'Ordenado')
+    assert.equal(info.netAmount, 1450.75)
+    assert.equal(info.entity, 'Farmácia Central')
+    assert.equal(info.isLikelyPayslip, true)
+    assert.ok(info.signature.length > 0)
+    assert.ok(info.matchTokens.includes('recibo'))
+    assert.ok(info.matchTokens.includes('ordenado'))
+  })
+
+  it('extracts PT-PT month names and classifies Subsídio de Férias', () => {
+    const info = analyzeTextAndFilename(
+      'subsidio_ferias_junho_2025.pdf',
+      'Processamento salarial - Subsídio de Férias\nLíquido: 1 200,00',
+      refDate,
+    )
+
+    assert.equal(info.year, 2025)
+    assert.equal(info.month, 6)
+    assert.equal(info.docType, 'Subsídio de Férias')
+    assert.equal(info.netAmount, 1200)
+    assert.equal(info.isLikelyPayslip, true)
+  })
+
+  it('extracts PT-PT month with diacritics (Março) and classifies Subsídio de Natal', () => {
+    const info = analyzeTextAndFilename(
+      'Folha_Natal_Novembro_2024.pdf',
+      'Subsídio de Natal referente ao ano 2024\nTotal a receber: 980,50',
+      refDate,
+    )
+
+    assert.equal(info.year, 2024)
+    assert.equal(info.month, 11)
+    assert.equal(info.docType, 'Subsídio de Natal')
+    assert.equal(info.netAmount, 980.5)
+    assert.equal(info.isLikelyPayslip, true)
+  })
+
+  it('classifies unrelated PDFs as Outro with isLikelyPayslip false and falls back to referenceDate', () => {
+    const info = analyzeTextAndFilename(
+      'SeguroAuto_Apolice.pdf',
+      'Condições gerais da apólice de automóvel e cobertura de danos próprios.',
+      refDate,
+    )
+
+    assert.equal(info.year, 2025)
+    assert.equal(info.month, 5)
+    assert.equal(info.docType, 'Outro')
+    assert.equal(info.netAmount, undefined)
+    assert.equal(info.isLikelyPayslip, false)
+    assert.ok(info.matchTokens.includes('seguroauto'))
+    assert.ok(info.matchTokens.includes('apolice'))
+  })
+
+  it('supports compact YYYYMM and MM-YYYY formats', () => {
+    const compact = analyzeTextAndFilename('vencimento_202509.pdf', '', refDate)
+    assert.equal(compact.year, 2025)
+    assert.equal(compact.month, 9)
+
+    const mmYyyy = analyzeTextAndFilename('ordenado_02-2024.pdf', '', refDate)
+    assert.equal(mmYyyy.year, 2024)
+    assert.equal(mmYyyy.month, 2)
+  })
+
+  it('parses Talão de Vencimento layout with random filename, Relativo a YYYY / Mês, and Bruto/Líquido', () => {
+    const info = analyzeTextAndFilename(
+      'scan_xpto9876.pdf',
+      'Talão de Vencimento\nRelativo a 2026 / Setembro\nTotal Ilíquido   1.650,00\nTotal Líquido    1.210,45',
+      refDate,
+    )
+
+    assert.equal(info.year, 2026)
+    assert.equal(info.month, 9)
+    assert.equal(info.docType, 'Ordenado')
+    assert.equal(info.grossAmount, 1650)
+    assert.equal(info.netAmount, 1210.45)
+    assert.equal(info.isLikelyPayslip, true)
+    assert.equal(buildStandardFileName(info.year, info.month), 'Talão de Vencimento - Setembro.pdf')
+    assert.equal(buildStandardFileName(2025, 1), 'Talão de Vencimento - Janeiro.pdf')
+    assert.equal(buildStandardFileName(2025, 3), 'Talão de Vencimento - Março.pdf')
+  })
+
+  it('extracts row-order 2-column payslip totals (Total Ilíquido / Total Descontos / Total Líquido)', () => {
+    const info = analyzeTextAndFilename(
+      'talao.pdf',
+      'Talão de Vencimento\nRelativo a 2025 / Março\nTotal Ilíquido 1.245,50   Total Descontos 418,11\nTotal Líquido 827,39',
+      refDate,
+    )
+    assert.equal(info.grossAmount, 1245.5)
+    assert.equal(info.netAmount, 827.39)
+  })
+
+  it('extracts stacked labels-then-values payslip totals via g - d ≈ n invariant', () => {
+    const info = analyzeTextAndFilename(
+      'talao.pdf',
+      'Talão de Vencimento\nRelativo a 2025 / Abril\nTotal Ilíquido\nTotal Descontos\nTotal Líquido\n1.245,50\n418,11\n827,39',
+      refDate,
+    )
+    assert.equal(info.grossAmount, 1245.5)
+    assert.equal(info.netAmount, 827.39)
+  })
+
+  it('ignores percentage decoys and parses leading-zero thousands format (0.850,00)', () => {
+    const withPercent = analyzeTextAndFilename(
+      'talao.pdf',
+      'Talão de Vencimento\nTaxa IRS 18,11%\nVencimento Base 950,00\nTotal Ilíquido 1.150,00 Total Descontos 310,00\nTotal Líquido 840,00',
+      refDate,
+    )
+    assert.equal(withPercent.grossAmount, 1150)
+    assert.equal(withPercent.netAmount, 840)
+
+    const leadingZero = analyzeTextAndFilename(
+      'talao.pdf',
+      'Talão de Vencimento\nTotal Ilíquido 0.850,00 Total Descontos 150,00\nTotal Líquido 700,00',
+      refDate,
+    )
+    assert.equal(leadingZero.grossAmount, 850)
+    assert.equal(leadingZero.netAmount, 700)
+  })
+
+  it('extractTotalsFromPositionedItems handles scrambled 2-column bordered-card layout and ignores tiny decoys', () => {
+    const items = [
+      // Scrambled/reversed PDF stream order with decoys (12,00 and 6,00)
+      { str: '6,00', x: 180, y: 420, width: 22 },
+      { str: '12,00', x: 120, y: 420, width: 28 },
+      { str: '827,39', x: 430, y: 172, width: 35 },
+      { str: '418,11', x: 430, y: 202, width: 35 },
+      { str: 'Líquido', x: 352, y: 170, width: 35 },
+      { str: 'Total', x: 320, y: 170, width: 26 },
+      { str: '1.', x: 160, y: 202, width: 8 },
+      { str: '245', x: 168, y: 202, width: 18 },
+      { str: ',50', x: 186, y: 202, width: 14 },
+      { str: 'Total Descontos', x: 320, y: 200, width: 75 },
+      { str: 'Total', x: 50, y: 200, width: 26 },
+      { str: 'Ilíquido', x: 80, y: 200, width: 38 },
+    ]
+    const totals = extractTotalsFromPositionedItems(items)
+    assert.equal(totals.grossAmount, 1245.5)
+    assert.equal(totals.netAmount, 827.39)
+  })
+
+  it('does not falsely match tiny numbers (12,00 - 6,00 = 6,00) in g - d ≈ n fallback', () => {
+    const info = analyzeTextAndFilename(
+      'talao.pdf',
+      'Talão de Vencimento\nSubsídio Alimentação 12,00\nDesconto 6,00\nAjuste 6,00\nTotal Ilíquido\nTotal Descontos\nTotal Líquido',
+      refDate,
+    )
+    assert.equal(info.grossAmount, undefined)
+    assert.equal(info.netAmount, undefined)
+  })
+
+  it('parsePdfFile extracts year, month, grossAmount, netAmount from a minimal synthetic PDF with pdf.min.mjs', async () => {
+    await withTempDir(async (dir) => {
+      const stream = [
+        'BT',
+        '/F1 12 Tf',
+        '50 750 Td',
+        '(Talao de Vencimento) Tj',
+        '0 -20 Td',
+        '(Relativo a 2025 / Maio) Tj',
+        '0 -20 Td',
+        '(Total Iliquido 1.500,00) Tj',
+        '0 -20 Td',
+        '(Total Liquido 1.125,50) Tj',
+        'ET',
+      ].join('\n')
+
+      const objects = [
+        '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+        '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+        '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+        `4 0 obj\n<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream\nendobj\n`,
+        '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+      ]
+
+      let pdf = '%PDF-1.4\n'
+      const offsets: number[] = [0]
+      for (const obj of objects) {
+        offsets.push(Buffer.byteLength(pdf, 'latin1'))
+        pdf += obj
+      }
+      const xrefOffset = Buffer.byteLength(pdf, 'latin1')
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+      for (let i = 1; i <= objects.length; i += 1) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`
+
+      const pdfPath = path.join(dir, 'scan_aleatorio.pdf')
+      await fsp.writeFile(pdfPath, Buffer.from(pdf, 'latin1'))
+
+      const parsed = await parsePdfFile(pdfPath)
+      assert.equal(parsed.parseWarning, undefined)
+      assert.equal(parsed.year, 2025)
+      assert.equal(parsed.month, 5)
+      assert.equal(parsed.grossAmount, 1500)
+      assert.equal(parsed.netAmount, 1125.5)
+    })
+  })
+})
+
+describe('folder-router', () => {
+  const manualRule: RoutingRule = {
+    id: 'manual-ferias',
+    name: 'Férias',
+    pattern: 'f[eé]rias',
+    matchField: 'both',
+    targetFolderTemplate: '{year}/Férias',
+    docType: 'Subsídio de Férias',
+    enabled: true,
+    createdAt: '2025-01-01T00:00:00.000Z',
+  }
+
+  const learnedRule: LearnedRoutingRule = {
+    id: 'learned-ferias',
+    signature: 'subsidio-ferias',
+    targetFolderTemplate: '{year}/Personalizada-Férias',
+    matchTokens: ['subsidio', 'ferias'],
+    docType: 'Subsídio de Férias',
+    confidence: 0.8,
+    hits: 2,
+    updatedAt: '2025-02-01T00:00:00.000Z',
+  }
+
+  it('prioritizes learned rule over manual rule', () => {
+    const decision = routeDocument(
+      {
+        fileName: 'subsidio_ferias_2025.pdf',
+        year: 2025,
+        month: 6,
+        docType: 'Subsídio de Férias',
+        signature: 'subsidio-ferias',
+        matchTokens: ['subsidio', 'ferias'],
+        rawText: 'Subsídio de Férias',
+      },
+      [manualRule],
+      [learnedRule],
+    )
+
+    assert.equal(decision.reason, 'learned')
+    assert.equal(decision.matchedRuleId, 'learned-ferias')
+    assert.equal(decision.suggestedFolder, '2025/Personalizada-Férias')
+  })
+
+  it('uses manual rule when no learned rule matches', () => {
+    const decision = routeDocument(
+      {
+        fileName: 'bonus_ferias_2025.pdf',
+        year: 2025,
+        month: 7,
+        docType: 'Subsídio de Férias',
+        signature: 'bonus-ferias',
+        matchTokens: ['bonus', 'ferias'],
+        rawText: 'Subsídio de Férias',
+      },
+      [manualRule],
+      [],
+    )
+
+    assert.equal(decision.reason, 'manual')
+    assert.equal(decision.matchedRuleId, 'manual-ferias')
+    assert.equal(decision.suggestedFolder, '2025/Férias')
+  })
+
+  it('falls back to {year} (no month subfolder) when no rule matches', () => {
+    const decision = routeDocument(
+      {
+        fileName: 'recibo_ordenado_2025_03.pdf',
+        year: 2025,
+        month: 3,
+        docType: 'Ordenado',
+        signature: 'recibo-ordenado',
+        matchTokens: ['recibo', 'ordenado'],
+      },
+      [manualRule],
+      [],
+    )
+
+    assert.equal(decision.reason, 'date')
+    assert.equal(decision.suggestedFolder, '2025')
+  })
+
+  it('routes Outro documents directly to {year} without creating category subfolders', () => {
+    const decision = routeDocument(
+      {
+        fileName: 'Declaracao_IRS_2025.pdf',
+        year: 2025,
+        month: 4,
+        docType: 'Outro',
+        signature: 'declaracao-irs',
+        matchTokens: ['declaracao', 'irs'],
+      },
+      [],
+      [],
+      ['2025'],
+    )
+
+    assert.equal(decision.reason, 'date')
+    assert.equal(decision.createNewFolder, undefined)
+    assert.equal(decision.suggestedFolder, '2025')
+  })
+
+  it('createDefaultRules targets {year} and VaultStore.readRules migrates legacy subfolder rules', async () => {
+    const defaults = createDefaultRules()
+    assert.ok(defaults.length > 0)
+    for (const rule of defaults) {
+      assert.equal(rule.targetFolderTemplate, '{year}')
+    }
+
+    await withTempDir(async (dir) => {
+      const store = new VaultStore(dir)
+      await store.init()
+
+      const legacyRules = [
+        {
+          id: 'default-subsidio-ferias',
+          name: 'Subsídio de Férias',
+          pattern: 'subs[ií]dio\\s+de\\s+f[eé]rias',
+          matchField: 'both',
+          targetFolderTemplate: '{year}/Subsídio de Férias',
+          docType: 'Subsídio de Férias',
+          enabled: true,
+          createdAt: '2025-01-01T00:00:00.000Z',
+        },
+        {
+          id: 'default-subsidio-natal',
+          name: 'Subsídio de Natal',
+          pattern: 'subs[ií]dio\\s+de\\s+natal',
+          matchField: 'both',
+          targetFolderTemplate: '{year}/Subsídio de Natal',
+          docType: 'Subsídio de Natal',
+          enabled: true,
+          createdAt: '2025-01-01T00:00:00.000Z',
+        },
+      ]
+      await fsp.writeFile(
+        store.rulesPath,
+        JSON.stringify({ rules: legacyRules, learnedRules: [] }, null, 2),
+        'utf-8',
+      )
+
+      const loaded = await store.readRules()
+      assert.equal(loaded.rules[0]?.targetFolderTemplate, '{year}')
+      assert.equal(loaded.rules[1]?.targetFolderTemplate, '{year}')
+
+      const persisted = JSON.parse(await fsp.readFile(store.rulesPath, 'utf-8')) as {
+        rules: RoutingRule[]
+      }
+      assert.equal(persisted.rules[0]?.targetFolderTemplate, '{year}')
+      assert.equal(persisted.rules[1]?.targetFolderTemplate, '{year}')
+    })
+  })
+
+  it('folderToTemplate converts literal year and month folder prefixes into templates', () => {
+    assert.equal(folderToTemplate('2025/Prémios', 2025, 3), '{year}/Prémios')
+    assert.equal(folderToTemplate('2025/03-Março/Extra', 2025, 3), '{year}/{month}-{monthName}/Extra')
+    assert.equal(folderToTemplate('Arquivo/Geral', 2025, 3), 'Arquivo/Geral')
+  })
+
+  it('learnFromMove creates a new rule, converts literal year prefix, and updates with previousSnapshot for undo', () => {
+    const doc = {
+      fileName: 'premio_produtividade_2025_03.pdf',
+      year: 2025,
+      month: 3,
+      docType: 'Outro' as const,
+      entity: undefined,
+    }
+
+    const first = learnFromMove(doc, '2025/03-Março', '2025/Prémios', [])
+    assert.equal(first.created, true)
+    assert.equal(first.previousSnapshot, undefined)
+    assert.equal(first.learnedRule.targetFolderTemplate, '{year}/Prémios')
+    assert.equal(first.learnedRule.hits, 1)
+    assert.equal(first.learnedRule.confidence, 0.7)
+    assert.equal(first.updatedRules.length, 1)
+
+    // Repeat move to same target increases hits and confidence, returning previousSnapshot
+    const second = learnFromMove(doc, '2025/03-Março', '2025/Prémios', first.updatedRules)
+    assert.equal(second.created, false)
+    assert.ok(second.previousSnapshot)
+    assert.equal(second.previousSnapshot.targetFolderTemplate, '{year}/Prémios')
+    assert.equal(second.previousSnapshot.hits, 1)
+    assert.equal(second.previousSnapshot.confidence, 0.7)
+    assert.equal(second.learnedRule.hits, 2)
+    assert.equal(second.learnedRule.confidence, 0.8)
+
+    // Move to a different folder resets hits/confidence and preserves previousSnapshot
+    const third = learnFromMove(doc, '2025/Prémios', '2025/Bónus', second.updatedRules)
+    assert.equal(third.created, false)
+    assert.ok(third.previousSnapshot)
+    assert.equal(third.previousSnapshot.targetFolderTemplate, '{year}/Prémios')
+    assert.equal(third.previousSnapshot.hits, 2)
+    assert.equal(third.learnedRule.targetFolderTemplate, '{year}/Bónus')
+    assert.equal(third.learnedRule.hits, 1)
+    assert.equal(third.learnedRule.confidence, 0.7)
+  })
+})

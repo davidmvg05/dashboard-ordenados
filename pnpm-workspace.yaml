@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: true
+  electron-winstaller: false
+  vue-demi: false
