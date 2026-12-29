@@ -1722,10 +1722,10 @@ a.btn-primary:active {
   bottom: 14px;
   width: 148px;
   height: 148px;
-  opacity: 0.18;
+  opacity: 1;
   pointer-events: none;
   transform-origin: bottom right;
-  transition: transform 360ms var(--ease-out), opacity 360ms var(--ease-out);
+  transition: transform 360ms var(--ease-out);
 }
 
 .logo-story-bg img {
@@ -1738,7 +1738,7 @@ a.btn-primary:active {
 .logo-story-card:hover .logo-story-bg,
 .logo-story-card:focus-within .logo-story-bg {
   transform: scale(1.65) translate(-4%, -4%);
-  opacity: 0.24;
+  opacity: 1;
 }
 
 /* ==========================================================================
