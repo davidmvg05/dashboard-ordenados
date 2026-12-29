@@ -1,4 +1,3 @@
-import './styles/main.css'
 import { APP_VERSION, AUTHOR_LINKS, DOWNLOAD_URL, GITHUB_REPO_URL } from './config'
 import { initDemo } from './demo'
 import { initThemeToggle } from './theme'

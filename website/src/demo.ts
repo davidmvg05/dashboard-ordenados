@@ -27,6 +27,7 @@ interface YearSummary {
   count: number
   totalGross: number
   totalNet: number
+  months: Array<{ month: number; name: string; count: number }>
 }
 
 interface PlottedPoint {
@@ -41,20 +42,40 @@ interface PlottedPoint {
 }
 
 function summarizeByYear(docs: DemoPayslip[]): YearSummary[] {
-  const map = new Map<number, YearSummary>()
+  const map = new Map<number, { summary: YearSummary; monthCounts: Map<number, number> }>()
   for (const doc of docs) {
-    const current = map.get(doc.year) ?? {
-      year: doc.year,
-      count: 0,
-      totalGross: 0,
-      totalNet: 0
+    let entry = map.get(doc.year)
+    if (!entry) {
+      entry = {
+        summary: {
+          year: doc.year,
+          count: 0,
+          totalGross: 0,
+          totalNet: 0,
+          months: []
+        },
+        monthCounts: new Map<number, number>()
+      }
+      map.set(doc.year, entry)
     }
-    current.count += 1
-    current.totalGross += doc.grossAmount
-    current.totalNet += doc.netAmount
-    map.set(doc.year, current)
+    entry.summary.count += 1
+    entry.summary.totalGross += doc.grossAmount
+    entry.summary.totalNet += doc.netAmount
+    entry.monthCounts.set(doc.month, (entry.monthCounts.get(doc.month) ?? 0) + 1)
   }
-  return Array.from(map.values()).sort((a, b) => b.year - a.year)
+
+  return Array.from(map.values())
+    .map(({ summary, monthCounts }) => {
+      summary.months = Array.from(monthCounts.entries())
+        .sort((a, b) => a[0] - b[0])
+        .map(([month, count]) => ({
+          month,
+          name: MONTHS_LONG[month - 1] ?? String(month),
+          count
+        }))
+      return summary
+    })
+    .sort((a, b) => b.year - a.year)
 }
 
 function sortLatestFirst(docs: DemoPayslip[]): DemoPayslip[] {
@@ -93,11 +114,20 @@ function buildPlottedPoints(docs: DemoPayslip[]): {
   return { points, maxValue }
 }
 
-const SUN_ICON = `<svg class="icon-svg icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
-const MOON_ICON = `<svg class="icon-svg icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`
-const CHEVRON_RIGHT = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`
-const ARROW_LEFT = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`
-const FILE_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`
+const ICONS = {
+  sun: `<svg class="icon-sun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+  moon: `<svg class="icon-moon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+  chevronRight: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
+  chevronDown: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`,
+  arrowLeft: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`,
+  file: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`,
+  dashboard: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>`,
+  folder: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+  panelClose: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>`,
+  panelOpen: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>`,
+  close: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+} as const
 
 function renderChartSvg(points: PlottedPoint[], maxValue: number): string {
   const yTicks = [0, 0.5, 1].map((ratio) => ({
@@ -154,10 +184,163 @@ function renderChartSvg(points: PlottedPoint[], maxValue: number): string {
     </svg>`
 }
 
+function renderSidebarMarkup(
+  yearSummaries: YearSummary[],
+  selectedYear: number | null,
+  expandedYears: Set<number>,
+  sidebarOpen: boolean,
+  demoDark: boolean
+): string {
+  if (!sidebarOpen) {
+    return `
+      <div class="demo-sidebar-top demo-sidebar-top-collapsed">
+        <button type="button" class="demo-sb-logo-btn" id="demo-sb-home-logo" aria-label="Ir para Painel" title="ORDENADOS">
+          <span class="demo-logo-plate"><img src="./logo/logotipo.svg" alt="" width="24" height="24" aria-hidden="true" /></span>
+        </button>
+        <button type="button" class="demo-sb-icon-btn" id="demo-sidebar-toggle" aria-label="Expandir barra lateral" title="Expandir barra lateral">
+          ${ICONS.panelOpen}
+        </button>
+        <button type="button" class="demo-sb-icon-btn" id="demo-search-trigger" aria-label="Pesquisar (Ctrl+K)" title="Pesquisar">
+          ${ICONS.search}
+        </button>
+      </div>
+      <nav class="demo-sidebar-nav demo-sidebar-nav-collapsed" aria-label="Navegação da demo">
+        <button
+          type="button"
+          class="demo-sb-icon-btn${selectedYear === null ? ' is-active' : ''}"
+          data-nav-panel
+          aria-label="Painel"
+          title="Painel"
+        >
+          ${ICONS.dashboard}
+        </button>
+        ${yearSummaries
+          .map(
+            (y) => `
+          <button
+            type="button"
+            class="demo-sb-icon-btn demo-sb-year-dot${selectedYear === y.year ? ' is-active' : ''}"
+            data-nav-year="${y.year}"
+            aria-label="Abrir pasta ${y.year}"
+            title="${y.year}"
+          >
+            ${ICONS.folder}
+          </button>`
+          )
+          .join('')}
+      </nav>
+      <div class="demo-sidebar-footer demo-sidebar-footer-collapsed">
+        <button
+          type="button"
+          class="demo-sb-icon-btn"
+          id="demo-sidebar-theme"
+          aria-pressed="${demoDark}"
+          aria-label="${demoDark ? 'Mudar para modo claro na demo' : 'Mudar para modo escuro na demo'}"
+          title="${demoDark ? 'Modo claro' : 'Modo escuro'}"
+        >
+          ${ICONS.sun}
+          ${ICONS.moon}
+        </button>
+      </div>`
+  }
+
+  const yearsMarkup = yearSummaries
+    .map((y) => {
+      const isExpanded = expandedYears.has(y.year)
+      const isActive = selectedYear === y.year
+      return `
+      <div class="demo-sb-year-group">
+        <div class="demo-sb-year-row${isActive ? ' is-active' : ''}">
+          <button
+            type="button"
+            class="demo-sb-chevron"
+            data-toggle-year="${y.year}"
+            aria-expanded="${isExpanded}"
+            aria-label="${isExpanded ? `Recolher ${y.year}` : `Expandir ${y.year}`}"
+          >
+            ${isExpanded ? ICONS.chevronDown : ICONS.chevronRight}
+          </button>
+          <button
+            type="button"
+            class="demo-sb-year-link tabular-nums"
+            data-nav-year="${y.year}"
+          >
+            ${y.year}
+          </button>
+          <span class="demo-sb-count tabular-nums">${y.count}</span>
+        </div>
+        ${
+          isExpanded
+            ? `<div class="demo-sb-months">
+                ${y.months
+                  .map(
+                    (m) => `
+                  <button type="button" class="demo-sb-month-btn" data-nav-year="${y.year}">
+                    <span>${m.name}</span>
+                    <span class="tabular-nums">${m.count}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+      </div>`
+    })
+    .join('')
+
+  return `
+    <div class="demo-sidebar-top">
+      <div class="demo-sb-brand-row">
+        <button type="button" class="demo-sb-logo-btn" id="demo-sb-home-logo" aria-label="Ir para Painel">
+          <span class="demo-logo-plate demo-logo-plate-lg"><img src="./logo/logotipo.svg" alt="" width="30" height="30" aria-hidden="true" /></span>
+        </button>
+        <button type="button" class="demo-sb-icon-btn demo-sb-collapse-btn" id="demo-sidebar-toggle" aria-label="Recolher barra lateral" title="Recolher barra lateral">
+          ${ICONS.panelClose}
+        </button>
+      </div>
+      <button type="button" class="demo-search-btn" id="demo-search-trigger" aria-label="Pesquisar folhas, pastas e ações (Ctrl+K)">
+        <span class="demo-search-btn-left">${ICONS.search}<span>Pesquisar…</span></span>
+        <kbd>Ctrl+K</kbd>
+      </button>
+    </div>
+    <nav class="demo-sidebar-nav" aria-label="Navegação da demo">
+      <button
+        type="button"
+        class="demo-sb-nav-item${selectedYear === null ? ' is-active' : ''}"
+        data-nav-panel
+      >
+        ${ICONS.dashboard}
+        <span>Painel</span>
+      </button>
+      <div class="demo-sb-section">
+        <p class="demo-sb-section-label">Pastas</p>
+        <div class="demo-sb-years">${yearsMarkup}</div>
+      </div>
+    </nav>
+    <div class="demo-sidebar-footer">
+      <div class="demo-sb-user">
+        <span class="demo-sb-avatar" aria-hidden="true">DG</span>
+        <span class="demo-sb-username">Utilizador Demo</span>
+      </div>
+      <button
+        type="button"
+        class="demo-sb-icon-btn"
+        id="demo-sidebar-theme"
+        aria-pressed="${demoDark}"
+        aria-label="${demoDark ? 'Mudar para modo claro na demo' : 'Mudar para modo escuro na demo'}"
+        title="${demoDark ? 'Modo claro' : 'Modo escuro'}"
+      >
+        ${ICONS.sun}
+        ${ICONS.moon}
+      </button>
+    </div>`
+}
+
 function renderOverviewBody(
   yearSummaries: YearSummary[],
   points: PlottedPoint[],
-  maxValue: number
+  maxValue: number,
+  showImportNotice: boolean
 ): string {
   const latest = sortLatestFirst(DEMO_PAYSLIPS)[0]
   const latestNet = latest ? eurExact.format(latest.netAmount) : '—'
@@ -177,18 +360,26 @@ function renderOverviewBody(
         <td class="tabular-nums">${row.count}</td>
         <td class="demo-col-gross text-right tabular-nums">${eurExact.format(row.totalGross)}</td>
         <td class="demo-td-net text-right tabular-nums">${eurExact.format(row.totalNet)}</td>
-        <td class="demo-col-chevron text-right">${CHEVRON_RIGHT}</td>
+        <td class="demo-col-chevron text-right">${ICONS.chevronRight}</td>
       </tr>`
     )
     .join('')
 
   return `
     <div class="demo-view-header">
-      <div>
-        <h3 class="demo-view-title">Painel</h3>
-      </div>
-      <span class="demo-badge-muted">Dados fictícios · 2024–2026</span>
+      <h3 class="demo-view-title" tabindex="-1">Painel</h3>
+      <button type="button" class="demo-import-btn" id="demo-import-btn">
+        Importar PDFs
+      </button>
     </div>
+
+    ${
+      showImportNotice
+        ? `<p class="demo-inline-notice" role="status" aria-live="polite">
+            Modo demonstração — descarregue a aplicação para importar os seus recibos em PDF.
+          </p>`
+        : ''
+    }
 
     <div class="demo-kpi-grid" role="region" aria-label="Indicadores principais de demonstração">
       <div class="demo-kpi-card">
@@ -213,7 +404,7 @@ function renderOverviewBody(
       <div class="demo-chart-head">
         <div>
           <p class="demo-chart-title">Evolução do ordenado</p>
-          <p class="demo-chart-subtitle">Passe o cursor ou navegue com Tab pelos pontos para ver o detalhe mensal.</p>
+          <p class="demo-chart-subtitle">Soma mensal dos valores lidos nos PDFs (dados fictícios).</p>
         </div>
         <div class="demo-chart-legend" aria-label="Legenda do gráfico">
           <span class="demo-legend-item"><span class="demo-legend-line demo-legend-net" aria-hidden="true"></span>Líquido</span>
@@ -257,7 +448,7 @@ function renderYearDetailBody(year: number): string {
       <tr>
         <td class="demo-td-month">${monthName}${d.note ? `<span class="demo-doc-note">${d.note}</span>` : ''}</td>
         <td class="demo-col-file">
-          <span class="demo-file-name">${FILE_ICON}<span>${d.fileName}</span></span>
+          <span class="demo-file-name">${ICONS.file}<span>${d.fileName}</span></span>
         </td>
         <td class="demo-col-gross text-right tabular-nums">${eurExact.format(d.grossAmount)}</td>
         <td class="demo-td-net text-right tabular-nums">${eurExact.format(d.netAmount)}</td>
@@ -266,29 +457,21 @@ function renderYearDetailBody(year: number): string {
     .join('')
 
   return `
-    <div class="demo-view-header">
-      <div class="demo-detail-title-group">
-        <button type="button" class="demo-back-btn" id="demo-back-btn">
-          ${ARROW_LEFT}
-          <span>Voltar ao Painel</span>
-        </button>
-        <h3 class="demo-view-title tabular-nums">Recibos de ${year}</h3>
-      </div>
-      <span class="demo-badge-muted tabular-nums">${docs.length} recibos · Líquido ${eurExact.format(totalNet)}</span>
-    </div>
+    <nav class="demo-breadcrumb" aria-label="Localização da pasta">
+      <button type="button" class="demo-breadcrumb-btn" id="demo-back-btn">
+        ${ICONS.arrowLeft}
+        <span>Painel</span>
+      </button>
+      <span class="demo-breadcrumb-sep" aria-hidden="true">${ICONS.chevronRight}</span>
+      <span class="demo-breadcrumb-current tabular-nums" aria-current="page">${year}</span>
+    </nav>
 
-    <div class="demo-kpi-grid demo-kpi-grid-detail">
-      <div class="demo-kpi-card">
-        <span class="demo-kpi-label">Recibos em ${year}</span>
-        <span class="demo-kpi-value tabular-nums">${docs.length}</span>
-      </div>
-      <div class="demo-kpi-card">
-        <span class="demo-kpi-label">Total Bruto</span>
-        <span class="demo-kpi-value tabular-nums">${eurExact.format(totalGross)}</span>
-      </div>
-      <div class="demo-kpi-card">
-        <span class="demo-kpi-label">Total Líquido</span>
-        <span class="demo-kpi-value tabular-nums">${eurExact.format(totalNet)}</span>
+    <div class="demo-view-header">
+      <div>
+        <h3 class="demo-view-title tabular-nums" tabindex="-1">${year}</h3>
+        <p class="demo-view-subtitle tabular-nums">
+          ${docs.length} ${docs.length === 1 ? 'folha nesta pasta' : 'folhas nesta pasta'} · Bruto ${eurExact.format(totalGross)} · Líquido ${eurExact.format(totalNet)}
+        </p>
       </div>
     </div>
 
@@ -310,6 +493,14 @@ function renderYearDetailBody(year: number): string {
     </div>`
 }
 
+interface SearchItem {
+  id: string
+  group: string
+  label: string
+  subtitle: string
+  action: () => void
+}
+
 export function initDemo(containerId: string): void {
   const container = document.getElementById(containerId)
   if (!container) return
@@ -319,33 +510,75 @@ export function initDemo(containerId: string): void {
 
   let selectedYear: number | null = null
   let demoDark = document.documentElement.classList.contains('dark')
+  let sidebarOpen = !window.matchMedia('(max-width: 768px)').matches
+  let searchOpen = false
+  let searchQuery = ''
+  let showImportNotice = false
+  const expandedYears = new Set<number>()
 
   container.innerHTML = `
     <div class="demo-window${demoDark ? ' demo-dark' : ''}" id="demo-window">
       <div class="demo-titlebar">
         <div class="demo-titlebar-left">
-          <span class="demo-window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="demo-titlebar-brand">ORDENADOS</span>
+          <span class="demo-titlebar-menu" aria-hidden="true">
+            <span class="demo-logo-plate demo-logo-plate-xs"><img src="./logo/logotipo.svg" alt="" width="14" height="14" /></span>
+            ${ICONS.chevronDown}
+          </span>
         </div>
-        <button
-          type="button"
-          class="demo-theme-btn"
-          id="demo-theme-toggle"
-          aria-pressed="${demoDark}"
-          aria-label="${demoDark ? 'Ativar modo claro na demo' : 'Ativar modo escuro na demo'}"
-        >
-          ${SUN_ICON}
-          ${MOON_ICON}
-          <span class="demo-theme-label">${demoDark ? 'Claro' : 'Escuro'}</span>
-        </button>
+        <div class="demo-titlebar-right">
+          <button
+            type="button"
+            class="demo-theme-btn"
+            id="demo-theme-toggle"
+            aria-pressed="${demoDark}"
+            aria-label="${demoDark ? 'Ativar modo claro na demo' : 'Ativar modo escuro na demo'}"
+          >
+            ${ICONS.sun}
+            ${ICONS.moon}
+            <span class="demo-theme-label">${demoDark ? 'Claro' : 'Escuro'}</span>
+          </button>
+          <span class="demo-win-controls" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </div>
       </div>
-      <div class="demo-body" id="demo-body"></div>
+
+      <div class="demo-app-shell">
+        <aside class="demo-sidebar" id="demo-sidebar" aria-label="Barra lateral da aplicação"></aside>
+        <div class="demo-main" id="demo-body"></div>
+      </div>
+
+      <div class="demo-search-overlay" id="demo-search-overlay" hidden>
+        <div class="demo-search-dialog" role="dialog" aria-modal="true" aria-label="Pesquisar no cofre">
+          <div class="demo-search-input-row">
+            ${ICONS.search}
+            <input
+              type="search"
+              id="demo-search-input"
+              class="demo-search-input"
+              placeholder="Pesquisar folhas, pastas ou ações…"
+              autocomplete="off"
+            />
+            <button type="button" class="demo-sb-icon-btn" id="demo-search-close" aria-label="Fechar pesquisa">
+              ${ICONS.close}
+            </button>
+          </div>
+          <div class="demo-search-results" id="demo-search-results"></div>
+        </div>
+      </div>
     </div>`
 
   const demoWindow = container.querySelector('#demo-window') as HTMLDivElement
+  const demoSidebar = container.querySelector('#demo-sidebar') as HTMLElement
   const demoBody = container.querySelector('#demo-body') as HTMLDivElement
   const demoThemeBtn = container.querySelector('#demo-theme-toggle') as HTMLButtonElement
   const demoThemeLabel = demoThemeBtn.querySelector('.demo-theme-label') as HTMLSpanElement
+  const searchOverlay = container.querySelector('#demo-search-overlay') as HTMLDivElement
+  const searchInput = container.querySelector('#demo-search-input') as HTMLInputElement
+  const searchResults = container.querySelector('#demo-search-results') as HTMLDivElement
+  const searchCloseBtn = container.querySelector('#demo-search-close') as HTMLButtonElement
 
   function syncDemoThemeButton(): void {
     demoWindow.classList.toggle('demo-dark', demoDark)
@@ -355,17 +588,219 @@ export function initDemo(containerId: string): void {
       demoDark ? 'Ativar modo claro na demo' : 'Ativar modo escuro na demo'
     )
     demoThemeLabel.textContent = demoDark ? 'Claro' : 'Escuro'
+    const sbTheme = demoSidebar.querySelector('#demo-sidebar-theme') as HTMLButtonElement | null
+    if (sbTheme) {
+      sbTheme.setAttribute('aria-pressed', String(demoDark))
+      sbTheme.setAttribute(
+        'aria-label',
+        demoDark ? 'Mudar para modo claro na demo' : 'Mudar para modo escuro na demo'
+      )
+    }
   }
 
-  demoThemeBtn.addEventListener('click', () => {
+  function toggleDemoTheme(): void {
     demoDark = !demoDark
     syncDemoThemeButton()
+  }
+
+  demoThemeBtn.addEventListener('click', toggleDemoTheme)
+
+  function getSearchItems(): SearchItem[] {
+    const items: SearchItem[] = [
+      {
+        id: 'action-panel',
+        group: 'Ações rápidas',
+        label: 'Ir para Painel',
+        subtitle: 'Visão geral de vencimentos e evolução salarial',
+        action: () => {
+          selectedYear = null
+          closeSearch()
+          render(true)
+        }
+      },
+      {
+        id: 'action-theme',
+        group: 'Ações rápidas',
+        label: 'Alternar tema',
+        subtitle: demoDark ? 'Mudar para modo claro' : 'Mudar para modo escuro',
+        action: () => {
+          toggleDemoTheme()
+          closeSearch()
+        }
+      },
+      ...yearSummaries.map((y) => ({
+        id: `year-${y.year}`,
+        group: 'Pastas',
+        label: String(y.year),
+        subtitle: `${y.count} folhas · Líquido ${eurExact.format(y.totalNet)}`,
+        action: () => {
+          selectedYear = y.year
+          closeSearch()
+          render(true)
+        }
+      })),
+      ...sortLatestFirst(DEMO_PAYSLIPS).map((d) => ({
+        id: `doc-${d.id}`,
+        group: 'Folhas',
+        label: d.fileName,
+        subtitle: `${MONTHS_LONG[d.month - 1] ?? d.month} ${d.year} · Líquido ${eurExact.format(d.netAmount)}`,
+        action: () => {
+          selectedYear = d.year
+          closeSearch()
+          render(true)
+        }
+      }))
+    ]
+    return items
+  }
+
+  function renderSearchResults(): void {
+    const q = searchQuery.trim().toLowerCase()
+    const filtered = getSearchItems().filter(
+      (item) =>
+        !q ||
+        item.label.toLowerCase().includes(q) ||
+        item.subtitle.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q)
+    )
+
+    if (filtered.length === 0) {
+      searchResults.innerHTML = `<p class="demo-search-empty">Nenhum resultado encontrado para "${searchQuery.replace(/[<>&"]/g, '')}".</p>`
+      return
+    }
+
+    const groups = new Map<string, SearchItem[]>()
+    for (const item of filtered.slice(0, 12)) {
+      const list = groups.get(item.group) ?? []
+      list.push(item)
+      groups.set(item.group, list)
+    }
+
+    searchResults.innerHTML = Array.from(groups.entries())
+      .map(
+        ([groupName, list]) => `
+        <div class="demo-search-group">
+          <p class="demo-search-group-label">${groupName}</p>
+          ${list
+            .map(
+              (item) => `
+            <button type="button" class="demo-search-item" data-search-id="${item.id}">
+              <span class="demo-search-item-label">${item.label}</span>
+              <span class="demo-search-item-sub">${item.subtitle}</span>
+            </button>`
+            )
+            .join('')}
+        </div>`
+      )
+      .join('')
+
+    const lookup = new Map(filtered.map((item) => [item.id, item]))
+    searchResults.querySelectorAll<HTMLButtonElement>('.demo-search-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.searchId
+        if (id) lookup.get(id)?.action()
+      })
+    })
+  }
+
+  function openSearch(): void {
+    searchOpen = true
+    searchQuery = ''
+    searchOverlay.hidden = false
+    searchInput.value = ''
+    renderSearchResults()
+    searchInput.focus()
+  }
+
+  function closeSearch(): void {
+    if (!searchOpen) return
+    searchOpen = false
+    searchOverlay.hidden = true
+  }
+
+  searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value
+    renderSearchResults()
   })
+
+  searchCloseBtn.addEventListener('click', closeSearch)
+  searchOverlay.addEventListener('click', (event) => {
+    if (event.target === searchOverlay) {
+      closeSearch()
+    }
+  })
+
+  demoWindow.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && searchOpen) {
+      event.preventDefault()
+      closeSearch()
+    }
+  })
+
+  function renderSidebar(): void {
+    demoSidebar.classList.toggle('is-collapsed', !sidebarOpen)
+    demoSidebar.innerHTML = renderSidebarMarkup(
+      yearSummaries,
+      selectedYear,
+      expandedYears,
+      sidebarOpen,
+      demoDark
+    )
+
+    demoSidebar.querySelector('#demo-sidebar-toggle')?.addEventListener('click', () => {
+      sidebarOpen = !sidebarOpen
+      renderSidebar()
+    })
+
+    demoSidebar.querySelector('#demo-search-trigger')?.addEventListener('click', openSearch)
+    demoSidebar.querySelector('#demo-sidebar-theme')?.addEventListener('click', toggleDemoTheme)
+
+    demoSidebar.querySelector('#demo-sb-home-logo')?.addEventListener('click', () => {
+      selectedYear = null
+      render(true)
+    })
+
+    demoSidebar.querySelectorAll<HTMLButtonElement>('[data-nav-panel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedYear = null
+        render(true)
+      })
+    })
+
+    demoSidebar.querySelectorAll<HTMLButtonElement>('[data-toggle-year]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        const yr = Number(btn.dataset.toggleYear)
+        if (!Number.isFinite(yr)) return
+        if (expandedYears.has(yr)) {
+          expandedYears.delete(yr)
+        } else {
+          expandedYears.add(yr)
+        }
+        renderSidebar()
+      })
+    })
+
+    demoSidebar.querySelectorAll<HTMLButtonElement>('[data-nav-year]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const yr = Number(btn.dataset.navYear)
+        if (!Number.isFinite(yr)) return
+        selectedYear = yr
+        render(true)
+      })
+    })
+  }
 
   function attachOverviewInteractions(): void {
     const tooltip = demoBody.querySelector('#demo-chart-tooltip') as HTMLDivElement | null
     const svg = demoBody.querySelector('.demo-chart-svg') as SVGSVGElement | null
     const crosshair = demoBody.querySelector('.demo-crosshair') as SVGLineElement | null
+    const importBtn = demoBody.querySelector('#demo-import-btn') as HTMLButtonElement | null
+
+    importBtn?.addEventListener('click', () => {
+      showImportNotice = !showImportNotice
+      render(false)
+    })
 
     function showPoint(index: number): void {
       const point = points[index]
@@ -431,8 +866,10 @@ export function initDemo(containerId: string): void {
   }
 
   function render(focusTarget = false): void {
+    renderSidebar()
+
     if (selectedYear === null) {
-      demoBody.innerHTML = renderOverviewBody(yearSummaries, points, maxValue)
+      demoBody.innerHTML = renderOverviewBody(yearSummaries, points, maxValue, showImportNotice)
       attachOverviewInteractions()
       if (focusTarget) {
         const title = demoBody.querySelector('.demo-view-title') as HTMLElement | null
