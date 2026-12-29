@@ -128,8 +128,23 @@ const ICONS = {
   search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
   panelClose: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>`,
   panelOpen: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>`,
-  close: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+  close: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+  eye: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>`,
+  pencil: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg>`,
+  folderSync: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v1.5"/><path d="M13 15h4v4"/><path d="m17 15-4 4"/></svg>`,
+  filePen: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"/><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg>`,
+  folderOpen: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`
 } as const
+
+const DOC_MENU_ACTIONS = [
+  { id: 'open', label: 'Abrir', icon: ICONS.eye },
+  { id: 'rename', label: 'Renomear', icon: ICONS.pencil },
+  { id: 'move', label: 'Mover para...', icon: ICONS.folderSync },
+  { id: 'edit-meta', label: 'Editar metadados', icon: ICONS.filePen },
+  { id: 'reveal', label: 'Revelar na pasta', icon: ICONS.folderOpen },
+  { id: 'delete', label: 'Eliminar', icon: ICONS.trash }
+] as const
 
 function renderChartSvg(points: PlottedPoint[], maxValue: number): string {
   const yTicks = [0, 0.5, 1].map((ratio) => ({
@@ -497,22 +512,78 @@ function renderOverviewBody(
     </div>`
 }
 
-function renderYearDetailBody(year: number): string {
-  const docs = DEMO_PAYSLIPS.filter((d) => d.year === year).sort((a, b) => b.month - a.month)
+function renderDocMenuPopover(docId: string, openUp: boolean): string {
+  return `
+    <div class="demo-popover demo-popover-doc${openUp ? ' is-up' : ''}" role="menu" aria-label="Opções do recibo">
+      ${DOC_MENU_ACTIONS.map(
+        (action) => `
+        <button
+          type="button"
+          role="menuitem"
+          class="demo-popover-item"
+          data-doc-action="${action.id}"
+          data-doc-id="${docId}"
+        >
+          <span class="demo-popover-item-left">${action.icon}<span>${action.label}</span></span>
+        </button>`
+      ).join('')}
+    </div>`
+}
+
+function renderYearDetailBody(
+  year: number,
+  selectedDocId: string | null,
+  openDocMenuId: string | null,
+  docActionNotice: string | null
+): string {
+  const docs = DEMO_PAYSLIPS.filter((d) => d.year === year).sort(
+    (a, b) => (a.month - b.month) || a.fileName.localeCompare(b.fileName, 'pt-PT')
+  )
   const totalGross = docs.reduce((sum, d) => sum + d.grossAmount, 0)
   const totalNet = docs.reduce((sum, d) => sum + d.netAmount, 0)
 
   const rowsMarkup = docs
-    .map((d) => {
-      const monthName = MONTHS_LONG[d.month - 1] ?? String(d.month)
+    .map((d, index) => {
+      const monthName = MONTHS_LONG[d.month - 1] ?? String(d.month).padStart(2, '0')
+      const period = `${monthName} ${d.year}`
+      const isSelected = selectedDocId === d.id
+      const isMenuOpen = openDocMenuId === d.id
+      const openUp = docs.length >= 4 && index >= docs.length - 4
       return `
-      <tr>
-        <td class="demo-td-month">${monthName}${d.note ? `<span class="demo-doc-note">${d.note}</span>` : ''}</td>
-        <td class="demo-col-file">
-          <span class="demo-file-name">${ICONS.file}<span>${d.fileName}</span></span>
+      <tr
+        class="demo-doc-row${isSelected ? ' is-selected' : ''}"
+        data-doc-row="${d.id}"
+        tabindex="0"
+        aria-selected="${isSelected}"
+      >
+        <td class="demo-doc-name-cell">
+          <div class="demo-doc-name-inner">
+            <span class="demo-doc-filename">${d.fileName}</span>
+            <div class="demo-mobile-meta tabular-nums">
+              <span>${period}</span>
+              <span aria-hidden="true">·</span>
+              <span>Bruto: ${eurExact.format(d.grossAmount)}</span>
+              <span aria-hidden="true">·</span>
+              <span>Líquido: ${eurExact.format(d.netAmount)}</span>
+            </div>
+          </div>
         </td>
-        <td class="demo-col-gross text-right tabular-nums">${eurExact.format(d.grossAmount)}</td>
-        <td class="demo-td-net text-right tabular-nums">${eurExact.format(d.netAmount)}</td>
+        <td class="demo-col-period tabular-nums">${period}</td>
+        <td class="demo-col-amount text-right tabular-nums">${eurExact.format(d.grossAmount)}</td>
+        <td class="demo-col-amount text-right tabular-nums">${eurExact.format(d.netAmount)}</td>
+        <td class="demo-col-actions text-right">
+          <div class="demo-row-menu">
+            <button
+              type="button"
+              class="demo-row-menu-btn${isSelected ? ' is-inverted' : ''}"
+              data-doc-menu-btn="${d.id}"
+              aria-haspopup="menu"
+              aria-expanded="${isMenuOpen}"
+              aria-label="Ações para ${d.fileName}"
+            >···</button>
+            ${isMenuOpen ? renderDocMenuPopover(d.id, openUp) : ''}
+          </div>
+        </td>
       </tr>`
     })
     .join('')
@@ -536,15 +607,22 @@ function renderYearDetailBody(year: number): string {
       </div>
     </div>
 
-    <div class="demo-table-wrap">
-      <table class="demo-table">
-        <caption class="sr-only">Recibos fictícios do ano ${year}</caption>
+    ${
+      docActionNotice
+        ? `<p class="demo-inline-notice" role="status" aria-live="polite">${docActionNotice}</p>`
+        : ''
+    }
+
+    <div class="demo-table-wrap demo-doc-table-wrap${openDocMenuId ? ' has-open-menu' : ''}">
+      <table class="demo-table demo-doc-table">
+        <caption class="sr-only">Lista de folhas de ordenado fictícias do ano ${year}</caption>
         <thead>
           <tr>
-            <th scope="col">Mês</th>
-            <th scope="col" class="demo-col-file">Ficheiro</th>
-            <th scope="col" class="demo-col-gross text-right">Bruto</th>
-            <th scope="col" class="text-right">Líquido</th>
+            <th scope="col">Ficheiro</th>
+            <th scope="col" class="demo-col-period">Período</th>
+            <th scope="col" class="demo-col-amount text-right">Bruto</th>
+            <th scope="col" class="demo-col-amount text-right">Líquido</th>
+            <th scope="col" class="demo-col-actions text-right"><span class="sr-only">Ações</span></th>
           </tr>
         </thead>
         <tbody>
@@ -570,6 +648,9 @@ export function initDemo(containerId: string): void {
   const { points, maxValue } = buildPlottedPoints(DEMO_PAYSLIPS)
 
   let selectedYear: number | null = null
+  let selectedDocId: string | null = null
+  let openDocMenuId: string | null = null
+  let docActionNotice: string | null = null
   let demoDark = document.documentElement.classList.contains('dark')
   let sidebarOpen = !window.matchMedia('(max-width: 768px)').matches
   let searchOpen = false
@@ -622,10 +703,20 @@ export function initDemo(containerId: string): void {
   }
 
   function closeMenus(): void {
-    if (!foldersMenuOpen && !userMenuOpen) return
+    const hadSidebarMenus = foldersMenuOpen || userMenuOpen
+    const hadDocMenu = openDocMenuId !== null
+    if (!hadSidebarMenus && !hadDocMenu) return
     foldersMenuOpen = false
     userMenuOpen = false
-    renderSidebar()
+    openDocMenuId = null
+    if (hadSidebarMenus) renderSidebar()
+    if (hadDocMenu && selectedYear !== null) render(false)
+  }
+
+  function resetYearViewState(): void {
+    selectedDocId = null
+    openDocMenuId = null
+    docActionNotice = null
   }
 
   function getSearchItems(): SearchItem[] {
@@ -637,6 +728,7 @@ export function initDemo(containerId: string): void {
         subtitle: 'Visão geral de vencimentos e evolução salarial',
         action: () => {
           selectedYear = null
+          resetYearViewState()
           closeSearch()
           render(true)
         }
@@ -658,6 +750,7 @@ export function initDemo(containerId: string): void {
         subtitle: `${y.count} folhas · Líquido ${eurExact.format(y.totalNet)}`,
         action: () => {
           selectedYear = y.year
+          resetYearViewState()
           closeSearch()
           render(true)
         }
@@ -669,6 +762,8 @@ export function initDemo(containerId: string): void {
         subtitle: `${MONTHS_LONG[d.month - 1] ?? d.month} ${d.year} · Líquido ${eurExact.format(d.netAmount)}`,
         action: () => {
           selectedYear = d.year
+          resetYearViewState()
+          selectedDocId = d.id
           closeSearch()
           render(true)
         }
@@ -756,9 +851,9 @@ export function initDemo(containerId: string): void {
   })
 
   document.addEventListener('click', (event) => {
-    if (!foldersMenuOpen && !userMenuOpen) return
+    if (!foldersMenuOpen && !userMenuOpen && !openDocMenuId) return
     const target = event.target as Node | null
-    if (target && demoSidebar.contains(target)) return
+    if (target && (demoSidebar.contains(target) || (target instanceof Element && target.closest('.demo-row-menu')))) return
     closeMenus()
   })
 
@@ -767,7 +862,7 @@ export function initDemo(containerId: string): void {
       if (searchOpen) {
         event.preventDefault()
         closeSearch()
-      } else if (foldersMenuOpen || userMenuOpen) {
+      } else if (foldersMenuOpen || userMenuOpen || openDocMenuId) {
         event.preventDefault()
         closeMenus()
       }
@@ -818,6 +913,7 @@ export function initDemo(containerId: string): void {
 
     demoSidebar.querySelector('#demo-sb-home-logo')?.addEventListener('click', () => {
       selectedYear = null
+      resetYearViewState()
       foldersMenuOpen = false
       userMenuOpen = false
       render(true)
@@ -826,6 +922,7 @@ export function initDemo(containerId: string): void {
     demoSidebar.querySelectorAll<HTMLButtonElement>('[data-nav-panel]').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedYear = null
+        resetYearViewState()
         foldersMenuOpen = false
         userMenuOpen = false
         render(true)
@@ -851,6 +948,7 @@ export function initDemo(containerId: string): void {
         const yr = Number(btn.dataset.navYear)
         if (!Number.isFinite(yr)) return
         selectedYear = yr
+        resetYearViewState()
         foldersMenuOpen = false
         userMenuOpen = false
         render(true)
@@ -920,6 +1018,7 @@ export function initDemo(containerId: string): void {
         const yr = Number(row.dataset.year)
         if (!Number.isFinite(yr)) return
         selectedYear = yr
+        resetYearViewState()
         render(true)
       }
       row.addEventListener('click', openYear)
@@ -945,12 +1044,65 @@ export function initDemo(containerId: string): void {
       return
     }
 
-    demoBody.innerHTML = renderYearDetailBody(selectedYear)
+    demoBody.innerHTML = renderYearDetailBody(
+      selectedYear,
+      selectedDocId,
+      openDocMenuId,
+      docActionNotice
+    )
     const backBtn = demoBody.querySelector('#demo-back-btn') as HTMLButtonElement | null
     backBtn?.addEventListener('click', () => {
       selectedYear = null
+      resetYearViewState()
       render(true)
     })
+
+    demoBody.querySelectorAll<HTMLTableRowElement>('.demo-doc-row').forEach((row) => {
+      const selectRow = (): void => {
+        const id = row.dataset.docRow
+        if (!id) return
+        selectedDocId = id
+        openDocMenuId = null
+        render(false)
+      }
+      row.addEventListener('click', selectRow)
+      row.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          selectRow()
+        }
+      })
+    })
+
+    demoBody.querySelectorAll<HTMLButtonElement>('[data-doc-menu-btn]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        const id = btn.dataset.docMenuBtn
+        if (!id) return
+        openDocMenuId = openDocMenuId === id ? null : id
+        foldersMenuOpen = false
+        userMenuOpen = false
+        renderSidebar()
+        render(false)
+      })
+    })
+
+    demoBody.querySelectorAll<HTMLButtonElement>('[data-doc-action]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        const actionId = btn.dataset.docAction
+        const docId = btn.dataset.docId
+        const action = DOC_MENU_ACTIONS.find((a) => a.id === actionId)
+        const doc = DEMO_PAYSLIPS.find((d) => d.id === docId)
+        openDocMenuId = null
+        if (action && doc) {
+          selectedDocId = doc.id
+          docActionNotice = `Modo demonstração — ação «${action.label}» (${doc.fileName}) disponível na aplicação Windows.`
+        }
+        render(false)
+      })
+    })
+
     if (focusTarget) {
       backBtn?.focus()
     }

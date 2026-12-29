@@ -1211,6 +1211,130 @@ a.btn-primary:active {
   color: var(--demo-text-muted);
 }
 
+/* Tabela de documentos fiel a app/components/DocumentList.vue */
+.demo-doc-table-wrap {
+  overflow: visible;
+}
+
+.demo-doc-row {
+  cursor: pointer;
+  color: var(--demo-text-primary);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.demo-doc-row:hover {
+  background-color: var(--demo-hover);
+}
+
+.demo-doc-row.is-selected {
+  background-color: var(--demo-accent-bg);
+  color: var(--demo-accent-fg);
+}
+
+.demo-doc-row.is-selected td {
+  color: var(--demo-accent-fg);
+}
+
+.demo-doc-row:focus-visible {
+  outline: 2px solid var(--demo-focus);
+  outline-offset: -2px;
+}
+
+.demo-doc-name-cell {
+  max-width: 380px;
+}
+
+.demo-doc-name-inner {
+  min-width: 0;
+}
+
+.demo-doc-filename {
+  display: block;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-mobile-meta {
+  display: none;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: var(--demo-text-secondary);
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.demo-doc-row.is-selected .demo-mobile-meta {
+  color: var(--demo-accent-fg);
+  opacity: 0.85;
+}
+
+.demo-col-period,
+.demo-col-amount {
+  white-space: nowrap;
+}
+
+.demo-col-actions {
+  width: 44px;
+  position: relative;
+}
+
+.demo-row-menu {
+  position: relative;
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.demo-row-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--demo-text-secondary);
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.demo-row-menu-btn:hover {
+  background-color: var(--demo-hover);
+  border-color: var(--demo-border-strong);
+  color: var(--demo-text-primary);
+}
+
+.demo-row-menu-btn.is-inverted {
+  color: var(--demo-accent-fg);
+}
+
+.demo-row-menu-btn.is-inverted:hover {
+  background-color: transparent;
+  border-color: var(--demo-accent-fg);
+  color: var(--demo-accent-fg);
+}
+
+.demo-row-menu-btn:focus-visible {
+  outline: 2px solid var(--demo-focus);
+  outline-offset: 2px;
+}
+
+.demo-popover-doc {
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 190px;
+}
+
+.demo-popover-doc.is-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 /* Command Palette Overlay (Ctrl+K dentro da demo) */
 .demo-search-overlay {
   position: absolute;
@@ -1572,8 +1696,28 @@ a.btn-primary:active {
 
   .demo-col-gross,
   .demo-col-file,
-  .demo-col-chevron {
+  .demo-col-chevron,
+  .demo-col-period,
+  .demo-col-amount {
     display: none;
+  }
+
+  .demo-doc-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .demo-doc-name-cell {
+    max-width: none;
+    overflow: hidden;
+  }
+
+  .demo-col-actions {
+    width: 40px;
+  }
+
+  .demo-mobile-meta {
+    display: flex;
   }
 
   .demo-table {
