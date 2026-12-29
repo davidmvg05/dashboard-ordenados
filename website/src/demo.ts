@@ -17,8 +17,6 @@ const SVG_H = 220
 const PAD = { top: 18, right: 18, bottom: 28, left: 58 }
 const INNER_W = SVG_W - PAD.left - PAD.right
 const INNER_H = SVG_H - PAD.top - PAD.bottom
-const MAX_AVATAR_BYTES = 10 * 1024 * 1024
-const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 interface DemoFolder {
   id: string
@@ -139,15 +137,11 @@ const FLAG_SVGS: Record<DemoLocale, string> = {
 }
 
 function renderAvatarImg(
-  customAvatarUrl: string | null,
   size: number,
   sizeClass: string,
   alt = ''
 ): string {
   const ariaHidden = alt ? '' : ' aria-hidden="true"'
-  if (customAvatarUrl) {
-    return `<img src="${customAvatarUrl}" alt="${escapeHtml(alt)}" width="${size}" height="${size}" class="demo-user-avatar-photo ${sizeClass}"${ariaHidden} />`
-  }
   return `<img src="./logo/logotipo.svg" alt="${escapeHtml(alt)}" width="${size}" height="${size}" class="${sizeClass}"${ariaHidden} />`
 }
 
@@ -401,7 +395,6 @@ function renderFoldersPopover(
 
 function renderUserPopover(
   userName: string,
-  customAvatarUrl: string | null,
   demoDark: boolean,
   locale: DemoLocale,
   isCollapsed: boolean,
@@ -413,7 +406,7 @@ function renderUserPopover(
   return `
     <div class="demo-popover demo-popover-user${isCollapsed ? ' is-side' : ''}" role="menu" aria-label="${escapeHtml(t.accountMenu)}">
       <div class="demo-popover-header">
-        ${renderAvatarImg(customAvatarUrl, 24, 'demo-user-logo demo-user-logo-sm')}
+        ${renderAvatarImg(24, 'demo-user-logo demo-user-logo-sm')}
         <span class="demo-popover-username">${safeName}</span>
       </div>
       <button
@@ -513,7 +506,6 @@ function renderSidebarMarkup(
   aspetoOpen: boolean,
   langOpen: boolean,
   userName: string,
-  customAvatarUrl: string | null,
   t: DemoI18nStrings
 ): string {
   const safeName = escapeHtml(userName)
@@ -524,7 +516,7 @@ function renderSidebarMarkup(
     return `
       <div class="demo-sidebar-top demo-sidebar-top-collapsed">
         <button type="button" class="demo-sb-logo-btn" id="demo-sb-home-logo" aria-label="${escapeHtml(t.goToPanel)}" title="ORDENADOS">
-          ${renderAvatarImg(customAvatarUrl, 30, 'demo-sb-logo')}
+          ${renderAvatarImg(30, 'demo-sb-logo')}
         </button>
         <button type="button" class="demo-sb-icon-btn" id="demo-sidebar-toggle" aria-label="${escapeHtml(t.expandSidebar)}" title="${escapeHtml(t.expandSidebar)}">
           ${ICONS.panelOpen}
@@ -569,9 +561,9 @@ function renderSidebarMarkup(
             aria-label="${escapeHtml(t.accountMenu)}: ${safeName}"
             title="${safeName}"
           >
-            ${renderAvatarImg(customAvatarUrl, 28, 'demo-user-logo')}
+            ${renderAvatarImg(28, 'demo-user-logo')}
           </button>
-          ${userMenuOpen ? renderUserPopover(userName, customAvatarUrl, demoDark, locale, true, aspetoOpen, langOpen, t) : ''}
+          ${userMenuOpen ? renderUserPopover(userName, demoDark, locale, true, aspetoOpen, langOpen, t) : ''}
         </div>
       </div>`
   }
@@ -667,7 +659,7 @@ function renderSidebarMarkup(
     <div class="demo-sidebar-top">
       <div class="demo-sb-brand-row">
         <button type="button" class="demo-sb-logo-btn" id="demo-sb-home-logo" aria-label="${escapeHtml(t.goToPanel)}">
-          ${renderAvatarImg(customAvatarUrl, 38, 'demo-sb-logo')}
+          ${renderAvatarImg(38, 'demo-sb-logo')}
         </button>
         <button type="button" class="demo-sb-icon-btn demo-sb-collapse-btn" id="demo-sidebar-toggle" aria-label="${escapeHtml(t.collapseSidebar)}" title="${escapeHtml(t.collapseSidebar)}">
           ${ICONS.panelClose}
@@ -717,12 +709,12 @@ function renderSidebarMarkup(
           aria-label="${escapeHtml(t.accountMenu)}: ${safeName}"
         >
           <span class="demo-sb-user">
-            ${renderAvatarImg(customAvatarUrl, 28, 'demo-user-logo')}
+            ${renderAvatarImg(28, 'demo-user-logo')}
             <span class="demo-sb-username">${safeName}</span>
           </span>
           <span class="demo-sb-user-chevrons">${ICONS.chevronsUpDown}</span>
         </button>
-        ${userMenuOpen ? renderUserPopover(userName, customAvatarUrl, demoDark, locale, false, aspetoOpen, langOpen, t) : ''}
+        ${userMenuOpen ? renderUserPopover(userName, demoDark, locale, false, aspetoOpen, langOpen, t) : ''}
       </div>
     </div>`
 }
@@ -972,10 +964,8 @@ function renderFolderDetailBody(
 
 function renderProfileBody(
   userName: string,
-  customAvatarUrl: string | null,
   demoDark: boolean,
   locale: DemoLocale,
-  profileError: string | null,
   t: DemoI18nStrings
 ): string {
   const safeName = escapeHtml(userName)
@@ -986,16 +976,10 @@ function renderProfileBody(
           <h3 class="demo-view-title" tabindex="-1">${escapeHtml(t.profile)}</h3>
           <p class="demo-view-subtitle">${escapeHtml(t.profileSubtitle)}</p>
         </div>
-        <button type="button" class="demo-import-btn" id="demo-profile-save">
+        <button type="button" class="demo-import-btn" id="demo-profile-save" disabled aria-disabled="true">
           ${escapeHtml(t.saveChanges)}
         </button>
       </div>
-
-      ${
-        profileError
-          ? `<div role="alert" class="demo-profile-alert">${ICONS.alert}<span>${escapeHtml(profileError)}</span></div>`
-          : ''
-      }
 
       <div class="demo-profile-panel">
         <div class="demo-profile-row">
@@ -1010,6 +994,8 @@ function renderProfileBody(
               value="${safeName}"
               placeholder="${escapeHtml(t.profileNamePlaceholder)}"
               class="demo-profile-input"
+              disabled
+              aria-disabled="true"
             />
           </div>
         </div>
@@ -1020,21 +1006,15 @@ function renderProfileBody(
             <p class="demo-profile-hint">${escapeHtml(t.avatarHint)}</p>
           </div>
           <div class="demo-profile-row-control demo-profile-avatar-control">
-            ${renderAvatarImg(customAvatarUrl, 36, 'demo-user-logo demo-user-logo-md', t.avatarAlt)}
+            ${renderAvatarImg(36, 'demo-user-logo demo-user-logo-md', t.avatarAlt)}
             <div class="demo-profile-btn-group">
-              <button type="button" class="demo-profile-secondary-btn" id="demo-profile-avatar-btn">
+              <button type="button" class="demo-profile-secondary-btn" id="demo-profile-avatar-btn" disabled aria-disabled="true">
                 ${escapeHtml(t.avatarChoose)}
               </button>
-              <button type="button" class="demo-profile-secondary-btn" id="demo-profile-avatar-reset">
+              <button type="button" class="demo-profile-secondary-btn" id="demo-profile-avatar-reset" disabled aria-disabled="true">
                 ${escapeHtml(t.avatarLogo)}
               </button>
             </div>
-            <input
-              type="file"
-              id="demo-profile-avatar-input"
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-            />
           </div>
         </div>
 
@@ -1096,7 +1076,14 @@ function renderProfileBody(
             <p class="demo-profile-hint">${escapeHtml(t.vaultPathHint)}</p>
           </div>
           <div class="demo-profile-row-control">
-            <div class="demo-profile-vault-path" role="textbox" aria-readonly="true" tabindex="0">${escapeHtml(DEMO_VAULT_PATH)}</div>
+            <input
+              type="text"
+              class="demo-profile-input demo-profile-vault-path"
+              value="${escapeHtml(DEMO_VAULT_PATH)}"
+              disabled
+              aria-disabled="true"
+              aria-label="${escapeHtml(t.vaultPathLabel)}"
+            />
           </div>
         </div>
       </div>
@@ -1224,9 +1211,7 @@ export function initDemo(containerId: string): void {
   let selectedDocId: string | null = null
   let openDocMenuId: string | null = null
   let openFolderMenuId: string | null = null
-  let demoUserName = 'Utilizador Demo'
-  let customAvatarUrl: string | null = null
-  let profileError: string | null = null
+  const demoUserName = 'Utilizador Demo'
   let demoDark = document.documentElement.classList.contains('dark')
   let sidebarOpen = !window.matchMedia('(max-width: 768px)').matches
   let searchOpen = false
@@ -1383,10 +1368,6 @@ export function initDemo(containerId: string): void {
     openDocMenuId = null
   }
 
-  function resetProfileFeedback(): void {
-    profileError = null
-  }
-
   function renderTitlebar(): void {
     const t = getT()
     demoTitlebar.innerHTML = renderTitlebarMarkup(brandMenuOpen, updateCheckState, t)
@@ -1478,7 +1459,6 @@ export function initDemo(containerId: string): void {
       activeView = 'folder'
       selectedFolderId = created.id
       resetFolderViewState()
-      resetProfileFeedback()
       render(true)
       showToast(t.folderCreatedTitle, created.name)
       return
@@ -1599,7 +1579,6 @@ export function initDemo(containerId: string): void {
           activeView = 'panel'
           selectedFolderId = null
           resetFolderViewState()
-          resetProfileFeedback()
           closeSearch()
           render(true)
         }
@@ -1613,7 +1592,6 @@ export function initDemo(containerId: string): void {
           activeView = 'profile'
           selectedFolderId = null
           resetFolderViewState()
-          resetProfileFeedback()
           closeSearch()
           render(true)
         }
@@ -1643,7 +1621,6 @@ export function initDemo(containerId: string): void {
             activeView = 'folder'
             selectedFolderId = f.id
             resetFolderViewState()
-            resetProfileFeedback()
             closeSearch()
             render(true)
           }
@@ -1658,7 +1635,6 @@ export function initDemo(containerId: string): void {
           activeView = 'folder'
           selectedFolderId = d.folderId
           resetFolderViewState()
-          resetProfileFeedback()
           selectedDocId = d.id
           closeSearch()
           render(true)
@@ -1798,7 +1774,6 @@ export function initDemo(containerId: string): void {
       aspetoOpen,
       langOpen,
       demoUserName,
-      customAvatarUrl,
       t
     )
 
@@ -1855,7 +1830,6 @@ export function initDemo(containerId: string): void {
       activeView = 'profile'
       selectedFolderId = null
       resetFolderViewState()
-      resetProfileFeedback()
       render(true)
     })
 
@@ -1894,7 +1868,6 @@ export function initDemo(containerId: string): void {
       activeView = 'panel'
       selectedFolderId = null
       resetFolderViewState()
-      resetProfileFeedback()
       foldersMenuOpen = false
       userMenuOpen = false
       aspetoOpen = false
@@ -1929,7 +1902,6 @@ export function initDemo(containerId: string): void {
         activeView = 'folder'
         selectedFolderId = id
         resetFolderViewState()
-        resetProfileFeedback()
         foldersMenuOpen = false
         userMenuOpen = false
         aspetoOpen = false
@@ -2037,7 +2009,6 @@ export function initDemo(containerId: string): void {
         activeView = 'folder'
         selectedFolderId = folderId
         resetFolderViewState()
-        resetProfileFeedback()
         render(true)
       }
       row.addEventListener('click', openFolder)
@@ -2069,78 +2040,10 @@ export function initDemo(containerId: string): void {
     if (activeView === 'profile') {
       demoBody.innerHTML = renderProfileBody(
         demoUserName,
-        customAvatarUrl,
         demoDark,
         locale,
-        profileError,
         t
       )
-      const nameInput = demoBody.querySelector('#demo-profile-name') as HTMLInputElement | null
-      const saveBtn = demoBody.querySelector('#demo-profile-save') as HTMLButtonElement | null
-      const avatarBtn = demoBody.querySelector('#demo-profile-avatar-btn') as HTMLButtonElement | null
-      const avatarResetBtn = demoBody.querySelector('#demo-profile-avatar-reset') as HTMLButtonElement | null
-      const avatarInput = demoBody.querySelector('#demo-profile-avatar-input') as HTMLInputElement | null
-
-      const saveProfile = (): void => {
-        const nextName = (nameInput?.value ?? '').trim()
-        if (!nextName) {
-          profileError = t.profileNameError
-          render(false)
-          return
-        }
-        demoUserName = nextName
-        profileError = null
-        render(false)
-        showToast(t.profileSavedToastTitle, t.profileSavedToastSub)
-      }
-
-      saveBtn?.addEventListener('click', saveProfile)
-      nameInput?.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault()
-          saveProfile()
-        }
-      })
-
-      avatarBtn?.addEventListener('click', () => {
-        avatarInput?.click()
-      })
-
-      avatarInput?.addEventListener('change', () => {
-        const file = avatarInput.files?.[0]
-        if (!file) return
-        if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
-          profileError = t.avatarInvalidTypeError
-          render(false)
-          return
-        }
-        if (file.size > MAX_AVATAR_BYTES) {
-          profileError = t.avatarTooLargeError
-          render(false)
-          return
-        }
-        const reader = new FileReader()
-        reader.onload = () => {
-          const result = typeof reader.result === 'string' ? reader.result : ''
-          if (!result.startsWith('data:image/')) {
-            profileError = t.avatarInvalidTypeError
-            render(false)
-            return
-          }
-          customAvatarUrl = result
-          profileError = null
-          render(false)
-          showToast(t.avatarUpdatedToast)
-        }
-        reader.readAsDataURL(file)
-      })
-
-      avatarResetBtn?.addEventListener('click', () => {
-        customAvatarUrl = null
-        profileError = null
-        render(false)
-        showToast(t.avatarResetToast)
-      })
 
       demoBody.querySelectorAll<HTMLButtonElement>('[data-profile-theme]').forEach((btn) => {
         btn.addEventListener('click', () => {

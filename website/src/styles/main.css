@@ -840,6 +840,11 @@ a.btn-primary:active {
   border-color: var(--demo-border-strong);
 }
 
+.demo-profile-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .demo-profile-secondary-btn {
   display: inline-flex;
   align-items: center;
@@ -854,9 +859,14 @@ a.btn-primary:active {
   cursor: pointer;
 }
 
-.demo-profile-secondary-btn:hover {
+.demo-profile-secondary-btn:not(:disabled):hover {
   background-color: var(--demo-hover);
   border-color: var(--demo-border-strong);
+}
+
+.demo-profile-secondary-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .demo-profile-secondary-btn:focus-visible {
@@ -975,8 +985,8 @@ a.btn-primary:active {
   font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   line-height: 1.4;
-  overflow-wrap: anywhere;
-  user-select: all;
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .demo-popover-user.is-side {
@@ -1591,8 +1601,13 @@ a.btn-primary:active {
   cursor: pointer;
 }
 
-.demo-import-btn:hover {
+.demo-import-btn:not(:disabled):hover {
   opacity: 0.88;
+}
+
+.demo-import-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .demo-inline-notice {
