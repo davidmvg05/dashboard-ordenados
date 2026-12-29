@@ -15,8 +15,8 @@ const eurExact = new Intl.NumberFormat('pt-PT', {
   currency: 'EUR'
 })
 
-const SVG_W = 560
-const SVG_H = 190
+const SVG_W = 920
+const SVG_H = 220
 const PAD = { top: 16, right: 16, bottom: 28, left: 54 }
 const INNER_W = SVG_W - PAD.left - PAD.right
 const INNER_H = SVG_H - PAD.top - PAD.bottom
@@ -111,6 +111,8 @@ const grossLine = computed(() =>
     .map((p) => `${p.x},${p.yGross}`)
     .join(' ')
 )
+
+const labelStep = computed(() => Math.max(1, Math.ceil(points.value.length / 12)))
 
 const hoveredIndex = ref<number | null>(null)
 const hoveredPoint = computed(() =>
@@ -222,6 +224,7 @@ const hoveredPoint = computed(() =>
             fill="var(--text-primary)"
           />
           <text
+            v-if="i % labelStep === 0 || (i === plottedPoints.length - 1 && (plottedPoints.length - 1) % labelStep >= Math.ceil(labelStep / 2))"
             :x="p.x"
             :y="SVG_H - 8"
             text-anchor="middle"
