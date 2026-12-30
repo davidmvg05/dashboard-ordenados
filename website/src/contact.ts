@@ -190,23 +190,17 @@ function initContactForm(): void {
     }
     if (remaining > 0) {
       submitBtn.disabled = true
-      renderStatus('contactErrCooldown')
+      renderStatus(null)
       cooldownTimer = window.setTimeout(() => {
         cooldownTimer = null
         if (!isSubmitting && !form.hidden) {
           submitBtn.disabled = false
-          if (statusErrorKey === 'contactErrCooldown') {
-            renderStatus(null)
-          }
         }
       }, remaining)
       return true
     }
     if (!isSubmitting) {
       submitBtn.disabled = false
-      if (statusErrorKey === 'contactErrCooldown') {
-        renderStatus(null)
-      }
     }
     return false
   }

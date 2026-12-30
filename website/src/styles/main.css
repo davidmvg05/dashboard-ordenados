@@ -205,8 +205,8 @@ a.btn-primary:active {
   padding-block: 64px;
 }
 
-#funcionalidades,
-#logotipo,
+[data-section="features"],
+[data-section="logo"],
 #descarregar {
   content-visibility: auto;
   contain-intrinsic-size: auto 480px;

@@ -92,6 +92,7 @@ export type I18nKey =
 
 interface LocaleBundle {
   readonly htmlLang: string
+  readonly featuresSlug: string
   readonly meta: {
     readonly homeTitle: string
     readonly homeDescription: string
@@ -119,6 +120,7 @@ interface LocaleBundle {
 const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   de: {
     htmlLang: 'de',
+    featuresSlug: 'funktionen',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -241,6 +243,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   },
   en: {
     htmlLang: 'en',
+    featuresSlug: 'features',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -363,6 +366,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   },
   es: {
     htmlLang: 'es',
+    featuresSlug: 'funciones',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -485,6 +489,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   },
   fr: {
     htmlLang: 'fr',
+    featuresSlug: 'fonctionnalites',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -608,6 +613,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   },
   pt: {
     htmlLang: 'pt-PT',
+    featuresSlug: 'funcionalidades',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -785,8 +791,26 @@ export function getSiteStrings(
 function applyLocaleDom(locale: SiteLocale): void {
   const bundle = TRANSLATIONS[locale]
   const page = document.body.dataset.page
+  const isHomePage = page === 'home'
   const isPrivacyPage = page === 'privacy'
   const isContactPage = page === 'contact'
+
+  const featuresSection = document.querySelector<HTMLElement>('[data-section="features"]')
+  if (featuresSection) {
+    featuresSection.id = bundle.featuresSlug
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-features-link]').forEach((link) => {
+    link.href = isHomePage ? `#${bundle.featuresSlug}` : `./#${bundle.featuresSlug}`
+  })
+
+  if (isHomePage && window.location.hash) {
+    const currentHash = window.location.hash.slice(1)
+    const allFeatureSlugs = Object.values(TRANSLATIONS).map((b) => b.featuresSlug)
+    if (allFeatureSlugs.includes(currentHash) && currentHash !== bundle.featuresSlug) {
+      window.history.replaceState(null, '', `#${bundle.featuresSlug}`)
+    }
+  }
 
   document.documentElement.lang = bundle.htmlLang
   document.title = isPrivacyPage
@@ -883,6 +907,14 @@ function dispatchLocaleChange(locale: SiteLocale): void {
 export function initI18n(): void {
   let currentLocale: SiteLocale = getStoredSiteLocale()
   applyLocaleDom(currentLocale)
+
+  if (
+    document.body.dataset.page === 'home' &&
+    window.location.hash === `#${TRANSLATIONS[currentLocale].featuresSlug}`
+  ) {
+    const featuresSection = document.querySelector<HTMLElement>('[data-section="features"]')
+    featuresSection?.scrollIntoView({ behavior: 'auto' })
+  }
 
   const toggle = document.getElementById('page-lang-toggle') as HTMLButtonElement | null
   const menu = document.getElementById('page-lang-menu') as HTMLElement | null

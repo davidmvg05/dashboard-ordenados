@@ -8,7 +8,7 @@ function initLazyDemo(mountId: string): void {
 
   let loaded = false
   let observer: IntersectionObserver | null = null
-  const demoLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href="#demo"]'))
+  const demoLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('a[href="#dashboard"]'))
 
   const loadDemo = (): void => {
     if (loaded) return
@@ -22,7 +22,7 @@ function initLazyDemo(mountId: string): void {
     })
   }
 
-  if (window.location.hash === '#demo') {
+  if (window.location.hash === '#dashboard') {
     loadDemo()
     return
   }
