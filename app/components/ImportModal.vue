@@ -25,7 +25,7 @@ function close() {
     v-model:open="importModalOpen"
     :title="t('importModal.title')"
     :description="t('importModal.description')"
-    :ui="{ content: 'max-w-xl divide-y-0', header: 'border-0 pb-2', body: 'border-0 py-3', footer: 'border-0 pt-2' }"
+    :ui="{ content: 'max-w-xl w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0', header: 'border-0 pb-2 shrink-0', body: 'border-0 py-3 overflow-y-auto flex-1 min-h-0', footer: 'border-0 pt-2 shrink-0' }"
     :dismissible="!loading"
   >
     <template #body>

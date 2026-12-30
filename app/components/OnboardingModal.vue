@@ -143,10 +143,10 @@ async function handleSubmit(): Promise<void> {
     :title="t('onboarding.title')"
     :description="t('onboarding.subtitle')"
     :ui="{
-      content: 'max-w-2xl w-[92vw] divide-y-0',
-      header: 'border-0 pb-1',
-      body: 'border-0 py-4',
-      footer: 'border-0 pt-2'
+      content: 'max-w-2xl w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0',
+      header: 'border-0 pb-1 shrink-0',
+      body: 'border-0 py-4 overflow-y-auto flex-1 min-h-0',
+      footer: 'border-0 pt-2 shrink-0'
     }"
   >
     <template #header>

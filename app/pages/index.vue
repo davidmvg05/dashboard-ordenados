@@ -117,7 +117,7 @@ function openYear(folderPath: string): void {
       </button>
     </div>
 
-    <!-- 4 KPI summary cards (2x2 on narrow screens, 4 columns >= 992px) -->
+    <!-- 4 KPI summary cards (container-aware: 1 col < 380px, 2x2 default, 4 cols >= 760px) -->
     <section :aria-label="t('dashboard.summaryAria')" class="summary-grid">
       <div class="summary-card">
         <span class="summary-label">{{ t('dashboard.payslips') }}</span>
@@ -243,6 +243,7 @@ function openYear(folderPath: string): void {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
   padding: 18px 20px;
   border-radius: 10px;
   background-color: var(--bg-surface);
@@ -256,9 +257,12 @@ function openYear(folderPath: string): void {
 }
 
 .summary-value {
-  font-size: 1.5rem;
+  font-size: clamp(1.125rem, 2.2cqi, 1.5rem);
   font-weight: 600;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .years-empty {
@@ -355,21 +359,54 @@ function openYear(folderPath: string): void {
   outline-offset: 2px;
 }
 
-@media (max-width: 480px) {
+@container app-main (max-width: 379px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container app-main (min-width: 760px) {
+  .summary-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@container app-main (max-width: 500px) {
   .col-gross {
     display: none;
   }
+}
 
+@media (max-width: 576px) {
+  .page-shell {
+    gap: 14px;
+  }
+
+  .summary-card {
+    padding: 14px 16px;
+  }
+
+  .col-gross {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
   .years-table th,
   .years-table td {
     padding: 10px;
   }
 }
 
-@media (min-width: 992px) {
-  .summary-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+@media (max-height: 680px) {
+  .page-shell {
     gap: 14px;
+  }
+
+  .summary-card {
+    padding: 12px 16px;
+    gap: 4px;
   }
 }
 </style>

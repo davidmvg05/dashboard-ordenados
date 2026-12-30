@@ -135,7 +135,7 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
         <tr>
           <th scope="col">{{ t('docList.file') }}</th>
           <th scope="col" class="col-period">{{ t('docList.period') }}</th>
-          <th scope="col" class="col-amount text-right">{{ t('docList.gross') }}</th>
+          <th scope="col" class="col-amount col-gross text-right">{{ t('docList.gross') }}</th>
           <th scope="col" class="col-amount text-right">{{ t('docList.net') }}</th>
           <th scope="col" class="col-actions text-right">
             <span class="sr-only">{{ t('docList.actions') }}</span>
@@ -185,7 +185,7 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
           <td class="col-period tabular-nums whitespace-nowrap">
             {{ formatPeriod(doc.year, doc.month) }}
           </td>
-          <td class="col-amount text-right tabular-nums whitespace-nowrap">
+          <td class="col-amount col-gross text-right tabular-nums whitespace-nowrap">
             {{ formatAmount(doc.grossAmount) }}
           </td>
           <td class="col-amount text-right tabular-nums whitespace-nowrap">
@@ -356,7 +356,8 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
 }
 
 .doc-name-cell {
-  max-width: 380px;
+  width: 100%;
+  max-width: 0;
 }
 
 .mobile-meta {
@@ -398,8 +399,8 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 6px;
   border: 1px solid transparent;
   color: var(--text-secondary);
@@ -480,7 +481,37 @@ const menuItemsById = computed<Map<string, DropdownMenuItem[][]>>(() => {
   border-top-color: var(--accent-fg);
 }
 
+/* Progressive column hiding via container query */
+@container app-main (max-width: 640px) {
+  .col-gross {
+    display: none;
+  }
+}
+
+@container app-main (max-width: 520px) {
+  .col-period,
+  .col-amount {
+    display: none;
+  }
+
+  .mobile-meta {
+    display: flex;
+  }
+
+  .doc-table th,
+  .doc-table td {
+    padding: 8px 10px;
+  }
+}
+
 /* Required breakpoints (Design System.md) */
+@media (max-width: 576px) {
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 @media (max-width: 480px) {
   .col-period,
   .col-amount {

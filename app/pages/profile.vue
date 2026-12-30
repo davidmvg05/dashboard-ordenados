@@ -128,7 +128,7 @@ async function handleChangeVaultFolder() {
             <span class="row-label">{{ t('profile.avatarLabel') }}</span>
             <p class="row-hint">{{ t('profile.avatarHint') }}</p>
           </div>
-          <div class="row-control flex flex-wrap items-center justify-end gap-3">
+          <div class="row-control flex flex-wrap items-center gap-3">
             <img
               :src="profileAvatar || DEFAULT_AVATAR_URL"
               :alt="initials"
@@ -162,7 +162,7 @@ async function handleChangeVaultFolder() {
             <span class="row-label">{{ t('profile.appearanceLabel') }}</span>
             <p class="row-hint">{{ t('profile.appearanceHint') }}</p>
           </div>
-          <div class="row-control flex items-center justify-end gap-2" role="group" :aria-label="t('profile.appearanceLabel')">
+          <div class="row-control flex items-center gap-2" role="group" :aria-label="t('profile.appearanceLabel')">
             <button
               type="button"
               class="toggle-btn"
@@ -192,7 +192,7 @@ async function handleChangeVaultFolder() {
             <span class="row-label">{{ t('profile.languageLabel') }}</span>
             <p class="row-hint">{{ t('profile.languageHint') }}</p>
           </div>
-          <div class="row-control flex flex-wrap items-center justify-end gap-1.5" role="group" :aria-label="t('profile.languageLabel')">
+          <div class="row-control flex flex-wrap items-center gap-1.5" role="group" :aria-label="t('profile.languageLabel')">
             <button
               v-for="opt in languageOptions"
               :key="opt.code"
@@ -218,7 +218,7 @@ async function handleChangeVaultFolder() {
               <span class="truncate">{{ vaultRoot }}</span>
             </p>
           </div>
-          <div class="row-control flex flex-wrap items-center justify-end gap-2">
+          <div class="row-control flex flex-wrap items-center gap-2">
             <button
               type="button"
               class="btn-secondary"
@@ -321,9 +321,10 @@ async function handleChangeVaultFolder() {
 
 .row-control {
   width: 100%;
+  justify-content: flex-start;
 }
 
-@media (min-width: 768px) {
+@container app-main (min-width: 640px) {
   .profile-row {
     flex-direction: row;
     align-items: center;
@@ -334,6 +335,13 @@ async function handleChangeVaultFolder() {
   .row-control {
     width: auto;
     min-width: 260px;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 576px) {
+  .profile-panel {
+    padding: 4px 16px;
   }
 }
 

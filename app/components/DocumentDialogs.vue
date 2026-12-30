@@ -184,7 +184,7 @@ async function handleSubmit() {
   <UModal
     v-model:open="isOpen"
     :title="dialogTitle"
-    :ui="{ content: 'max-w-md divide-y-0', header: 'border-0 pb-2', body: 'border-0 py-3', footer: 'border-0 pt-2' }"
+    :ui="{ content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0', header: 'border-0 pb-2 shrink-0', body: 'border-0 py-3 overflow-y-auto flex-1 min-h-0', footer: 'border-0 pt-2 shrink-0' }"
   >
     <template #body>
       <form id="document-dialog-form" class="space-y-4" @submit.prevent="handleSubmit">
@@ -240,7 +240,7 @@ async function handleSubmit() {
 
         <!-- Edit metadata -->
         <template v-else-if="activeDialog?.type === 'edit-meta'">
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="dlg-meta-year" class="field-label">{{ t('dialogs.year') }}</label>
               <input
@@ -273,7 +273,7 @@ async function handleSubmit() {
             </select>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="dlg-meta-gross" class="field-label">{{ t('dialogs.grossAmount') }}</label>
               <input

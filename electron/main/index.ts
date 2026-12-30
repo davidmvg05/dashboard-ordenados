@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { app, BrowserWindow, Menu, nativeTheme, protocol } from 'electron'
+import { app, BrowserWindow, Menu, nativeTheme, protocol, screen } from 'electron'
 import { getDefaultVaultRoot, readAppConfig } from './app-config'
 import { registerIpcHandlers } from './ipc'
 import { VaultStore } from './store'
@@ -179,11 +179,15 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
   const preloadPath = path.resolve(__dirname, '../preload/index.cjs')
   const iconPath = path.resolve(app.getAppPath(), 'public', 'logo', 'logotipo.png')
 
+  const workArea = screen.getPrimaryDisplay().workAreaSize
+  const initialWidth = Math.min(1280, Math.max(380, Math.round(workArea.width * 0.85)))
+  const initialHeight = Math.min(820, Math.max(480, Math.round(workArea.height * 0.88)))
+
   const win = new BrowserWindow({
-    width: 1280,
-    height: 820,
+    width: initialWidth,
+    height: initialHeight,
     minWidth: 380,
-    minHeight: 600,
+    minHeight: 480,
     show: false,
     title: 'ORDENADOS',
     ...(existsSync(iconPath) ? { icon: iconPath } : {}),
@@ -220,8 +224,17 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
   })
 
   win.once('ready-to-show', () => {
-    win.maximize()
-    win.show()
+    if (workArea.width >= 2000) {
+      win.setSize(
+        Math.min(1440, Math.round(workArea.width * 0.72)),
+        Math.min(920, Math.round(workArea.height * 0.85))
+      )
+      win.center()
+      win.show()
+    } else {
+      win.maximize()
+      win.show()
+    }
   })
 
   win.on('closed', () => {

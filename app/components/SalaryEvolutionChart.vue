@@ -1,19 +1,52 @@
-<script lang="ts">
-const SVG_W = 920
-const SVG_H = 220
-const PAD = { top: 16, right: 16, bottom: 28, left: 54 }
-const INNER_W = SVG_W - PAD.left - PAD.right
-const INNER_H = SVG_H - PAD.top - PAD.bottom
-</script>
-
 <script setup lang="ts">
 import type { DocumentRecord } from '#shared/types'
+
+const PAD = { top: 16, right: 16, bottom: 28, left: 64 }
 
 const props = defineProps<{
   documents: DocumentRecord[]
 }>()
 
 const { t, monthsShort, formatCurrency } = useI18n()
+
+const chartBodyRef = ref<HTMLElement | null>(null)
+const containerWidth = ref(720)
+let resizeObserver: ResizeObserver | null = null
+
+function attachObserver(el: HTMLElement | null) {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  if (!el || typeof ResizeObserver === 'undefined') return
+  const initialWidth = el.getBoundingClientRect().width
+  if (initialWidth > 0) containerWidth.value = initialWidth
+  resizeObserver = new ResizeObserver((entries) => {
+    const width = entries[0]?.contentRect.width
+    if (typeof width === 'number' && width > 0) {
+      containerWidth.value = width
+    }
+  })
+  resizeObserver.observe(el)
+}
+
+watch(chartBodyRef, (el) => {
+  attachObserver(el)
+}, { flush: 'post' })
+
+onMounted(() => {
+  attachObserver(chartBodyRef.value)
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+})
+
+const svgW = computed(() => Math.max(300, Math.round(containerWidth.value)))
+const svgH = computed(() =>
+  containerWidth.value < 520 ? 185 : containerWidth.value >= 1000 ? 230 : 210
+)
+const innerW = computed(() => svgW.value - PAD.left - PAD.right)
+const innerH = computed(() => svgH.value - PAD.top - PAD.bottom)
 
 interface ChartPoint {
   key: string
@@ -66,21 +99,30 @@ const maxValue = computed(() => {
 
 const yTicks = computed(() => [0, 0.5, 1].map((ratio) => ({
   value: maxValue.value * ratio,
-  y: PAD.top + INNER_H - ratio * INNER_H
+  y: PAD.top + innerH.value - ratio * innerH.value
 })))
+
+const hitWidth = computed(() => {
+  const count = points.value.length
+  if (count <= 1) return Math.max(24, Math.min(80, innerW.value))
+  return Math.max(16, Math.min(44, innerW.value / (count - 1)))
+})
 
 const plottedPoints = computed(() => {
   const list = points.value
   const max = maxValue.value
   const count = list.length
+  const w = innerW.value
+  const h = innerH.value
+  const hw = hitWidth.value
   return list.map((p, index) => {
-    const x = count <= 1 ? PAD.left + INNER_W / 2 : PAD.left + (index / (count - 1)) * INNER_W
+    const x = count <= 1 ? PAD.left + w / 2 : PAD.left + (index / (count - 1)) * w
     return {
       ...p,
       x,
-      yNet: PAD.top + INNER_H - (p.net / max) * INNER_H,
-      yGross: PAD.top + INNER_H - (p.gross / max) * INNER_H,
-      hitX: x - 18
+      yNet: PAD.top + h - (p.net / max) * h,
+      yGross: PAD.top + h - (p.gross / max) * h,
+      hitX: x - hw / 2
     }
   })
 })
@@ -99,7 +141,16 @@ const grossLine = computed(() =>
     .join(' ')
 )
 
-const labelStep = computed(() => Math.max(1, Math.ceil(points.value.length / 12)))
+const labelStep = computed(() =>
+  Math.max(1, Math.ceil(points.value.length / Math.max(3, Math.floor(innerW.value / 68))))
+)
+
+function pointAriaLabel(p: ChartPoint): string {
+  const parts = [p.label]
+  if (p.hasNet) parts.push(`${t('chart.net')}: ${formatCurrency(p.net, true)}`)
+  if (p.hasGross) parts.push(`${t('chart.gross')}: ${formatCurrency(p.gross, true)}`)
+  return parts.join(', ')
+}
 
 const hoveredIndex = ref<number | null>(null)
 const hoveredPoint = computed(() =>
@@ -133,7 +184,7 @@ const hoveredPoint = computed(() =>
       </p>
     </div>
 
-    <div v-else class="chart-body">
+    <div v-else ref="chartBodyRef" class="chart-body">
       <div v-if="hoveredPoint" class="chart-tooltip tabular-nums">
         <span class="font-medium">{{ hoveredPoint.label }}</span>
         <span v-if="hoveredPoint.hasNet">{{ t('chart.net') }}: {{ formatCurrency(hoveredPoint.net, true) }}</span>
@@ -141,7 +192,7 @@ const hoveredPoint = computed(() =>
       </div>
 
       <svg
-        :viewBox="`0 0 ${SVG_W} ${SVG_H}`"
+        :viewBox="`0 0 ${svgW} ${svgH}`"
         class="chart-svg"
         role="img"
         :aria-label="t('chart.svgAria')"
@@ -151,7 +202,7 @@ const hoveredPoint = computed(() =>
         <g v-for="tick in yTicks" :key="tick.y">
           <line
             :x1="PAD.left"
-            :x2="SVG_W - PAD.right"
+            :x2="svgW - PAD.right"
             :y1="tick.y"
             :y2="tick.y"
             stroke="var(--border-subtle)"
@@ -162,7 +213,7 @@ const hoveredPoint = computed(() =>
             :y="tick.y + 4"
             text-anchor="end"
             fill="var(--text-muted)"
-            font-size="10"
+            font-size="11"
             class="tabular-nums"
           >
             {{ formatCurrency(tick.value, false) }}
@@ -213,20 +264,26 @@ const hoveredPoint = computed(() =>
           <text
             v-if="i % labelStep === 0 || (i === plottedPoints.length - 1 && (plottedPoints.length - 1) % labelStep >= Math.ceil(labelStep / 2))"
             :x="p.x"
-            :y="SVG_H - 8"
+            :y="svgH - 8"
             text-anchor="middle"
             fill="var(--text-muted)"
-            font-size="10"
+            font-size="11"
           >
             {{ p.label }}
           </text>
           <rect
             :x="p.hitX"
             :y="PAD.top"
-            width="36"
-            :height="INNER_H"
+            :width="hitWidth"
+            :height="innerH"
             fill="transparent"
+            class="chart-hit-target"
+            tabindex="0"
+            role="button"
+            :aria-label="pointAriaLabel(p)"
             @mouseenter="hoveredIndex = i"
+            @focus="hoveredIndex = i"
+            @blur="hoveredIndex = null"
           />
         </g>
       </svg>
@@ -326,13 +383,21 @@ const hoveredPoint = computed(() =>
   top: 0;
   right: 8px;
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
+  max-width: calc(100% - 16px);
   padding: 4px 8px;
+  border: 1px solid var(--border-subtle);
   border-radius: 6px;
   background-color: var(--bg-canvas);
   font-size: 0.75rem;
   color: var(--text-primary);
   pointer-events: none;
+}
+
+.chart-hit-target:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .chart-svg {

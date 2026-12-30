@@ -67,7 +67,7 @@ const viewMode = ref<'list' | 'grid'>('list')
     </nav>
 
     <div class="page-header">
-      <div class="min-w-0">
+      <div class="flex-1 min-w-0">
         <h1 class="page-title truncate">{{ folderTitle }}</h1>
         <p class="page-subtitle tabular-nums">
           {{ folderDocuments.length === 1

@@ -250,6 +250,32 @@
   -webkit-app-region: no-drag;
 }
 
+.titlebar-update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--accent-bg);
+  background-color: var(--accent-bg);
+  color: var(--accent-fg);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.titlebar-update-btn:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.titlebar-update-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 /* Main shell structure */
 .app-shell {
   display: flex;
@@ -290,6 +316,11 @@
   min-height: 0 !important;
 }
 
+.sidebar-always-visible [data-slot="body"] {
+  min-height: 0 !important;
+  overflow-y: auto !important;
+}
+
 .app-content-column {
   display: flex;
   flex-direction: column;
@@ -297,6 +328,8 @@
   min-width: 0;
   height: 100%;
   overflow-y: auto;
+  container-type: inline-size;
+  container-name: app-main;
 }
 
 .app-content-column::-webkit-scrollbar {
@@ -443,7 +476,7 @@
 /* 6. Wide screen */
 @media (min-width: 1400px) {
   .app-main-inner {
-    max-width: 90rem;
+    max-width: 78rem;
     margin: 0 auto;
     width: 100%;
   }
@@ -451,6 +484,14 @@
   .split-preview-layout {
     grid-template-columns: minmax(0, 1fr) minmax(30rem, 44%);
     gap: 1.5rem;
+  }
+}
+
+/* Compact laptop height (e.g. 1366x768 or 125%-150% display scaling) */
+@media (max-height: 680px) {
+  .app-main {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
   }
 }
 

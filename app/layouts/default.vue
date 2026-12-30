@@ -29,6 +29,13 @@ const expandedYears = ref<Record<string, boolean>>({})
 const dropTargetPath = ref<string | null>(null)
 const isWindowDraggingFiles = ref(false)
 let dragDepth = 0
+let narrowMediaQuery: MediaQueryList | null = null
+
+function onNarrowViewportChange(event: MediaQueryListEvent): void {
+  if (event.matches) {
+    sidebarOpen.value = false
+  }
+}
 
 function onGlobalKeydown(event: KeyboardEvent): void {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -39,13 +46,17 @@ function onGlobalKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   window.addEventListener('keydown', onGlobalKeydown)
-  if (window.matchMedia('(max-width: 991px)').matches) {
+  narrowMediaQuery = window.matchMedia('(max-width: 991px)')
+  if (narrowMediaQuery.matches) {
     sidebarOpen.value = false
   }
+  narrowMediaQuery.addEventListener('change', onNarrowViewportChange)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalKeydown)
+  narrowMediaQuery?.removeEventListener('change', onNarrowViewportChange)
+  narrowMediaQuery = null
 })
 
 const yearFolders = computed<FolderNode[]>(() =>
@@ -455,7 +466,6 @@ function resolveLangCode(label?: string): AppLanguage | null {
         collapsible="icon"
         variant="sidebar"
         breakpoint="sm"
-        mode="slideover"
         class="sidebar-always-visible bg-[var(--bg-surface)]"
         :ui="{
           root: 'border-0',
@@ -832,7 +842,7 @@ function resolveLangCode(label?: string): AppLanguage | null {
       v-model:open="openSearch"
       :title="t('nav.searchModalTitle')"
       :description="t('nav.searchModalDesc')"
-      :ui="{ content: 'max-w-xl p-0 overflow-hidden' }"
+      :ui="{ content: 'max-w-xl w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] p-0 overflow-hidden flex flex-col' }"
     >
       <template #content>
         <UCommandPalette
