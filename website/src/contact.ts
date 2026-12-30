@@ -10,9 +10,28 @@ initI18n()
 const MAX_EMAIL_LENGTH = 254
 const MAX_MESSAGE_LENGTH = 200
 const COOLDOWN_MS = 10_000
+const COOLDOWN_STORAGE_KEY = 'ordenados-contact-last-sent'
 const REQUEST_TIMEOUT_MS = 10_000
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+function readLastSuccessAt(): number {
+  try {
+    const raw = window.localStorage.getItem(COOLDOWN_STORAGE_KEY)
+    const parsed = raw ? Number(raw) : 0
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+function saveLastSuccessAt(timestamp: number): void {
+  try {
+    window.localStorage.setItem(COOLDOWN_STORAGE_KEY, String(timestamp))
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
 
 type ErrorKey = Extract<
   I18nKey,
@@ -79,7 +98,6 @@ function initContactForm(): void {
   const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement | null
   const submitLabel = submitBtn?.querySelector('span') ?? null
   const successPanel = document.getElementById('contact-success') as HTMLElement | null
-  const resetBtn = document.getElementById('contact-reset') as HTMLButtonElement | null
 
   if (
     !form ||
@@ -91,14 +109,13 @@ function initContactForm(): void {
     !botcheckInput ||
     !statusEl ||
     !submitBtn ||
-    !successPanel ||
-    !resetBtn
+    !successPanel
   ) {
     return
   }
 
   let isSubmitting = false
-  let lastSuccessAt = 0
+  let lastSuccessAt = readLastSuccessAt()
   let emailTouched = false
   let messageTouched = false
   let emailErrorKey: ErrorKey | null = null
@@ -219,13 +236,6 @@ function initContactForm(): void {
     }
   })
 
-  resetBtn.addEventListener('click', () => {
-    resetFormState()
-    successPanel.hidden = true
-    form.hidden = false
-    emailInput.focus()
-  })
-
   window.addEventListener(SITE_LOCALE_EVENT, () => {
     renderFieldError(emailInput, emailErrorEl, emailErrorKey)
     renderFieldError(messageInput, messageErrorEl, messageErrorKey)
@@ -302,6 +312,7 @@ function initContactForm(): void {
 
       if (response.ok && data?.success === true) {
         lastSuccessAt = Date.now()
+        saveLastSuccessAt(lastSuccessAt)
         resetFormState()
         showSuccess()
       } else {
