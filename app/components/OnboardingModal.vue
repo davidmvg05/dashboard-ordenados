@@ -5,7 +5,7 @@ import { DEFAULT_AVATAR_URL } from '~/composables/useProfile'
 const TOTAL_STEPS = 4
 
 const { t, language, languageOptions, setLanguage } = useI18n()
-const { isDark, setTheme } = useTheme()
+const { isDark, setThemeWithTransition } = useTheme()
 const { profile, initials, save: saveUserProfile } = useProfile()
 const {
   onboardingOpen,
@@ -61,8 +61,8 @@ function selectLanguage(code: AppLanguage): void {
   setLanguage(code, false)
 }
 
-function selectTheme(next: 'light' | 'dark'): void {
-  setTheme(next, false)
+function selectTheme(next: 'light' | 'dark', event?: Event): void {
+  setThemeWithTransition(next, event, false)
 }
 
 function triggerAvatarPick(): void {
@@ -252,7 +252,7 @@ async function handleSubmit(): Promise<void> {
             class="theme-card"
             :class="{ 'is-active': !isDark }"
             :aria-pressed="!isDark"
-            @click="selectTheme('light')"
+            @click="selectTheme('light', $event)"
           >
             <UIcon name="i-lucide-sun" class="size-5 shrink-0" aria-hidden="true" />
             <span class="text-sm font-medium">{{ t('nav.light') }}</span>
@@ -262,7 +262,7 @@ async function handleSubmit(): Promise<void> {
             class="theme-card"
             :class="{ 'is-active': isDark }"
             :aria-pressed="isDark"
-            @click="selectTheme('dark')"
+            @click="selectTheme('dark', $event)"
           >
             <UIcon name="i-lucide-moon" class="size-5 shrink-0" aria-hidden="true" />
             <span class="text-sm font-medium">{{ t('nav.dark') }}</span>

@@ -5,7 +5,7 @@ import { DEFAULT_AVATAR_URL } from '~/composables/useProfile'
 
 const toast = useToast()
 const { t, language, languageOptions, setLanguage } = useI18n()
-const { isDark, setTheme } = useTheme()
+const { isDark, setThemeWithTransition } = useTheme()
 const { profile, initials, save: saveUserProfile } = useProfile()
 const {
   vaultRoot,
@@ -68,8 +68,8 @@ function selectLanguage(code: AppLanguage) {
   setLanguage(code, true)
 }
 
-function selectTheme(next: 'light' | 'dark') {
-  setTheme(next, true)
+function selectTheme(next: 'light' | 'dark', event?: Event) {
+  setThemeWithTransition(next, event, true)
 }
 
 async function handleChangeVaultFolder() {
@@ -168,7 +168,7 @@ async function handleChangeVaultFolder() {
               class="toggle-btn"
               :class="{ 'is-active': !isDark }"
               :aria-pressed="!isDark"
-              @click="selectTheme('light')"
+              @click="selectTheme('light', $event)"
             >
               <UIcon name="i-lucide-sun" class="size-4 shrink-0" aria-hidden="true" />
               <span>{{ t('nav.light') }}</span>
@@ -178,7 +178,7 @@ async function handleChangeVaultFolder() {
               class="toggle-btn"
               :class="{ 'is-active': isDark }"
               :aria-pressed="isDark"
-              @click="selectTheme('dark')"
+              @click="selectTheme('dark', $event)"
             >
               <UIcon name="i-lucide-moon" class="size-4 shrink-0" aria-hidden="true" />
               <span>{{ t('nav.dark') }}</span>

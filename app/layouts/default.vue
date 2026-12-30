@@ -5,7 +5,7 @@ import type { AppLanguage, FolderNode } from '#shared/types'
 const route = useRoute()
 const router = useRouter()
 const { t, language, languageOptions, setLanguage, intlLocale, months } = useI18n()
-const { isDark, toggleTheme, setTheme } = useTheme()
+const { isDark, toggleTheme, setThemeWithTransition } = useTheme()
 const { profile, displayName, avatarSrc, initials } = useProfile()
 const {
   documents,
@@ -362,14 +362,14 @@ const userMenuItems = computed<DropdownMenuItem[][]>(() => [
           icon: 'i-lucide-sun',
           type: 'checkbox',
           checked: !isDark.value,
-          onSelect: () => { void setTheme('light') }
+          onSelect: (e: Event) => { setThemeWithTransition('light', e) }
         },
         {
           label: t('nav.dark'),
           icon: 'i-lucide-moon',
           type: 'checkbox',
           checked: isDark.value,
-          onSelect: () => { void setTheme('dark') }
+          onSelect: (e: Event) => { setThemeWithTransition('dark', e) }
         }
       ]
     },
