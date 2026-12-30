@@ -1104,8 +1104,8 @@ a.btn-primary:active {
 .contact-input:focus-visible,
 .contact-textarea:focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-color: var(--text-primary);
+  outline-offset: -1px;
+  border-color: var(--focus-ring);
 }
 
 .contact-input[aria-invalid="true"],
