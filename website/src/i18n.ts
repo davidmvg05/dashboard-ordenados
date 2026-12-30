@@ -30,7 +30,7 @@ type I18nKey =
   | 'footerPortfolio'
   | 'footerCreditPrefix'
   | 'heroSubtitle'
-  | 'heroVideoPlaceholder'
+  | 'heroVideoFallback'
   | 'demoTitle'
   | 'featuresTitle'
   | 'feature1Title'
@@ -110,7 +110,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
     aria: {
       brandLink: 'ORDENADOS, zurück zum Anfang',
       headerNav: 'Hauptnavigation',
-      heroVideo: 'Demo-Video der Desktop-App ORDENADOS folgt in Kürze',
+      heroVideo: 'Demo-Video der Desktop-App ORDENADOS',
       footerLinks: 'Links von David Gomes',
       langToggle: 'Sprache auswählen',
       langTitle: 'Sprache'
@@ -132,7 +132,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       footerCreditPrefix: 'Erstellt von ',
       heroSubtitle:
         'Eine minimalistische Desktop-App für Windows, die Ihre PDF-Gehaltsabrechnungen liest, nach Jahren ordnet und Ihre Gehaltsentwicklung anzeigt, ohne Cloud und ohne Konten.',
-      heroVideoPlaceholder: 'Demo-Video folgt in Kürze',
+      heroVideoFallback: 'Ihr Browser unterstützt keine HTML5-Videowiedergabe.',
       demoTitle: 'Dashboard ausprobieren',
       featuresTitle: 'Einfach, privat und auf Langlebigkeit ausgelegt',
       feature1Title: '100 % Lokal und Privat',
@@ -205,7 +205,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
     aria: {
       brandLink: 'ORDENADOS, back to top',
       headerNav: 'Main navigation',
-      heroVideo: 'Demo video coming soon',
+      heroVideo: 'Demo video of the ORDENADOS desktop application',
       footerLinks: 'Links by David Gomes',
       langToggle: 'Select language',
       langTitle: 'Language'
@@ -227,7 +227,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       footerCreditPrefix: 'Made by ',
       heroSubtitle:
         'A minimalist desktop app for Windows that reads your PDF payslips, organizes them by year, and shows your salary evolution, with no cloud and no accounts.',
-      heroVideoPlaceholder: 'Demo video coming soon',
+      heroVideoFallback: 'Your browser does not support HTML5 video playback.',
       demoTitle: 'Try the Dashboard',
       featuresTitle: 'Simple, private, and built to last',
       feature1Title: '100% Local and Private',
@@ -300,7 +300,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
     aria: {
       brandLink: 'ORDENADOS, volver al inicio',
       headerNav: 'Navegación principal',
-      heroVideo: 'Vídeo de demostración próximamente',
+      heroVideo: 'Vídeo de demostración de la aplicación de escritorio ORDENADOS',
       footerLinks: 'Enlaces de David Gomes',
       langToggle: 'Seleccionar idioma',
       langTitle: 'Idioma'
@@ -322,7 +322,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       footerCreditPrefix: 'Creado por ',
       heroSubtitle:
         'Una aplicación de escritorio minimalista para Windows que lee tus nóminas en PDF, las organiza por año y muestra tu evolución salarial, sin nube ni cuentas.',
-      heroVideoPlaceholder: 'Vídeo de demostración próximamente',
+      heroVideoFallback: 'Tu navegador no admite la reproducción de vídeo HTML5.',
       demoTitle: 'Prueba el Panel',
       featuresTitle: 'Simple, privada y pensada para durar',
       feature1Title: '100 % Local y Privada',
@@ -395,7 +395,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
     aria: {
       brandLink: 'ORDENADOS, retour en haut',
       headerNav: 'Navigation principale',
-      heroVideo: 'Vidéo de démonstration bientôt disponible',
+      heroVideo: "Vidéo de démonstration de l'application de bureau ORDENADOS",
       footerLinks: 'Liens de David Gomes',
       langToggle: 'Choisir la langue',
       langTitle: 'Langue'
@@ -417,7 +417,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       footerCreditPrefix: 'Réalisé par ',
       heroSubtitle:
         'Une application de bureau minimaliste pour Windows qui lit vos fiches de paie PDF, les classe par année et affiche votre évolution salariale, sans cloud ni compte.',
-      heroVideoPlaceholder: 'Vidéo de démonstration bientôt disponible',
+      heroVideoFallback:
+        'Votre navigateur ne prend pas en charge la lecture vidéo HTML5.',
       demoTitle: 'Essayez le Tableau de bord',
       featuresTitle: 'Simple, privée et conçue pour durer',
       feature1Title: '100 % Locale et Privée',
@@ -490,7 +491,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
     aria: {
       brandLink: 'ORDENADOS, voltar ao início',
       headerNav: 'Navegação principal',
-      heroVideo: 'Vídeo de demonstração disponível em breve',
+      heroVideo: 'Vídeo de demonstração da aplicação desktop ORDENADOS',
       footerLinks: 'Links de David Gomes',
       langToggle: 'Selecionar idioma',
       langTitle: 'Idioma'
@@ -512,7 +513,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       footerCreditPrefix: 'Realizado por ',
       heroSubtitle:
         'Uma aplicação desktop minimalista para Windows que lê os seus recibos em PDF, organiza-os por ano e mostra a evolução salarial, sem nuvem nem contas.',
-      heroVideoPlaceholder: 'Vídeo de demonstração disponível em breve',
+      heroVideoFallback: 'O seu browser não suporta reprodução de vídeo HTML5.',
       demoTitle: 'Experimente o Painel',
       featuresTitle: 'Simples, privada e pensada para durar',
       feature1Title: '100% Local e Privado',
@@ -652,7 +653,7 @@ function applyLocaleDom(locale: SiteLocale): void {
     headerNav.setAttribute('aria-label', bundle.aria.headerNav)
   }
 
-  const heroVideo = document.querySelector<HTMLElement>('.hero-video, .hero-video-placeholder')
+  const heroVideo = document.querySelector<HTMLElement>('.hero-video')
   if (heroVideo) {
     heroVideo.setAttribute('aria-label', bundle.aria.heroVideo)
   }

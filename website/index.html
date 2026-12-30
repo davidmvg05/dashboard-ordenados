@@ -175,15 +175,19 @@
           </div>
 
           <div class="hero-media">
-            <!-- Replace this placeholder with the new <video class="hero-video"> once media files are ready -->
-            <div class="hero-video-placeholder" role="region" aria-label="Demo video coming soon">
-              <div class="hero-video-placeholder-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="6 4 20 12 6 20 6 4" />
-                </svg>
-              </div>
-              <p class="hero-video-placeholder-text" data-i18n="heroVideoPlaceholder">Demo video coming soon</p>
-            </div>
+            <video
+              class="hero-video"
+              autoplay
+              muted
+              loop
+              playsinline
+              controls
+              preload="metadata"
+              aria-label="Demo video of the ORDENADOS desktop application"
+            >
+              <source src="./media/ordenados-demo.mp4" type="video/mp4" />
+              <span data-i18n="heroVideoFallback">Your browser does not support HTML5 video playback.</span>
+            </video>
           </div>
         </div>
       </section>
