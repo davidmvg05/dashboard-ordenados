@@ -1,5 +1,5 @@
 appId: pt.tsdt.dashboard-ordenados
-productName: ORDENADOS
+productName: Dashboard Ordenados
 asar: true
 compression: maximum
 directories:
@@ -38,13 +38,13 @@ win:
     - portable
     - nsis
 portable:
-  artifactName: "${productName}.${ext}"
+  artifactName: "ORDENADOS.${ext}"
 nsis:
   script: build/installer.nsi
   oneClick: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: ORDENADOS
+  shortcutName: Dashboard Ordenados
   deleteAppDataOnUninstall: false
-  artifactName: "${productName}-Setup-${version}.${ext}"
+  artifactName: "ORDENADOS-Setup-${version}.${ext}"

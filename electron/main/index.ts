@@ -7,7 +7,7 @@ import { registerIpcHandlers } from './ipc'
 import { VaultStore } from './store'
 import { assertRealPathInsideRoot, isPathInsideRoot, resolveSafePath } from './vault'
 
-app.setName('ORDENADOS')
+app.setName('Dashboard Ordenados')
 app.disableHardwareAcceleration()
 app.commandLine.appendSwitch('js-flags', '--max-old-space-size=256 --optimize-for-size')
 
