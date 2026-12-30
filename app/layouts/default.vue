@@ -448,7 +448,6 @@ function resolveLangCode(label?: string): AppLanguage | null {
           v-model:open="titlebarMenuOpen"
           :items="titlebarMenuItems"
           :content="{ align: 'start', sideOffset: 4 }"
-          :ui="{ separator: 'hidden', content: 'divide-y-0' }"
         >
           <button
             type="button"
@@ -868,13 +867,12 @@ function resolveLangCode(label?: string): AppLanguage | null {
       v-model:open="openSearch"
       :title="t('nav.searchModalTitle')"
       :description="t('nav.searchModalDesc')"
-      :ui="{ content: 'max-w-xl w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] p-0 overflow-hidden flex flex-col divide-y-0' }"
+      :ui="{ content: 'max-w-xl w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] p-0 overflow-hidden flex flex-col' }"
     >
       <template #content>
         <UCommandPalette
           :groups="searchGroups"
           :placeholder="t('nav.searchInputPlaceholder')"
-          :ui="{ root: 'divide-y-0', content: 'divide-y-0' }"
           close
           @update:model-value="openSearch = false"
           @update:open="openSearch = $event"
@@ -885,6 +883,6 @@ function resolveLangCode(label?: string): AppLanguage | null {
     <OnboardingModal />
     <ImportModal />
     <DocumentDialogs />
-    <ContactModal />
+    <LazyContactModal v-if="contactModalOpen" />
   </div>
 </template>

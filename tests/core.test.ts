@@ -940,4 +940,56 @@ describe('feedback', () => {
     )
     assert.equal(retryRes.ok, true)
   })
+
+  it('returns SERVER without triggering cooldown for HTTP 200 with non-JSON body', async () => {
+    resetFeedbackCooldown()
+    const now = () => 4_000_000
+
+    const nonJsonRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Teste HTML em 200' },
+      {
+        fetchImpl: async () => new Response('<html>502</html>', { status: 200 }),
+        now,
+      },
+    )
+    assert.deepEqual(nonJsonRes, { ok: false, error: 'SERVER' })
+
+    const retryRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Retry após non-JSON' },
+      {
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ success: true }), { status: 200 }),
+        now,
+      },
+    )
+    assert.equal(retryRes.ok, true)
+  })
+
+  it('rejects concurrent submitFeedback calls with COOLDOWN while one request is inFlight', async () => {
+    resetFeedbackCooldown()
+    let fetchCalls = 0
+    let resolveFetch!: (value: Response) => void
+    const pendingFetch: typeof fetch = () => {
+      fetchCalls += 1
+      return new Promise<Response>((resolve) => {
+        resolveFetch = resolve
+      })
+    }
+
+    const firstPromise = submitFeedback(
+      { email: 'user@example.com', message: 'Primeira pendente' },
+      { fetchImpl: pendingFetch, now: () => 5_000_000 },
+    )
+    const secondRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Segunda simultânea' },
+      { fetchImpl: pendingFetch, now: () => 5_000_000 },
+    )
+
+    assert.deepEqual(secondRes, { ok: false, error: 'COOLDOWN' })
+    assert.equal(fetchCalls, 1)
+
+    resolveFetch(new Response(JSON.stringify({ success: true }), { status: 200 }))
+    const firstRes = await firstPromise
+    assert.equal(firstRes.ok, true)
+  })
 })

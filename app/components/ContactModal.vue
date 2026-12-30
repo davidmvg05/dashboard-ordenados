@@ -3,6 +3,19 @@ const MAX_EMAIL_LENGTH = 254
 const MAX_MESSAGE_LENGTH = 200
 const SUCCESS_AUTO_CLOSE_MS = 7000
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const CONTROL_CHAR_PATTERN = /[\r\n\0]/
+const MODAL_UI_FORM = {
+  content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col',
+  header: 'pb-2 shrink-0',
+  body: 'py-3 overflow-y-auto flex-1 min-h-0',
+  footer: 'pt-2 shrink-0'
+} as const
+const MODAL_UI_SUCCESS = {
+  content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col',
+  header: 'sr-only',
+  body: 'py-6 overflow-y-auto flex-1 min-h-0',
+  footer: 'pt-2 shrink-0'
+} as const
 
 const { t } = useI18n()
 const { contactModalOpen, submitFeedback } = useVault()
@@ -16,13 +29,9 @@ const view = ref<'form' | 'success'>('form')
 const emailInputRef = ref<HTMLInputElement | null>(null)
 const closeSuccessBtnRef = ref<HTMLButtonElement | null>(null)
 let autoCloseTimer: ReturnType<typeof setTimeout> | null = null
+let disposed = false
 
-const modalUi = computed(() => ({
-  content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0',
-  header: view.value === 'success' ? 'sr-only' : 'border-0 pb-2 shrink-0',
-  body: view.value === 'success' ? 'border-0 py-6 overflow-y-auto flex-1 min-h-0' : 'border-0 py-3 overflow-y-auto flex-1 min-h-0',
-  footer: 'border-0 pt-2 shrink-0'
-}))
+const modalUi = computed(() => (view.value === 'success' ? MODAL_UI_SUCCESS : MODAL_UI_FORM))
 
 function clearAutoCloseTimer(): void {
   if (autoCloseTimer !== null) {
@@ -43,52 +52,41 @@ function mapErrorCode(code: string): string {
   }
 }
 
-function resetForm(): void {
-  clearAutoCloseTimer()
-  email.value = ''
-  message.value = ''
-  errorMsg.value = null
-  submitting.value = false
-  view.value = 'form'
-}
-
-watch(contactModalOpen, (isOpen) => {
-  resetForm()
-  if (isOpen) {
-    nextTick(() => {
-      emailInputRef.value?.focus()
-    })
-  }
+onMounted(() => {
+  nextTick(() => {
+    if (!disposed) emailInputRef.value?.focus()
+  })
 })
 
-watch(view, (nextView) => {
+onBeforeUnmount(() => {
+  disposed = true
   clearAutoCloseTimer()
+})
+
+watch(view, (nextView, _prev, onCleanup) => {
+  onCleanup(clearAutoCloseTimer)
   if (nextView === 'success') {
     nextTick(() => {
-      closeSuccessBtnRef.value?.focus()
+      if (!disposed) closeSuccessBtnRef.value?.focus()
     })
     autoCloseTimer = setTimeout(() => {
       autoCloseTimer = null
-      contactModalOpen.value = false
+      if (!disposed) contactModalOpen.value = false
     }, SUCCESS_AUTO_CLOSE_MS)
   }
 })
 
-onBeforeUnmount(clearAutoCloseTimer)
-
-function validateClient(rawEmail: string, rawMessage: string): string | null {
-  const trimmedEmail = rawEmail.trim()
+function validateClient(trimmedEmail: string, trimmedMessage: string): string | null {
   if (
     !trimmedEmail ||
     trimmedEmail.length > MAX_EMAIL_LENGTH ||
     trimmedEmail.includes('..') ||
-    /[\r\n\0]/.test(trimmedEmail) ||
+    CONTROL_CHAR_PATTERN.test(trimmedEmail) ||
     !EMAIL_PATTERN.test(trimmedEmail)
   ) {
     return t('contact.errorInvalidEmail')
   }
 
-  const trimmedMessage = rawMessage.trim()
   if (!trimmedMessage) {
     return t('contact.errorEmptyMessage')
   }
@@ -103,7 +101,10 @@ async function handleSubmit(): Promise<void> {
   if (submitting.value) return
   errorMsg.value = null
 
-  const validationError = validateClient(email.value, message.value)
+  const trimmedEmail = email.value.trim()
+  const trimmedMessage = message.value.trim()
+
+  const validationError = validateClient(trimmedEmail, trimmedMessage)
   if (validationError) {
     errorMsg.value = validationError
     return
@@ -117,18 +118,20 @@ async function handleSubmit(): Promise<void> {
   submitting.value = true
   try {
     const res = await submitFeedback({
-      email: email.value.trim(),
-      message: message.value.trim()
+      email: trimmedEmail,
+      message: trimmedMessage
     })
+    if (disposed) return
     if (!res.ok) {
       errorMsg.value = mapErrorCode(res.error)
       return
     }
     view.value = 'success'
   } catch {
+    if (disposed) return
     errorMsg.value = t('contact.errorGeneric')
   } finally {
-    submitting.value = false
+    if (!disposed) submitting.value = false
   }
 }
 

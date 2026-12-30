@@ -15,8 +15,14 @@ export const FEEDBACK_TIMEOUT_MS = 10_000
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const CONTROL_CHAR_PATTERN = /[\r\n\0]/
+const REQUEST_HEADERS = {
+  'Content-Type': 'application/json',
+  Accept: 'application/json',
+  'User-Agent': 'ORDENADOS-Desktop',
+} as const
 
 let lastSuccessAt = 0
+let inFlight = false
 
 export interface FeedbackSubmitDeps {
   fetchImpl?: typeof fetch
@@ -26,6 +32,7 @@ export interface FeedbackSubmitDeps {
 
 export function resetFeedbackCooldown(): void {
   lastSuccessAt = 0
+  inFlight = false
 }
 
 export function validateFeedbackPayload(
@@ -74,7 +81,7 @@ export async function submitFeedback(
 
   const now = deps?.now ?? Date.now
   const currentTime = now()
-  if (lastSuccessAt > 0 && currentTime - lastSuccessAt < FEEDBACK_COOLDOWN_MS) {
+  if (inFlight || (lastSuccessAt > 0 && currentTime - lastSuccessAt < FEEDBACK_COOLDOWN_MS)) {
     return { ok: false, error: 'COOLDOWN' }
   }
 
@@ -82,15 +89,12 @@ export async function submitFeedback(
   const timeoutMs = deps?.timeoutMs ?? FEEDBACK_TIMEOUT_MS
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
+  inFlight = true
 
   try {
     const response = await fetchImpl(WEB3FORMS_ENDPOINT, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'User-Agent': 'ORDENADOS-Desktop',
-      },
+      headers: REQUEST_HEADERS,
       body: JSON.stringify({
         access_key: WEB3FORMS_ACCESS_KEY,
         email: validated.data.email,
@@ -101,10 +105,16 @@ export async function submitFeedback(
     })
 
     if (!response.ok) {
+      void response.body?.cancel()
       return { ok: false, error: 'SERVER' }
     }
 
-    const data = (await response.json()) as { success?: boolean } | null
+    let data: { success?: boolean } | null
+    try {
+      data = (await response.json()) as { success?: boolean } | null
+    } catch {
+      return { ok: false, error: 'SERVER' }
+    }
     if (data?.success !== true) {
       return { ok: false, error: 'SERVER' }
     }
@@ -114,11 +124,13 @@ export async function submitFeedback(
     return { ok: true, data: { sentAt: new Date(sentTime).toISOString() } }
   } catch (err) {
     const isAbort =
-      typeof err === 'object' &&
-      err !== null &&
-      (err as { name?: unknown }).name === 'AbortError'
+      controller.signal.aborted ||
+      (typeof err === 'object' &&
+        err !== null &&
+        (err as { name?: unknown }).name === 'AbortError')
     return { ok: false, error: isAbort ? 'TIMEOUT' : 'NETWORK' }
   } finally {
+    inFlight = false
     clearTimeout(timer)
   }
 }
