@@ -12,6 +12,10 @@ const MAX_MESSAGE_LENGTH = 200
 const COOLDOWN_MS = 5 * 60 * 1000
 const COOLDOWN_STORAGE_KEY = 'ordenados-contact-last-sent'
 const REQUEST_TIMEOUT_MS = 10_000
+const REQUEST_HEADERS = {
+  'Content-Type': 'application/json',
+  Accept: 'application/json'
+} as const
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -39,7 +43,6 @@ type ErrorKey = Extract<
   | 'contactErrEmailInvalid'
   | 'contactErrMessageRequired'
   | 'contactErrMessageMax'
-  | 'contactErrCooldown'
   | 'contactErrOffline'
   | 'contactErrTimeout'
   | 'contactErrGeneric'
@@ -117,6 +120,7 @@ function initContactForm(): void {
   let isSubmitting = false
   let lastSuccessAt = readLastSuccessAt()
   let cooldownTimer: number | null = null
+  let activeController: AbortController | null = null
   let emailErrorKey: ErrorKey | null = null
   let messageErrorKey: ErrorKey | null = null
   let statusErrorKey: ErrorKey | null = null
@@ -220,17 +224,6 @@ function initContactForm(): void {
     form.hidden = true
     renderStatus(null)
     successPanel.hidden = false
-    // Re-trigger SVG animation cleanly when submitting multiple times
-    const animated = successPanel.querySelectorAll<SVGElement>(
-      '.contact-check-svg, .contact-check-circle, .contact-check-mark'
-    )
-    animated.forEach((el) => {
-      el.style.animation = 'none'
-    })
-    void successPanel.getBoundingClientRect()
-    animated.forEach((el) => {
-      el.style.animation = ''
-    })
     successPanel.focus()
   }
 
@@ -247,14 +240,30 @@ function initContactForm(): void {
     }
   })
 
+  window.addEventListener('pagehide', () => {
+    if (cooldownTimer !== null) {
+      window.clearTimeout(cooldownTimer)
+      cooldownTimer = null
+    }
+    activeController?.abort()
+    activeController = null
+  })
+
   window.addEventListener(SITE_LOCALE_EVENT, () => {
-    renderFieldError(emailInput, emailErrorEl, emailErrorKey)
-    renderFieldError(messageInput, messageErrorEl, messageErrorKey)
-    renderStatus(statusErrorKey)
+    const strings = getSiteStrings()
+    if (emailErrorKey !== null) {
+      emailErrorEl.textContent = strings[emailErrorKey]
+    }
+    if (messageErrorKey !== null) {
+      messageErrorEl.textContent = strings[messageErrorKey]
+    }
+    if (statusErrorKey !== null) {
+      statusEl.textContent = strings[statusErrorKey]
+    }
     if (submitLabel) {
       submitLabel.textContent = isSubmitting
-        ? getSiteStrings().contactSending
-        : getSiteStrings().contactSubmit
+        ? strings.contactSending
+        : strings.contactSubmit
     }
   })
 
@@ -288,28 +297,35 @@ function initContactForm(): void {
       return
     }
 
+    const trimmedEmail = emailInput.value.trim()
+    const trimmedMessage = messageInput.value.trim()
+
     renderStatus(null)
     setSubmitState(true)
 
     const controller = new AbortController()
+    activeController = controller
     const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
     try {
       const response = await fetch(WEB3FORMS_ENDPOINT, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
+        headers: REQUEST_HEADERS,
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
           subject: 'ORDENADOS Website — Contacto',
-          email: emailInput.value.trim(),
-          message: messageInput.value.trim(),
+          email: trimmedEmail,
+          message: trimmedMessage,
           botcheck: false
         }),
         signal: controller.signal
       })
+
+      if (!response.ok) {
+        void response.body?.cancel()
+        renderStatus('contactErrGeneric')
+        return
+      }
 
       let data: Web3FormsResponse | null = null
       try {
@@ -318,7 +334,7 @@ function initContactForm(): void {
         data = null
       }
 
-      if (response.ok && data?.success === true) {
+      if (data?.success === true) {
         lastSuccessAt = Date.now()
         saveLastSuccessAt(lastSuccessAt)
         resetFormState()
@@ -327,7 +343,10 @@ function initContactForm(): void {
         renderStatus('contactErrGeneric')
       }
     } catch (err: unknown) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
+      if (
+        controller.signal.aborted ||
+        (err instanceof DOMException && err.name === 'AbortError')
+      ) {
         renderStatus('contactErrTimeout')
       } else if (err instanceof TypeError) {
         renderStatus('contactErrOffline')
@@ -336,6 +355,9 @@ function initContactForm(): void {
       }
     } finally {
       window.clearTimeout(timeoutId)
+      if (activeController === controller) {
+        activeController = null
+      }
       if (!form.hidden) {
         setSubmitState(false)
       }

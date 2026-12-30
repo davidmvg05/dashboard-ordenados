@@ -25,7 +25,6 @@ export type I18nKey =
   | 'navDashboard'
   | 'navFeatures'
   | 'navLogo'
-  | 'navContact'
   | 'downloadLabel'
   | 'footerPrivacy'
   | 'footerContact'
@@ -82,13 +81,11 @@ export type I18nKey =
   | 'contactErrEmailInvalid'
   | 'contactErrMessageRequired'
   | 'contactErrMessageMax'
-  | 'contactErrCooldown'
   | 'contactErrOffline'
   | 'contactErrTimeout'
   | 'contactErrGeneric'
   | 'contactSuccessText'
   | 'contactBackHome'
-  | 'contactSendAnother'
 
 interface LocaleBundle {
   readonly htmlLang: string
@@ -155,7 +152,6 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Funktionen',
       navLogo: 'O?',
-      navContact: 'Kontakt',
       downloadLabel: 'Herunterladen',
       footerPrivacy: 'Datenschutzerklärung',
       footerContact: 'Kontakt',
@@ -232,13 +228,11 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrEmailInvalid: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
       contactErrMessageRequired: 'Bitte geben Sie eine Nachricht ein.',
       contactErrMessageMax: 'Die Nachricht darf maximal 4000 Zeichen lang sein.',
-      contactErrCooldown: 'Sie haben kürzlich bereits eine Nachricht gesendet. Bitte warten Sie 5 Minuten, bevor Sie eine weitere senden.',
       contactErrOffline: 'Keine Internetverbindung. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
       contactErrTimeout: 'Die Anfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.',
       contactErrGeneric: 'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.',
       contactSuccessText: 'Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet.',
-      contactBackHome: 'Zurück zur Startseite',
-      contactSendAnother: 'Weitere Nachricht senden'
+      contactBackHome: 'Zurück zur Startseite'
     }
   },
   en: {
@@ -278,7 +272,6 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Features',
       navLogo: 'O?',
-      navContact: 'Contact',
       downloadLabel: 'Download',
       footerPrivacy: 'Privacy Policy',
       footerContact: 'Contact',
@@ -355,13 +348,11 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrEmailInvalid: 'Please enter a valid email address.',
       contactErrMessageRequired: 'Please enter a message.',
       contactErrMessageMax: 'The message must be at most 4000 characters long.',
-      contactErrCooldown: 'You already sent a message recently. Please wait 5 minutes before sending another.',
       contactErrOffline: 'No internet connection. Please check your connection and try again.',
       contactErrTimeout: 'The request timed out. Please try again.',
       contactErrGeneric: 'Could not send the message. Please try again later.',
       contactSuccessText: 'Thank you! Your message has been sent successfully.',
-      contactBackHome: 'Back to home page',
-      contactSendAnother: 'Send another message'
+      contactBackHome: 'Back to home page'
     }
   },
   es: {
@@ -401,7 +392,6 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Funciones',
       navLogo: 'O?',
-      navContact: 'Contacto',
       downloadLabel: 'Descargar',
       footerPrivacy: 'Política de Privacidad',
       footerContact: 'Contacto',
@@ -478,13 +468,11 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrEmailInvalid: 'Por favor, introduce un correo electrónico válido.',
       contactErrMessageRequired: 'Por favor, escribe un mensaje.',
       contactErrMessageMax: 'El mensaje puede tener como máximo 4000 caracteres.',
-      contactErrCooldown: 'Ya enviaste un mensaje recientemente. Espera 5 minutos antes de enviar otro.',
       contactErrOffline: 'Sin conexión a Internet. Comprueba tu conexión e inténtalo de nuevo.',
       contactErrTimeout: 'La solicitud ha tardado demasiado. Inténtalo de nuevo.',
       contactErrGeneric: 'No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.',
       contactSuccessText: '¡Gracias! Tu mensaje se ha enviado correctamente.',
-      contactBackHome: 'Volver a la página principal',
-      contactSendAnother: 'Enviar otro mensaje'
+      contactBackHome: 'Volver a la página principal'
     }
   },
   fr: {
@@ -524,7 +512,6 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Fonctionnalités',
       navLogo: 'O?',
-      navContact: 'Contact',
       downloadLabel: 'Télécharger',
       footerPrivacy: 'Politique de Confidentialité',
       footerContact: 'Contact',
@@ -602,13 +589,11 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrEmailInvalid: 'Veuillez saisir une adresse e-mail valide.',
       contactErrMessageRequired: 'Veuillez saisir un message.',
       contactErrMessageMax: 'Le message ne peut pas dépasser 4000 caractères.',
-      contactErrCooldown: "Vous avez déjà envoyé un message récemment. Veuillez patienter 5 minutes avant d'en envoyer un autre.",
       contactErrOffline: 'Aucune connexion Internet. Vérifiez votre connexion et réessayez.',
       contactErrTimeout: "La requête a expiré. Veuillez réessayer.",
       contactErrGeneric: "Impossible d'envoyer le message. Veuillez réessayer plus tard.",
       contactSuccessText: 'Merci ! Votre message a bien été envoyé.',
-      contactBackHome: "Retour à la page d'accueil",
-      contactSendAnother: 'Envoyer un autre message'
+      contactBackHome: "Retour à la page d'accueil"
     }
   },
   pt: {
@@ -648,7 +633,6 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Funcionalidades',
       navLogo: 'O?',
-      navContact: 'Contacto',
       downloadLabel: 'Descarregar',
       footerPrivacy: 'Política de Privacidade',
       footerContact: 'Contacto',
@@ -725,16 +709,16 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrEmailInvalid: 'Por favor, indique um endereço de e-mail válido.',
       contactErrMessageRequired: 'Por favor, escreva uma mensagem.',
       contactErrMessageMax: 'A mensagem pode ter no máximo 4000 caracteres.',
-      contactErrCooldown: 'Já enviou uma mensagem recentemente. Aguarde 5 minutos antes de enviar outra.',
       contactErrOffline: 'Sem ligação à Internet. Verifique a sua ligação e tente novamente.',
       contactErrTimeout: 'O pedido expirou. Por favor, tente novamente.',
       contactErrGeneric: 'Não foi possível enviar a mensagem. Tente novamente mais tarde.',
       contactSuccessText: 'Obrigado! A sua mensagem foi enviada com sucesso.',
-      contactBackHome: 'Voltar à página inicial',
-      contactSendAnother: 'Enviar outra mensagem'
+      contactBackHome: 'Voltar à página inicial'
     }
   }
 }
+
+const FEATURE_SLUGS = new Set(Object.values(TRANSLATIONS).map((b) => b.featuresSlug))
 
 export function isSiteLocale(value: string | null | undefined): value is SiteLocale {
   return value === 'de' || value === 'en' || value === 'es' || value === 'fr' || value === 'pt'
@@ -788,26 +772,33 @@ export function getSiteStrings(
   return TRANSLATIONS[locale].strings
 }
 
-function applyLocaleDom(locale: SiteLocale): void {
+interface I18nDomCache {
+  readonly featuresSection: HTMLElement | null
+  readonly featuresLinks: NodeListOf<HTMLAnchorElement>
+  readonly placeholderEls: NodeListOf<HTMLInputElement | HTMLTextAreaElement>
+}
+
+function applyLocaleDom(locale: SiteLocale, cache: I18nDomCache): void {
   const bundle = TRANSLATIONS[locale]
   const page = document.body.dataset.page
   const isHomePage = page === 'home'
   const isPrivacyPage = page === 'privacy'
   const isContactPage = page === 'contact'
 
-  const featuresSection = document.querySelector<HTMLElement>('[data-section="features"]')
-  if (featuresSection) {
-    featuresSection.id = bundle.featuresSlug
+  if (cache.featuresSection && cache.featuresSection.id !== bundle.featuresSlug) {
+    cache.featuresSection.id = bundle.featuresSlug
   }
 
-  document.querySelectorAll<HTMLAnchorElement>('a[data-features-link]').forEach((link) => {
-    link.href = isHomePage ? `#${bundle.featuresSlug}` : `./#${bundle.featuresSlug}`
+  const targetHref = isHomePage ? `#${bundle.featuresSlug}` : `./#${bundle.featuresSlug}`
+  cache.featuresLinks.forEach((link) => {
+    if (link.getAttribute('href') !== targetHref) {
+      link.href = targetHref
+    }
   })
 
   if (isHomePage && window.location.hash) {
     const currentHash = window.location.hash.slice(1)
-    const allFeatureSlugs = Object.values(TRANSLATIONS).map((b) => b.featuresSlug)
-    if (allFeatureSlugs.includes(currentHash) && currentHash !== bundle.featuresSlug) {
+    if (FEATURE_SLUGS.has(currentHash) && currentHash !== bundle.featuresSlug) {
       window.history.replaceState(null, '', `#${bundle.featuresSlug}`)
     }
   }
@@ -835,14 +826,12 @@ function applyLocaleDom(locale: SiteLocale): void {
     }
   })
 
-  document
-    .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]')
-    .forEach((el) => {
-      const key = el.dataset.i18nPlaceholder as I18nKey | undefined
-      if (key && key in bundle.strings) {
-        el.placeholder = bundle.strings[key]
-      }
-    })
+  cache.placeholderEls.forEach((el) => {
+    const key = el.dataset.i18nPlaceholder as I18nKey | undefined
+    if (key && key in bundle.strings) {
+      el.placeholder = bundle.strings[key]
+    }
+  })
 
   const heroTitleEl = document.querySelector<HTMLElement>('[data-i18n-hero-title]')
   if (heroTitleEl) {
@@ -905,15 +894,22 @@ function dispatchLocaleChange(locale: SiteLocale): void {
 }
 
 export function initI18n(): void {
+  const cache: I18nDomCache = {
+    featuresSection: document.querySelector<HTMLElement>('[data-section="features"]'),
+    featuresLinks: document.querySelectorAll<HTMLAnchorElement>('a[data-features-link]'),
+    placeholderEls: document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      '[data-i18n-placeholder]'
+    )
+  }
+
   let currentLocale: SiteLocale = getStoredSiteLocale()
-  applyLocaleDom(currentLocale)
+  applyLocaleDom(currentLocale, cache)
 
   if (
     document.body.dataset.page === 'home' &&
     window.location.hash === `#${TRANSLATIONS[currentLocale].featuresSlug}`
   ) {
-    const featuresSection = document.querySelector<HTMLElement>('[data-section="features"]')
-    featuresSection?.scrollIntoView({ behavior: 'auto' })
+    cache.featuresSection?.scrollIntoView({ behavior: 'auto' })
   }
 
   const toggle = document.getElementById('page-lang-toggle') as HTMLButtonElement | null
@@ -952,9 +948,13 @@ export function initI18n(): void {
     }
 
     const selectLocale = (next: SiteLocale): void => {
+      if (next === currentLocale) {
+        closeMenu(true)
+        return
+      }
       currentLocale = next
       saveSiteLocale(next)
-      applyLocaleDom(next)
+      applyLocaleDom(next, cache)
       dispatchLocaleChange(next)
       closeMenu(true)
     }
@@ -1035,7 +1035,7 @@ export function initI18n(): void {
     if (event.key !== LANG_STORAGE_KEY) return
     if (!isSiteLocale(event.newValue)) return
     currentLocale = event.newValue
-    applyLocaleDom(currentLocale)
+    applyLocaleDom(currentLocale, cache)
     dispatchLocaleChange(currentLocale)
   })
 }
