@@ -257,6 +257,23 @@ a.btn-primary:active {
   opacity: 0.88;
 }
 
+.btn-primary.is-disabled,
+.btn-primary[aria-disabled="true"] {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.btn-primary.is-disabled:hover,
+.btn-primary[aria-disabled="true"]:hover,
+a.btn-primary.is-disabled:active,
+a.btn-primary[aria-disabled="true"]:active {
+  opacity: 1;
+  transform: none;
+}
+
 .btn-lg {
   padding: 12px 24px;
   font-size: 0.9375rem;
@@ -1280,7 +1297,8 @@ body[data-page="privacy"] main {
     gap: 0;
   }
 
-  .header-actions .btn-primary [data-i18n="downloadLabel"] {
+  .header-actions .btn-primary [data-i18n="downloadLabel"],
+  .header-actions .btn-primary [data-i18n="downloadComingSoon"] {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1452,6 +1470,54 @@ body[data-page="privacy"] main {
 }
 
 /* Movimento reduzido obrigatório (WCAG / Design System.md) */
+/* ==========================================================================
+   Página 404 (404.html)
+   ========================================================================== */
+
+.not-found-section {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+}
+
+.not-found-card {
+  max-width: 560px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 40px 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background-color: var(--bg-elevated);
+}
+
+.not-found-code {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+
+.not-found-title {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.not-found-lead {
+  margin: 0 auto 28px;
+  max-width: 44ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

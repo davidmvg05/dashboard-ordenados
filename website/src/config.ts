@@ -1,4 +1,5 @@
 export const APP_VERSION = '0.1.0'
+export const DOWNLOAD_AVAILABLE = false
 export const GITHUB_REPO_URL = 'https://github.com/davidmvg05/dashboard-ordenados'
 export const DOWNLOAD_URL = `${GITHUB_REPO_URL}/releases/latest/download/ORDENADOS-Setup-${APP_VERSION}.exe`
 

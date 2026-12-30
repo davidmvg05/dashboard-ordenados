@@ -12,7 +12,8 @@ export default defineConfig({
       input: {
         main: 'index.html',
         privacidade: 'privacidade.html',
-        contacto: 'contacto.html'
+        contacto: 'contacto.html',
+        notFound: '404.html'
       }
     }
   }

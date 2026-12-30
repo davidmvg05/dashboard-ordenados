@@ -26,6 +26,7 @@ export type I18nKey =
   | 'navFeatures'
   | 'navLogo'
   | 'downloadLabel'
+  | 'downloadComingSoon'
   | 'footerPrivacy'
   | 'footerContact'
   | 'footerPortfolio'
@@ -86,6 +87,9 @@ export type I18nKey =
   | 'contactErrGeneric'
   | 'contactSuccessText'
   | 'contactBackHome'
+  | 'notFoundTitle'
+  | 'notFoundLead'
+  | 'notFoundBack'
 
 interface LocaleBundle {
   readonly htmlLang: string
@@ -97,6 +101,8 @@ interface LocaleBundle {
     readonly privacyDescription: string
     readonly contactTitle: string
     readonly contactDescription: string
+    readonly notFoundTitle: string
+    readonly notFoundDescription: string
   }
   readonly heroTitle: {
     readonly prefix: string
@@ -127,7 +133,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Datenschutzerklärung der Windows-Desktop-App ORDENADOS und ihrer offiziellen Website. 100 % lokal, ohne Cloud, ohne Konten und ohne Tracking.',
       contactTitle: 'ORDENADOS | Kontakt',
       contactDescription:
-        'Freiwilliges Kontaktformular für Fragen, Vorschläge oder Feedback zur Desktop-App ORDENADOS.'
+        'Freiwilliges Kontaktformular für Fragen, Vorschläge oder Feedback zur Desktop-App ORDENADOS.',
+      notFoundTitle: 'ORDENADOS | Seite nicht gefunden',
+      notFoundDescription:
+        'Die angeforderte Seite wurde auf der ORDENADOS-Website nicht gefunden.'
     },
     heroTitle: {
       prefix: 'Ihre Gehaltsabrechnungen mit ',
@@ -153,6 +162,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navFeatures: 'Funktionen',
       navLogo: 'O?',
       downloadLabel: 'Herunterladen',
+      downloadComingSoon: 'Demnächst',
       footerPrivacy: 'Datenschutzerklärung',
       footerContact: 'Kontakt',
       footerPortfolio: 'Portfolio',
@@ -232,7 +242,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrTimeout: 'Die Anfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.',
       contactErrGeneric: 'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.',
       contactSuccessText: 'Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet.',
-      contactBackHome: 'Zurück zur Startseite'
+      contactBackHome: 'Zurück zur Startseite',
+      notFoundTitle: 'Seite nicht gefunden',
+      notFoundLead: 'Die gesuchte Seite existiert nicht oder wurde verschoben.',
+      notFoundBack: 'Zur Startseite'
     }
   },
   en: {
@@ -247,7 +260,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Privacy policy for the ORDENADOS Windows desktop app and its official website. 100% local, no cloud, no accounts, and no tracking.',
       contactTitle: 'ORDENADOS | Contact',
       contactDescription:
-        'Voluntary contact form for questions, suggestions, or feedback about the ORDENADOS desktop application.'
+        'Voluntary contact form for questions, suggestions, or feedback about the ORDENADOS desktop application.',
+      notFoundTitle: 'ORDENADOS | Page not found',
+      notFoundDescription:
+        'The requested page could not be found on the ORDENADOS website.'
     },
     heroTitle: {
       prefix: 'Your payslips organized with ',
@@ -273,6 +289,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navFeatures: 'Features',
       navLogo: 'O?',
       downloadLabel: 'Download',
+      downloadComingSoon: 'Coming soon',
       footerPrivacy: 'Privacy Policy',
       footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
@@ -352,7 +369,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrTimeout: 'The request timed out. Please try again.',
       contactErrGeneric: 'Could not send the message. Please try again later.',
       contactSuccessText: 'Thank you! Your message has been sent successfully.',
-      contactBackHome: 'Back to home page'
+      contactBackHome: 'Back to home page',
+      notFoundTitle: 'Page not found',
+      notFoundLead: 'The page you are looking for does not exist or has been moved.',
+      notFoundBack: 'Back to home'
     }
   },
   es: {
@@ -367,7 +387,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Política de privacidad de la aplicación de escritorio ORDENADOS y de su sitio web oficial. 100 % local, sin nube, sin cuentas y sin rastreo.',
       contactTitle: 'ORDENADOS | Contacto',
       contactDescription:
-        'Formulario de contacto voluntario para dudas, sugerencias o comentarios sobre la aplicación de escritorio ORDENADOS.'
+        'Formulario de contacto voluntario para dudas, sugerencias o comentarios sobre la aplicación de escritorio ORDENADOS.',
+      notFoundTitle: 'ORDENADOS | Página no encontrada',
+      notFoundDescription:
+        'La página solicitada no se encontró en el sitio web de ORDENADOS.'
     },
     heroTitle: {
       prefix: 'Tus nóminas organizadas con ',
@@ -393,6 +416,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navFeatures: 'Funciones',
       navLogo: 'O?',
       downloadLabel: 'Descargar',
+      downloadComingSoon: 'Próximamente',
       footerPrivacy: 'Política de Privacidad',
       footerContact: 'Contacto',
       footerPortfolio: 'Portafolio',
@@ -472,7 +496,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrTimeout: 'La solicitud ha tardado demasiado. Inténtalo de nuevo.',
       contactErrGeneric: 'No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.',
       contactSuccessText: '¡Gracias! Tu mensaje se ha enviado correctamente.',
-      contactBackHome: 'Volver a la página principal'
+      contactBackHome: 'Volver a la página principal',
+      notFoundTitle: 'Página no encontrada',
+      notFoundLead: 'La página que buscas no existe o se ha movido.',
+      notFoundBack: 'Volver al inicio'
     }
   },
   fr: {
@@ -487,7 +514,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         "Politique de confidentialité de l'application de bureau ORDENADOS et de son site officiel. 100 % local, sans cloud, sans compte et sans suivi.",
       contactTitle: 'ORDENADOS | Contact',
       contactDescription:
-        "Formulaire de contact volontaire pour vos questions, suggestions ou retours sur l'application de bureau ORDENADOS."
+        "Formulaire de contact volontaire pour vos questions, suggestions ou retours sur l'application de bureau ORDENADOS.",
+      notFoundTitle: 'ORDENADOS | Page introuvable',
+      notFoundDescription:
+        'La page demandée est introuvable sur le site ORDENADOS.'
     },
     heroTitle: {
       prefix: 'Vos fiches de paie organisées avec ',
@@ -513,6 +543,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navFeatures: 'Fonctionnalités',
       navLogo: 'O?',
       downloadLabel: 'Télécharger',
+      downloadComingSoon: 'Bientôt disponible',
       footerPrivacy: 'Politique de Confidentialité',
       footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
@@ -593,7 +624,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrTimeout: "La requête a expiré. Veuillez réessayer.",
       contactErrGeneric: "Impossible d'envoyer le message. Veuillez réessayer plus tard.",
       contactSuccessText: 'Merci ! Votre message a bien été envoyé.',
-      contactBackHome: "Retour à la page d'accueil"
+      contactBackHome: "Retour à la page d'accueil",
+      notFoundTitle: 'Page introuvable',
+      notFoundLead: 'La page que vous recherchez n’existe pas ou a été déplacée.',
+      notFoundBack: 'Retour à l’accueil'
     }
   },
   pt: {
@@ -608,7 +642,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Política de privacidade da aplicação desktop ORDENADOS e do seu website oficial. 100% local, sem nuvem, sem contas e sem rastreamento.',
       contactTitle: 'ORDENADOS | Contacto',
       contactDescription:
-        'Formulário de contacto voluntário para dúvidas, sugestões ou feedback sobre a aplicação desktop ORDENADOS.'
+        'Formulário de contacto voluntário para dúvidas, sugestões ou feedback sobre a aplicação desktop ORDENADOS.',
+      notFoundTitle: 'ORDENADOS | Página não encontrada',
+      notFoundDescription:
+        'A página pedida não foi encontrada no website do ORDENADOS.'
     },
     heroTitle: {
       prefix: 'Os seus ',
@@ -634,6 +671,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navFeatures: 'Funcionalidades',
       navLogo: 'O?',
       downloadLabel: 'Descarregar',
+      downloadComingSoon: 'Em breve',
       footerPrivacy: 'Política de Privacidade',
       footerContact: 'Contacto',
       footerPortfolio: 'Portfólio',
@@ -713,7 +751,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       contactErrTimeout: 'O pedido expirou. Por favor, tente novamente.',
       contactErrGeneric: 'Não foi possível enviar a mensagem. Tente novamente mais tarde.',
       contactSuccessText: 'Obrigado! A sua mensagem foi enviada com sucesso.',
-      contactBackHome: 'Voltar à página inicial'
+      contactBackHome: 'Voltar à página inicial',
+      notFoundTitle: 'Página não encontrada',
+      notFoundLead: 'A página que procuras não existe ou foi movida.',
+      notFoundBack: 'Voltar à página inicial'
     }
   }
 }
@@ -784,6 +825,7 @@ function applyLocaleDom(locale: SiteLocale, cache: I18nDomCache): void {
   const isHomePage = page === 'home'
   const isPrivacyPage = page === 'privacy'
   const isContactPage = page === 'contact'
+  const isNotFoundPage = page === 'not-found'
 
   if (cache.featuresSection && cache.featuresSection.id !== bundle.featuresSlug) {
     cache.featuresSection.id = bundle.featuresSlug
@@ -808,7 +850,9 @@ function applyLocaleDom(locale: SiteLocale, cache: I18nDomCache): void {
     ? bundle.meta.privacyTitle
     : isContactPage
       ? bundle.meta.contactTitle
-      : bundle.meta.homeTitle
+      : isNotFoundPage
+        ? bundle.meta.notFoundTitle
+        : bundle.meta.homeTitle
 
   const descMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
   if (descMeta) {
@@ -816,7 +860,9 @@ function applyLocaleDom(locale: SiteLocale, cache: I18nDomCache): void {
       ? bundle.meta.privacyDescription
       : isContactPage
         ? bundle.meta.contactDescription
-        : bundle.meta.homeDescription
+        : isNotFoundPage
+          ? bundle.meta.notFoundDescription
+          : bundle.meta.homeDescription
   }
 
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
