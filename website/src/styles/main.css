@@ -1478,6 +1478,7 @@ body[data-page="privacy"] main {
   min-height: calc(100vh - 180px);
   display: flex;
   align-items: center;
+  overflow-x: clip;
 }
 
 .not-found-card {
@@ -1512,12 +1513,85 @@ body[data-page="privacy"] main {
 
 .not-found-bird {
   position: absolute;
-  top: -0.26em;
-  left: 0.36em;
-  width: 0.36em;
+  top: -0.25em;
+  left: 0.32em;
+  width: 0.38em;
   height: auto;
   color: var(--text-primary);
   pointer-events: none;
+  overflow: visible;
+  animation: not-found-bird-land 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.not-found-bird-flying {
+  animation: not-found-bird-fly-vis 2.6s linear 0.25s both;
+}
+
+.not-found-bird-wing {
+  transform-origin: 22px 17px;
+  animation: not-found-bird-flap 0.34s ease-in-out 0.25s 7;
+}
+
+.not-found-bird-perched {
+  animation: not-found-bird-perch-vis 2.6s linear 0.25s both;
+}
+
+@keyframes not-found-bird-land {
+  0% {
+    transform: translate(2.8em, -1.15em) scale(0.68) rotate(-8deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(1.5em, -0.82em) scale(0.84) rotate(-4deg);
+    opacity: 1;
+  }
+  78% {
+    transform: translate(0.32em, -0.28em) scale(0.96) rotate(5deg);
+    opacity: 1;
+  }
+  92% {
+    transform: translate(0, 0.02em) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes not-found-bird-flap {
+  0%,
+  100% {
+    transform: scaleY(1) rotate(0deg);
+  }
+  50% {
+    transform: scaleY(0.22) rotate(12deg);
+  }
+}
+
+@keyframes not-found-bird-fly-vis {
+  0%,
+  82% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes not-found-bird-perch-vis {
+  0%,
+  80% {
+    opacity: 0;
+  }
+  90%,
+  100% {
+    opacity: 1;
+  }
 }
 
 .not-found-logo {
@@ -1586,6 +1660,22 @@ body[data-page="privacy"] main {
     opacity: 1;
     transform: none;
     animation: none !important;
+  }
+
+  .not-found-bird,
+  .not-found-bird-flying,
+  .not-found-bird-wing,
+  .not-found-bird-perched {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .not-found-bird-flying {
+    opacity: 0 !important;
+  }
+
+  .not-found-bird-perched {
+    opacity: 1 !important;
   }
 
   ::view-transition-group(*),
