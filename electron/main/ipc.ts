@@ -39,7 +39,6 @@ import {
   computeFileSha256,
   copyOrMoveFileIntoVault,
   createVaultFolder,
-  flattenFolderPaths,
   moveVaultFile,
   normalizeRelativePath,
   renameVaultFile,
@@ -820,8 +819,6 @@ export function registerIpcHandlers(
           readAppConfig(userDataPath),
         ])
         const maxBytes = settings.maxFileSizeMb * 1024 * 1024
-        const folders = await buildFolderTree(store.filesRoot, documents)
-        const existingPaths = flattenFolderPaths(folders)
         const hashToDoc = new Map(documents.map((d) => [d.sha256, d]))
 
         const candidates: ImportCandidate[] = []
@@ -873,7 +870,6 @@ export function registerIpcHandlers(
               },
               rulesData.rules,
               rulesData.learnedRules,
-              existingPaths,
             )
             const suggestedFileName = buildStandardFileName(
               parsed.year,

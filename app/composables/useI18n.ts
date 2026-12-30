@@ -11,6 +11,9 @@ import {
 const LANGUAGE_STORAGE_KEY = 'ordenados-language'
 const VALID_LANGUAGES: readonly AppLanguage[] = ['de', 'en', 'es', 'fr', 'pt']
 
+const exactFormatters = new Map<string, Intl.NumberFormat>()
+const roundedFormatters = new Map<string, Intl.NumberFormat>()
+
 function isAppLanguage(value: unknown): value is AppLanguage {
   return typeof value === 'string' && (VALID_LANGUAGES as readonly string[]).includes(value)
 }
@@ -74,9 +77,6 @@ export function useI18n() {
       default: return docType
     }
   }
-
-  const exactFormatters = new Map<string, Intl.NumberFormat>()
-  const roundedFormatters = new Map<string, Intl.NumberFormat>()
 
   function formatCurrency(amount: number, exact = true): string {
     const loc = intlLocale.value

@@ -144,6 +144,9 @@ function registerAppProtocol(store: VaultStore): void {
         const headers: Record<string, string> = {
           'Content-Type': mimeType,
         }
+        if (relPath.startsWith('_nuxt/')) {
+          headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        }
         if (mimeType.startsWith('text/html')) {
           headers['Content-Security-Policy'] =
             "default-src 'self' app:; frame-src app://doc; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: app:; font-src 'self' data: app:; connect-src 'self' app:; object-src 'none'; base-uri 'self'"

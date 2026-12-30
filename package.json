@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "build:electron": "esbuild electron/main/index.ts --bundle --platform=node --format=cjs --outfile=dist-electron/main/index.cjs --external:electron --external:pdfjs-dist && esbuild electron/preload/index.ts --bundle --platform=node --format=cjs --outfile=dist-electron/preload/index.cjs --external:electron",
+    "build:electron": "esbuild electron/main/index.ts --bundle --minify --platform=node --format=cjs --outfile=dist-electron/main/index.cjs --external:electron --external:pdfjs-dist && esbuild electron/preload/index.ts --bundle --minify --platform=node --format=cjs --outfile=dist-electron/preload/index.cjs --external:electron",
     "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "build": "pnpm run generate && pnpm run build:electron",
     "dist:win": "pnpm run build && electron-builder --win nsis",
@@ -17,11 +17,11 @@
     "test:core": "esbuild tests/core.test.ts --bundle --platform=node --format=cjs --external:pdfjs-dist --outfile=.tmp-tests/core.test.cjs && node --test .tmp-tests/core.test.cjs && node -e \"require('node:fs').rmSync('.tmp-tests',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.1",
-    "@fontsource-variable/space-grotesk": "^6.0.1",
     "pdfjs-dist": "5.4.296"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/space-grotesk": "^6.0.1",
     "@iconify-json/lucide": "^1.2.169",
     "@nuxt/icon": "^2.6.5",
     "@nuxt/ui": "^4.13.3",

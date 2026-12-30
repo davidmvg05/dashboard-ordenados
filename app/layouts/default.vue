@@ -84,20 +84,35 @@ watch(
 )
 
 const monthsByYearMap = computed<Map<string, Array<{ month: number; name: string; count: number }>>>(() => {
-  const result = new Map<string, Array<{ month: number; name: string; count: number }>>()
-  const monthNames = months.value
+  const countsByPath = new Map<string, Map<number, number>>()
+  const pathByYear = new Map<number, string>()
   for (const year of yearFolders.value) {
-    const counts = new Map<number, number>()
-    for (const doc of documents.value) {
-      const matchesYear =
-        doc.year === year.year ||
-        doc.folderPath === year.path ||
-        doc.folderPath.startsWith(`${year.path}/`)
-      if (!matchesYear) continue
-      if (doc.month >= 1 && doc.month <= 12) {
-        counts.set(doc.month, (counts.get(doc.month) ?? 0) + 1)
-      }
+    countsByPath.set(year.path, new Map())
+    if (year.year !== undefined) {
+      pathByYear.set(year.year, year.path)
     }
+  }
+
+  const increment = (yearPath: string, month: number) => {
+    const counts = countsByPath.get(yearPath)
+    if (!counts) return
+    counts.set(month, (counts.get(month) ?? 0) + 1)
+  }
+
+  for (const doc of documents.value) {
+    if (doc.month < 1 || doc.month > 12) continue
+    const yearNumPath = pathByYear.get(doc.year)
+    const slashIdx = doc.folderPath.indexOf('/')
+    const rootFolder = slashIdx >= 0 ? doc.folderPath.slice(0, slashIdx) : doc.folderPath
+    const folderYearPath = countsByPath.has(rootFolder) ? rootFolder : undefined
+
+    if (yearNumPath) increment(yearNumPath, doc.month)
+    if (folderYearPath && folderYearPath !== yearNumPath) increment(folderYearPath, doc.month)
+  }
+
+  const monthNames = months.value
+  const result = new Map<string, Array<{ month: number; name: string; count: number }>>()
+  for (const [yearPath, counts] of countsByPath.entries()) {
     const items = Array.from(counts.entries())
       .sort((a, b) => a[0] - b[0])
       .map(([month, count]) => ({
@@ -105,7 +120,7 @@ const monthsByYearMap = computed<Map<string, Array<{ month: number; name: string
         name: monthNames[month - 1] ?? String(month).padStart(2, '0'),
         count
       }))
-    result.set(year.path, items)
+    result.set(yearPath, items)
   }
   return result
 })
@@ -119,8 +134,10 @@ function folderHref(folderPath: string): string {
   return `/folders/${encoded}`
 }
 
+const decodedRoutePath = computed(() => decodeURIComponent(route.path))
+
 function isRouteActive(path: string): boolean {
-  return decodeURIComponent(route.path) === decodeURIComponent(path)
+  return decodedRoutePath.value === decodeURIComponent(path)
 }
 
 function toggleYear(path: string): void {

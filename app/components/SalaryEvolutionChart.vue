@@ -12,17 +12,37 @@ const { t, monthsShort, formatCurrency } = useI18n()
 const chartBodyRef = ref<HTMLElement | null>(null)
 const containerWidth = ref(720)
 let resizeObserver: ResizeObserver | null = null
+let resizeRafId: number | null = null
+let pendingWidth: number | null = null
 
-function attachObserver(el: HTMLElement | null) {
+function disconnectObserver() {
+  if (resizeRafId !== null) {
+    cancelAnimationFrame(resizeRafId)
+    resizeRafId = null
+  }
+  pendingWidth = null
   resizeObserver?.disconnect()
   resizeObserver = null
+}
+
+function attachObserver(el: HTMLElement | null) {
+  disconnectObserver()
   if (!el || typeof ResizeObserver === 'undefined') return
   const initialWidth = el.getBoundingClientRect().width
   if (initialWidth > 0) containerWidth.value = initialWidth
   resizeObserver = new ResizeObserver((entries) => {
     const width = entries[0]?.contentRect.width
     if (typeof width === 'number' && width > 0) {
-      containerWidth.value = width
+      pendingWidth = width
+      if (resizeRafId === null) {
+        resizeRafId = requestAnimationFrame(() => {
+          resizeRafId = null
+          if (pendingWidth !== null) {
+            containerWidth.value = pendingWidth
+            pendingWidth = null
+          }
+        })
+      }
     }
   })
   resizeObserver.observe(el)
@@ -30,15 +50,10 @@ function attachObserver(el: HTMLElement | null) {
 
 watch(chartBodyRef, (el) => {
   attachObserver(el)
-}, { flush: 'post' })
-
-onMounted(() => {
-  attachObserver(chartBodyRef.value)
-})
+}, { immediate: true, flush: 'post' })
 
 onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
-  resizeObserver = null
+  disconnectObserver()
 })
 
 const svgW = computed(() => Math.max(300, Math.round(containerWidth.value)))

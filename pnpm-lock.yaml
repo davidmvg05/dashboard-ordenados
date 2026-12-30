@@ -8,16 +8,16 @@ importers:
 
   .:
     dependencies:
+      pdfjs-dist:
+        specifier: 5.4.296
+        version: 5.4.296
+    devDependencies:
       '@fontsource-variable/inter':
         specifier: ^6.0.1
         version: 6.0.1
       '@fontsource-variable/space-grotesk':
         specifier: ^6.0.1
         version: 6.0.1
-      pdfjs-dist:
-        specifier: 5.4.296
-        version: 5.4.296
-    devDependencies:
       '@iconify-json/lucide':
         specifier: ^1.2.169
         version: 1.2.169

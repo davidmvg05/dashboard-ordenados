@@ -41,29 +41,6 @@ const DEFAULT_SETTINGS: AppSettings = {
   maxFileSizeMb: 25
 }
 
-const BROWSER_RULES_KEY = 'ordenados-browser-rules'
-
-function loadBrowserRules(): RoutingRule[] {
-  if (!import.meta.client) return []
-  try {
-    const raw = window.localStorage.getItem(BROWSER_RULES_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as RoutingRule[]) : []
-  } catch {
-    return []
-  }
-}
-
-function saveBrowserRules(list: RoutingRule[]): void {
-  if (!import.meta.client) return
-  try {
-    window.localStorage.setItem(BROWSER_RULES_KEY, JSON.stringify(list))
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 export function getFilePathFromDrop(file: File): string | null {
   if (import.meta.client && window.api?.import?.getPathForFile) {
     try {
@@ -102,7 +79,6 @@ export function useVault() {
     currentVersion: '0.1.0'
   }))
   const onboardingOpen = useState<boolean>('vault:onboardingOpen', () => false)
-  const browserRules = useState<RoutingRule[]>('vault:browserRules', () => [])
   const loading = useState<boolean>('vault:loading', () => false)
   const error = useState<string | null>('vault:error', () => null)
   const selectedDocId = useState<string | null>('vault:selectedDocId', () => null)
@@ -116,7 +92,7 @@ export function useVault() {
   const documents = computed<DocumentRecord[]>(() => snapshot.value?.documents ?? [])
   const folders = computed<FolderNode[]>(() => snapshot.value?.folders ?? [])
   const rules = computed<RoutingRule[]>(() =>
-    isDesktop.value ? (snapshot.value?.rules ?? []) : browserRules.value
+    isDesktop.value ? (snapshot.value?.rules ?? []) : []
   )
   const learnedRules = computed<LearnedRoutingRule[]>(() => snapshot.value?.learnedRules ?? [])
   const settings = computed<AppSettings>(() => snapshot.value?.settings ?? DEFAULT_SETTINGS)
@@ -144,6 +120,15 @@ export function useVault() {
     }
   }
 
+  function replaceDocInSnapshot(updated: DocumentRecord): void {
+    if (!snapshot.value) return
+    const idx = snapshot.value.documents.findIndex((d) => d.id === updated.id)
+    if (idx < 0) return
+    const nextDocs = [...snapshot.value.documents]
+    nextDocs[idx] = updated
+    snapshot.value = { ...snapshot.value, documents: nextDocs }
+  }
+
   async function refresh(): Promise<VaultSnapshot | null> {
     if (!import.meta.client || !window.api) return null
     loading.value = true
@@ -169,7 +154,6 @@ export function useVault() {
     initialized.value = true
 
     if (!window.api) {
-      browserRules.value = loadBrowserRules()
       return
     }
 
@@ -356,6 +340,7 @@ export function useVault() {
     importModalOpen.value = true
 
     const collected: ImportCandidate[] = []
+    const pendingCommits: Array<{ rowIndex: number; candidate: ImportCandidate; item: ImportCommitItem }> = []
     try {
       for (let i = 0; i < filePaths.length; i += 1) {
         const currentPath = filePaths[i]!
@@ -405,44 +390,63 @@ export function useVault() {
           row.percent = 75
         }
 
+        pendingCommits.push({
+          rowIndex: i,
+          candidate,
+          item: {
+            sourcePath: candidate.sourcePath,
+            fileName: candidate.fileName,
+            year: candidate.year,
+            month: candidate.month,
+            docType: candidate.docType,
+            targetFolder: candidate.suggestedFolder,
+            grossAmount: candidate.grossAmount,
+            netAmount: candidate.netAmount,
+            entity: candidate.entity,
+            deleteSource: true
+          }
+        })
+      }
+
+      if (pendingCommits.length > 0) {
         const commitRes = await window.api.import.commit(
-          [
-            {
-              sourcePath: candidate.sourcePath,
-              fileName: candidate.fileName,
-              year: candidate.year,
-              month: candidate.month,
-              docType: candidate.docType,
-              targetFolder: candidate.suggestedFolder,
-              grossAmount: candidate.grossAmount,
-              netAmount: candidate.netAmount,
-              entity: candidate.entity,
-              deleteSource: true
-            }
-          ],
+          pendingCommits.map((entry) => entry.item),
           source
         )
-
         if (!commitRes.ok) {
-          if (row) {
-            row.status = 'error'
-            row.percent = 100
-            row.errorMessage = commitRes.error
+          for (const entry of pendingCommits) {
+            const row = importProgress.value[entry.rowIndex]
+            if (row) {
+              row.status = 'error'
+              row.percent = 100
+              row.errorMessage = commitRes.error
+            }
           }
-          continue
-        }
-
-        applySnapshot(commitRes.data)
-        if (row) {
-          row.status = 'done'
-          row.percent = 100
-          row.resultLabel = `${candidate.suggestedFolder} / ${candidate.fileName}`
+        } else {
+          applySnapshot(commitRes.data)
+          for (const entry of pendingCommits) {
+            const row = importProgress.value[entry.rowIndex]
+            if (row) {
+              row.status = 'done'
+              row.percent = 100
+              row.resultLabel = `${entry.candidate.suggestedFolder} / ${entry.candidate.fileName}`
+            }
+          }
         }
       }
+
       importCandidates.value = [...collected]
       return collected
     } catch {
-      reportError(t('importModal.importBatchError'))
+      const batchError = t('importModal.importBatchError')
+      for (const row of importProgress.value) {
+        if (row.status === 'importing') {
+          row.status = 'error'
+          row.percent = 100
+          row.errorMessage = batchError
+        }
+      }
+      reportError(batchError)
       return collected
     } finally {
       loading.value = false
@@ -592,7 +596,7 @@ export function useVault() {
       reportError(res.error)
       return null
     }
-    await refresh()
+    replaceDocInSnapshot(res.data)
     toast.add({
       title: t('toasts.fileRenamed'),
       description: res.data.fileName,
@@ -672,7 +676,7 @@ export function useVault() {
       reportError(res.error)
       return null
     }
-    await refresh()
+    replaceDocInSnapshot(res.data)
     toast.add({
       title: t('toasts.metaUpdated'),
       description: res.data.fileName,
@@ -740,29 +744,7 @@ export function useVault() {
   async function upsertRule(
     rule: Omit<RoutingRule, 'createdAt'> & { createdAt?: string }
   ): Promise<boolean> {
-    if (!import.meta.client) return false
-    if (!window.api) {
-      const list = [...browserRules.value]
-      const now = new Date().toISOString()
-      const fullRule: RoutingRule = {
-        ...rule,
-        createdAt: rule.createdAt ?? now
-      }
-      const idx = list.findIndex((r) => r.id === fullRule.id)
-      if (idx >= 0) {
-        list[idx] = fullRule
-      } else {
-        list.unshift(fullRule)
-      }
-      browserRules.value = list
-      saveBrowserRules(list)
-      toast.add({
-        title: t('toasts.ruleSaved'),
-        description: rule.name,
-        icon: 'i-lucide-check'
-      })
-      return true
-    }
+    if (!import.meta.client || !window.api) return false
     const res = await window.api.rules.upsert(rule)
     if (!res.ok) {
       reportError(res.error)
@@ -780,17 +762,7 @@ export function useVault() {
   }
 
   async function deleteRule(id: string): Promise<boolean> {
-    if (!import.meta.client) return false
-    if (!window.api) {
-      const next = browserRules.value.filter((r) => r.id !== id)
-      browserRules.value = next
-      saveBrowserRules(next)
-      toast.add({
-        title: t('toasts.ruleDeleted'),
-        icon: 'i-lucide-trash-2'
-      })
-      return true
-    }
+    if (!import.meta.client || !window.api) return false
     const res = await window.api.rules.delete(id)
     if (!res.ok) {
       reportError(res.error)

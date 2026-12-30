@@ -301,6 +301,26 @@ function extractDocType(normalizedFileName: string, normalizedText: string): Doc
 const MONEY_SOURCE =
   '(?<!\\d)(?:\\d{1,3}(?:[.\\s\\u00A0]\\d{3})*,\\d{2}|\\d+(?:[.,]\\d{2}))(?!\\s*%)'
 
+const MONEY_GLOBAL_RE = new RegExp(MONEY_SOURCE, 'g')
+const RE_TOTAL_ILIQUIDO = /total\s+il[ií]quido/i
+const RE_TOTAL_DESCONTOS = /total\s+descontos/i
+const RE_TOTAL_LIQUIDO = /total\s+l[ií]quido/i
+const RE_LINE_GROSS = new RegExp(`total\\s+il[ií]quido[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i')
+const RE_LINE_DISCOUNTS = new RegExp(`total\\s+descontos[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i')
+const RE_LINE_NET = new RegExp(`total\\s+l[ií]quido[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i')
+const GROSS_PATTERNS: readonly RegExp[] = [
+  new RegExp(`total\\s+il[ií]quido[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
+  new RegExp(`(?:sal[aá]rio\\s+bruto|total\\s+bruto|total\\s+(?:de\\s+)?vencimentos|total\\s+abonos|gross\\s+pay)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
+  new RegExp(`\\bil[ií]quido\\b[^\\d]{0,20}(${MONEY_SOURCE})`, 'i'),
+  new RegExp(`(?:remunera[cç][aã]o\\s+base|vencimento\\s+base)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
+]
+const NET_PATTERNS: readonly RegExp[] = [
+  new RegExp(`total\\s+l[ií]quido[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
+  new RegExp(`(?:l[ií]quido\\s+a\\s+receber|valor\\s+l[ií]quido|total\\s+a\\s+receber|net\\s+pay)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
+  new RegExp(`\\bl[ií]quido\\b[^\\d]{0,20}(${MONEY_SOURCE})`, 'i'),
+]
+const MAX_TOTAL_CANDIDATES = 48
+
 function parsePortugueseNumberInternal(raw: string, allowZero: boolean): number | undefined {
   const cleaned = raw.replace(/[\s\u00A0]+/g, '').replace(/[€$]/g, '')
   let normalized = cleaned
@@ -323,7 +343,7 @@ function parsePortugueseNumber(raw: string): number | undefined {
   return parsePortugueseNumberInternal(raw, false)
 }
 
-function matchAmountByPatterns(text: string, patterns: RegExp[]): number | undefined {
+function matchAmountByPatterns(text: string, patterns: readonly RegExp[]): number | undefined {
   for (const regex of patterns) {
     const match = regex.exec(text)
     if (match?.[1]) {
@@ -339,18 +359,18 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
 
   // 1. Scope totals block from the first relevant label (with 200-char leading margin)
   const startMatch =
-    /total\s+il[ií]quido/i.exec(text) ??
-    /total\s+descontos/i.exec(text) ??
-    /total\s+l[ií]quido/i.exec(text)
+    RE_TOTAL_ILIQUIDO.exec(text) ??
+    RE_TOTAL_DESCONTOS.exec(text) ??
+    RE_TOTAL_LIQUIDO.exec(text)
 
   const totalsBlock = startMatch
     ? text.slice(Math.max(0, startMatch.index - 200), startMatch.index + 800)
     : text
 
   // 2. Check label -> value on the same line inside the totals block
-  const lineGrossMatch = new RegExp(`total\\s+il[ií]quido[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i').exec(totalsBlock)
-  const lineDiscountsMatch = new RegExp(`total\\s+descontos[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i').exec(totalsBlock)
-  const lineNetMatch = new RegExp(`total\\s+l[ií]quido[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`, 'i').exec(totalsBlock)
+  const lineGrossMatch = RE_LINE_GROSS.exec(totalsBlock)
+  const lineDiscountsMatch = RE_LINE_DISCOUNTS.exec(totalsBlock)
+  const lineNetMatch = RE_LINE_NET.exec(totalsBlock)
 
   const lineGross = lineGrossMatch?.[1] ? parsePortugueseNumber(lineGrossMatch[1]) : undefined
   const lineDiscounts = lineDiscountsMatch?.[1]
@@ -363,10 +383,10 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
   }
 
   // 3. Invariant check (g - d ≈ n) for 2-column / stacked-label layouts
-  const moneyRegex = new RegExp(MONEY_SOURCE, 'g')
+  MONEY_GLOBAL_RE.lastIndex = 0
   const values: number[] = []
   let m: RegExpExecArray | null
-  while ((m = moneyRegex.exec(totalsBlock)) !== null) {
+  while (values.length < MAX_TOTAL_CANDIDATES && (m = MONEY_GLOBAL_RE.exec(totalsBlock)) !== null) {
     const val = parsePortugueseNumberInternal(m[0], true)
     if (val !== undefined) values.push(val)
   }
@@ -397,20 +417,8 @@ function extractPayslipTotals(text: string): { grossAmount?: number; netAmount?:
   }
 
   // 4. Fallback ordered by strict priority (one regex per tier)
-  const grossPatterns = [
-    new RegExp(`total\\s+il[ií]quido[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
-    new RegExp(`(?:sal[aá]rio\\s+bruto|total\\s+bruto|total\\s+(?:de\\s+)?vencimentos|total\\s+abonos|gross\\s+pay)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
-    new RegExp(`\\bil[ií]quido\\b[^\\d]{0,20}(${MONEY_SOURCE})`, 'i'),
-    new RegExp(`(?:remunera[cç][aã]o\\s+base|vencimento\\s+base)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
-  ]
-  const netPatterns = [
-    new RegExp(`total\\s+l[ií]quido[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
-    new RegExp(`(?:l[ií]quido\\s+a\\s+receber|valor\\s+l[ií]quido|total\\s+a\\s+receber|net\\s+pay)[^\\d]{0,30}(${MONEY_SOURCE})`, 'i'),
-    new RegExp(`\\bl[ií]quido\\b[^\\d]{0,20}(${MONEY_SOURCE})`, 'i'),
-  ]
-
-  const grossAmount = lineGross ?? matchAmountByPatterns(text, grossPatterns)
-  const netAmount = lineNet ?? matchAmountByPatterns(text, netPatterns)
+  const grossAmount = lineGross ?? matchAmountByPatterns(text, GROSS_PATTERNS)
+  const netAmount = lineNet ?? matchAmountByPatterns(text, NET_PATTERNS)
 
   // Keep values matched by exact label even if inconsistent; never swap blindly
   void lineDiscounts
@@ -566,15 +574,10 @@ interface TextSegment {
   y: number
 }
 
-export function extractTotalsFromPositionedItems(
-  items: PositionedTextItem[],
-): { grossAmount?: number; netAmount?: number } {
-  const valid = items.filter((it) => typeof it.str === 'string' && it.str.trim().length > 0)
-  if (valid.length === 0) return {}
-
+function groupItemsIntoLines(items: PositionedTextItem[]): PositionedTextItem[][] {
   // Group items by horizontal line (|y1 - y2| <= 6)
   const lines: PositionedTextItem[][] = []
-  for (const item of valid) {
+  for (const item of items) {
     let targetLine: PositionedTextItem[] | undefined
     for (const line of lines) {
       if (Math.abs(item.y - line[0]!.y) <= 6) {
@@ -588,6 +591,16 @@ export function extractTotalsFromPositionedItems(
       lines.push([item])
     }
   }
+  return lines
+}
+
+export function extractTotalsFromPositionedItems(
+  items: PositionedTextItem[],
+): { grossAmount?: number; netAmount?: number } {
+  const valid = items.filter((it) => typeof it.str === 'string' && it.str.trim().length > 0)
+  if (valid.length === 0) return {}
+
+  const lines = groupItemsIntoLines(valid)
 
   // Sort each line by ascending x and merge adjacent segments (gap <= 8)
   const segments: TextSegment[] = []
@@ -614,30 +627,30 @@ export function extractTotalsFromPositionedItems(
     }
   }
 
-  const findNearestValueForLabel = (labelRegex: RegExp, allowZero: boolean): number | undefined => {
+  const findNearestValueForLabel = (
+    labelRegex: RegExp,
+    inlineRegex: RegExp,
+    allowZero: boolean,
+  ): number | undefined => {
     const labelSeg = segments.find((seg) => labelRegex.test(seg.text))
     if (!labelSeg) return undefined
 
     // Value merged into the same segment as the label
-    const inlineMatch = new RegExp(
-      `${labelRegex.source}[^\\d\\r\\n]{0,30}(${MONEY_SOURCE})`,
-      'i',
-    ).exec(labelSeg.text)
+    const inlineMatch = inlineRegex.exec(labelSeg.text)
     if (inlineMatch?.[1]) {
       const inlineVal = parsePortugueseNumberInternal(inlineMatch[1], allowZero)
       if (inlineVal !== undefined) return inlineVal
     }
 
     // Value in a separate segment to the right on the same horizontal band (|Δy| <= 14)
-    const moneyRegex = new RegExp(MONEY_SOURCE, 'g')
     let best: { value: number; dist: number } | undefined
     for (const seg of segments) {
       if (seg === labelSeg) continue
       if (Math.abs(seg.y - labelSeg.y) > 14) continue
       if (seg.xStart < labelSeg.xStart || seg.xStart < labelSeg.xEnd - 10) continue
 
-      moneyRegex.lastIndex = 0
-      const m = moneyRegex.exec(seg.text)
+      MONEY_GLOBAL_RE.lastIndex = 0
+      const m = MONEY_GLOBAL_RE.exec(seg.text)
       if (!m) continue
       const val = parsePortugueseNumberInternal(m[0], allowZero)
       if (val === undefined) continue
@@ -649,9 +662,9 @@ export function extractTotalsFromPositionedItems(
     return best?.value
   }
 
-  const gross = findNearestValueForLabel(/total\s+il[ií]quido/i, false)
-  const discounts = findNearestValueForLabel(/total\s+descontos/i, true)
-  const net = findNearestValueForLabel(/total\s+l[ií]quido/i, false)
+  const gross = findNearestValueForLabel(RE_TOTAL_ILIQUIDO, RE_LINE_GROSS, false)
+  const discounts = findNearestValueForLabel(RE_TOTAL_DESCONTOS, RE_LINE_DISCOUNTS, true)
+  const net = findNearestValueForLabel(RE_TOTAL_LIQUIDO, RE_LINE_NET, false)
 
   if (gross !== undefined && net !== undefined && gross >= net) {
     return { grossAmount: gross, netAmount: net }
@@ -672,21 +685,7 @@ function buildTextFromPositionedItems(items: PositionedTextItem[]): string {
   const valid = items.filter((it) => typeof it.str === 'string' && it.str.trim().length > 0)
   if (valid.length === 0) return ''
 
-  const lines: PositionedTextItem[][] = []
-  for (const item of valid) {
-    let targetLine: PositionedTextItem[] | undefined
-    for (const line of lines) {
-      if (Math.abs(item.y - line[0]!.y) <= 6) {
-        targetLine = line
-        break
-      }
-    }
-    if (targetLine) {
-      targetLine.push(item)
-    } else {
-      lines.push([item])
-    }
-  }
+  const lines = groupItemsIntoLines(valid)
 
   // Sort visual lines top-to-bottom (PDF y increases upward)
   lines.sort((a, b) => b[0]!.y - a[0]!.y)
@@ -710,7 +709,11 @@ export async function parsePdfFile(filePath: string): Promise<ParsedPdfInfo> {
 
   try {
     let buffer: Buffer | null = await fs.readFile(filePath)
-    let data: Uint8Array | null = new Uint8Array(buffer)
+    let data: Uint8Array | null = new Uint8Array(
+      buffer.buffer,
+      buffer.byteOffset,
+      buffer.byteLength,
+    )
     buffer = null
 
     const pdfjs = await loadPdfJs()

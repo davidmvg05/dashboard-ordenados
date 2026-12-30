@@ -32,20 +32,32 @@ const yearCount = computed(() => {
   return years.size
 })
 
+const latestAmounts = computed(() => {
+  let latestNet: (typeof documents.value)[number] | null = null
+  let latestGross: (typeof documents.value)[number] | null = null
+  for (const doc of documents.value) {
+    if (typeof doc.netAmount === 'number' && Number.isFinite(doc.netAmount)) {
+      if (!latestNet || compareByLatest(doc, latestNet) < 0) {
+        latestNet = doc
+      }
+    }
+    if (typeof doc.grossAmount === 'number' && Number.isFinite(doc.grossAmount)) {
+      if (!latestGross || compareByLatest(doc, latestGross) < 0) {
+        latestGross = doc
+      }
+    }
+  }
+  return { latestNet, latestGross }
+})
+
 const latestNetFormatted = computed(() => {
-  const latest = documents.value
-    .filter((d) => typeof d.netAmount === 'number' && Number.isFinite(d.netAmount))
-    .sort(compareByLatest)[0]
-  if (!latest || typeof latest.netAmount !== 'number') return '—'
-  return formatCurrency(latest.netAmount, true)
+  const amount = latestAmounts.value.latestNet?.netAmount
+  return typeof amount === 'number' ? formatCurrency(amount, true) : '—'
 })
 
 const latestGrossFormatted = computed(() => {
-  const latest = documents.value
-    .filter((d) => typeof d.grossAmount === 'number' && Number.isFinite(d.grossAmount))
-    .sort(compareByLatest)[0]
-  if (!latest || typeof latest.grossAmount !== 'number') return '—'
-  return formatCurrency(latest.grossAmount, true)
+  const amount = latestAmounts.value.latestGross?.grossAmount
+  return typeof amount === 'number' ? formatCurrency(amount, true) : '—'
 })
 
 const yearRows = computed<YearSummaryRow[]>(() => {
