@@ -1038,7 +1038,7 @@ a.btn-primary:active {
   padding: 28px;
   border-radius: var(--radius-card);
   border: 1px solid var(--border-subtle);
-  background-color: var(--bg-surface);
+  background-color: transparent;
 }
 
 .contact-form {
