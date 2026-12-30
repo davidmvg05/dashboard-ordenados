@@ -4,6 +4,7 @@
   "private": true,
   "version": "0.1.0",
   "author": "TSDT Farmácia Hospitalar",
+  "license": "MIT",
   "description": "Local desktop application to manage and organize payslips",
   "main": "dist-electron/main/index.cjs",
   "scripts": {

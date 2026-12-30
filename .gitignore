@@ -4,7 +4,6 @@ node_modules/
 dist/
 dist-electron/
 release/
-Dashboard de Ordenados_APP/
 .tmp-tests/
 .tmp-bench/
 .agents/
@@ -17,5 +16,4 @@ Design System.md
 *.log
 .DS_Store
 Thumbs.db
-brag-output/
 website/dist/
