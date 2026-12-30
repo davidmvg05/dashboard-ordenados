@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ordenados-website-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+          var lang = localStorage.getItem('ordenados-website-lang');
+          if (lang === 'de' || lang === 'en' || lang === 'es' || lang === 'fr') {
+            document.documentElement.lang = lang;
+          } else if (lang === 'pt') {
+            document.documentElement.lang = 'pt-PT';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+    <title>ORDENADOS | Privacy Policy</title>
+    <meta name="title" content="ORDENADOS | Privacy Policy" />
+    <meta
+      name="description"
+      content="Privacy policy for the ORDENADOS desktop application and its official website. 100% local, with no cloud, accounts, or tracking."
+    />
+    <meta name="author" content="David Gomes" />
+    <meta name="generator" content="Vite" />
+    <link rel="icon" type="image/svg+xml" href="./logo/logotipo.svg" />
+    <link rel="canonical" href="https://davidmvg05.github.io/dashboard-ordenados/privacidade" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://davidmvg05.github.io/dashboard-ordenados/privacidade" />
+    <meta property="og:title" content="ORDENADOS | Privacy Policy" />
+    <meta
+      property="og:description"
+      content="Learn how the ORDENADOS desktop application keeps your data private and local on Windows, with no cloud or telemetry."
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:url" content="https://davidmvg05.github.io/dashboard-ordenados/privacidade" />
+    <meta name="twitter:title" content="ORDENADOS | Privacy Policy" />
+    <meta
+      name="twitter:description"
+      content="Learn how the ORDENADOS desktop application keeps your data private and local on Windows, with no cloud or telemetry."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-page="privacy">
+    <a class="skip-link" href="#conteudo-principal" data-i18n="skipLink">Skip to content</a>
+
+    <!-- Minimalist header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="./" class="brand-link" aria-label="ORDENADOS, back to top">
+          <span class="sr-only">O</span><img src="./logo/logotipo.svg" alt="" aria-hidden="true" width="24" height="24" class="brand-inline-logo" /><span>RDENADOS</span>
+        </a>
+
+        <nav class="header-nav" aria-label="Main navigation">
+          <a href="./#dashboard" data-i18n="navDashboard">Dashboard</a>
+          <a href="./#features" data-i18n="navFeatures" data-features-link>Features</a>
+          <a href="./#O?" data-i18n="navLogo">O?</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="page-theme-toggle"
+            class="btn-icon"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+            title="Toggle theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" />
+              <path d="M12 20v2" />
+              <path d="m4.93 4.93 1.41 1.41" />
+              <path d="m17.66 17.66 1.41 1.41" />
+              <path d="M2 12h2" />
+              <path d="M20 12h2" />
+              <path d="m6.34 17.66-1.41 1.41" />
+              <path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <div class="lang-switcher">
+            <button
+              type="button"
+              id="page-lang-toggle"
+              class="btn-lang"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="page-lang-menu"
+              aria-label="Select language"
+              title="Language"
+            >
+              <span class="lang-flag-slot" data-lang-current-flag aria-hidden="true">
+                <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                  <rect width="16" height="11" fill="#012169" />
+                  <path d="M0 0L16 11M16 0L0 11" stroke="#FFFFFF" stroke-width="2.2" />
+                  <path d="M0 0L16 11M16 0L0 11" stroke="#C8102E" stroke-width="1.1" />
+                  <path d="M8 0V11M0 5.5H16" stroke="#FFFFFF" stroke-width="3.2" />
+                  <path d="M8 0V11M0 5.5H16" stroke="#C8102E" stroke-width="1.8" />
+                </svg>
+              </span>
+              <span class="btn-lang-code" data-lang-current>EN</span>
+              <svg class="btn-lang-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div id="page-lang-menu" class="lang-menu" role="menu" aria-labelledby="page-lang-toggle" hidden>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="de" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="16" height="3.67" y="0" fill="#111111" />
+                    <rect width="16" height="3.67" y="3.67" fill="#DD0000" />
+                    <rect width="16" height="3.67" y="7.33" fill="#FFCE00" />
+                  </svg>
+                  <span>Deutsch</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="en" aria-checked="true">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="16" height="11" fill="#012169" />
+                    <path d="M0 0L16 11M16 0L0 11" stroke="#FFFFFF" stroke-width="2.2" />
+                    <path d="M0 0L16 11M16 0L0 11" stroke="#C8102E" stroke-width="1.1" />
+                    <path d="M8 0V11M0 5.5H16" stroke="#FFFFFF" stroke-width="3.2" />
+                    <path d="M8 0V11M0 5.5H16" stroke="#C8102E" stroke-width="1.8" />
+                  </svg>
+                  <span>English</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="es" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="16" height="2.75" y="0" fill="#AA151B" />
+                    <rect width="16" height="5.5" y="2.75" fill="#F1BF00" />
+                    <rect width="16" height="2.75" y="8.25" fill="#AA151B" />
+                  </svg>
+                  <span>Español</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="fr" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="5.34" height="11" x="0" fill="#002395" />
+                    <rect width="5.34" height="11" x="5.33" fill="#FFFFFF" />
+                    <rect width="5.34" height="11" x="10.66" fill="#ED2939" />
+                  </svg>
+                  <span>Français</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="pt" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="6.4" height="11" x="0" fill="#006600" />
+                    <rect width="9.6" height="11" x="6.4" fill="#FF0000" />
+                    <circle cx="6.4" cy="5.5" r="2.1" fill="#FFCC00" />
+                  </svg>
+                  <span>Português</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </div>
+
+          <a
+            data-download-link
+            href="https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-0.1.0.exe"
+            class="btn-primary btn-sm"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            <span data-i18n="downloadLabel">Download</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="conteudo-principal">
+      <section class="section privacy-section">
+        <div class="container">
+          <article class="privacy-article">
+            <h1 data-i18n="privacyTitle">Privacy Policy</h1>
+            <p class="privacy-lead" data-i18n="privacyLead">
+              Your privacy is a core principle of the ORDENADOS project. This page explains clearly
+              how data is handled in the desktop application and on this website.
+            </p>
+
+            <h2 data-i18n="privacyS1Title">1. About the ORDENADOS project</h2>
+            <p data-i18n="privacyS1Body">
+              ORDENADOS is a local Windows desktop application designed to read, organize, and
+              summarize PDF payslips by year, allowing you to view your salary evolution quickly and
+              privately on your own computer.
+            </p>
+
+            <h2 data-i18n="privacyS2Title">2. Privacy in the application</h2>
+            <p data-i18n="privacyS2Body">
+              The application runs 100% locally. All PDF files, indexes, and metadata remain
+              exclusively inside the local vault on your computer.
+            </p>
+            <ul>
+              <li data-i18n="privacyS2Li1">No cloud storage and no synchronization with external servers.</li>
+              <li data-i18n="privacyS2Li2">No user accounts, logins, or collection of personal data.</li>
+              <li data-i18n="privacyS2Li3">No telemetry, usage analytics, or file uploads to third parties.</li>
+            </ul>
+
+            <h2 data-i18n="privacyS3Title">3. Privacy on this website</h2>
+            <p data-i18n="privacyS3P1">
+              This website is a static showcase and interactive demo using fictitious data. We do
+              not use tracking cookies, advertising, or analytics tools.
+            </p>
+            <p>
+              <span data-i18n="privacyS3P2Before">We only use your browser's </span><code>localStorage</code><span data-i18n="privacyS3P2After"> to store your theme (light or dark) and language preferences, which remain solely on your device.</span>
+            </p>
+            <p data-i18n="privacyS3P3">
+              The voluntary contact form (on this website and in the desktop app) uses Web3Forms solely when you choose to send a message. Only your email address and message are transmitted; no files or vault data are ever sent.
+            </p>
+
+            <h2 data-i18n="privacyS4Title">4. Open source and digital code signing</h2>
+            <p>
+              <span data-i18n="privacyS4P1Before">The project's source code is publicly available on </span><a href="https://github.com/davidmvg05/dashboard-ordenados" target="_blank" rel="noopener noreferrer">GitHub</a><span data-i18n="privacyS4P1After"> for auditing and transparency.</span>
+            </p>
+            <p>
+              <span data-i18n="privacyS4P2Before">To guarantee the integrity of the Windows installer, free code signing is provided by </span><a href="https://signpath.io" target="_blank" rel="noopener noreferrer">SignPath.io</a><span data-i18n="privacyS4P2Mid">, with a certificate issued by the </span><a href="https://signpath.org" target="_blank" rel="noopener noreferrer">SignPath Foundation</a><span data-i18n="privacyS4P2After">.</span>
+            </p>
+
+            <a href="./" class="privacy-back-link" data-i18n="privacyBack">Back to home page</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Wave separator and Footer -->
+    <div class="footer-wave" aria-hidden="true"><svg viewBox="0 0 1440 72" preserveAspectRatio="none" focusable="false"><path d="M0,32 C240,72 480,0 720,32 C960,64 1200,12 1440,36 L1440,72 L0,72 Z" /></svg></div>
+
+    <footer class="site-footer">
+      <div class="container footer-main">
+        <div class="footer-legal-links">
+          <a href="./privacidade" class="footer-privacy-link" data-i18n="footerPrivacy">Privacy Policy</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a href="./contacto" class="footer-privacy-link" data-i18n="footerContact">Contact</a>
+        </div>
+        <nav class="footer-text-links" aria-label="Links by David Gomes">
+          <a data-author-linkedin href="https://www.linkedin.com/in/david-gomes-marketing">LinkedIn</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a data-author-portfolio href="https://davidgomes-portfolio.vercel.app/" data-i18n="footerPortfolio">Portfolio</a>
+          <span class="footer-sep" aria-hidden="true">|</span>
+          <a data-author-github href="https://github.com/davidmvg05">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-sub">
+        <div class="container footer-sub-inner">
+          <p class="footer-credit"><span data-i18n="footerCreditPrefix">Made by</span> <strong>David Gomes</strong></p>
+          <p class="footer-signpath">Free code signing provided by <a href="https://signpath.io" target="_blank" rel="noopener noreferrer">SignPath.io</a>, certificate by <a href="https://signpath.org" target="_blank" rel="noopener noreferrer">SignPath Foundation</a></p>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/privacy.ts"></script>
+  </body>
+</html>
