@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const MAX_EMAIL_LENGTH = 254
 const MAX_MESSAGE_LENGTH = 200
+const SUCCESS_AUTO_CLOSE_MS = 7000
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const { t } = useI18n()
@@ -14,6 +15,21 @@ const view = ref<'form' | 'success'>('form')
 
 const emailInputRef = ref<HTMLInputElement | null>(null)
 const closeSuccessBtnRef = ref<HTMLButtonElement | null>(null)
+let autoCloseTimer: ReturnType<typeof setTimeout> | null = null
+
+const modalUi = computed(() => ({
+  content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0',
+  header: view.value === 'success' ? 'sr-only' : 'border-0 pb-2 shrink-0',
+  body: view.value === 'success' ? 'border-0 py-6 overflow-y-auto flex-1 min-h-0' : 'border-0 py-3 overflow-y-auto flex-1 min-h-0',
+  footer: 'border-0 pt-2 shrink-0'
+}))
+
+function clearAutoCloseTimer(): void {
+  if (autoCloseTimer !== null) {
+    clearTimeout(autoCloseTimer)
+    autoCloseTimer = null
+  }
+}
 
 function mapErrorCode(code: string): string {
   switch (code) {
@@ -28,6 +44,7 @@ function mapErrorCode(code: string): string {
 }
 
 function resetForm(): void {
+  clearAutoCloseTimer()
   email.value = ''
   message.value = ''
   errorMsg.value = null
@@ -45,12 +62,19 @@ watch(contactModalOpen, (isOpen) => {
 })
 
 watch(view, (nextView) => {
+  clearAutoCloseTimer()
   if (nextView === 'success') {
     nextTick(() => {
       closeSuccessBtnRef.value?.focus()
     })
+    autoCloseTimer = setTimeout(() => {
+      autoCloseTimer = null
+      contactModalOpen.value = false
+    }, SUCCESS_AUTO_CLOSE_MS)
   }
 })
+
+onBeforeUnmount(clearAutoCloseTimer)
 
 function validateClient(rawEmail: string, rawMessage: string): string | null {
   const trimmedEmail = rawEmail.trim()
@@ -109,6 +133,7 @@ async function handleSubmit(): Promise<void> {
 }
 
 function closeModal(): void {
+  clearAutoCloseTimer()
   contactModalOpen.value = false
 }
 </script>
@@ -116,9 +141,10 @@ function closeModal(): void {
 <template>
   <UModal
     v-model:open="contactModalOpen"
+    :close="view !== 'success'"
     :title="view === 'success' ? t('contact.successTitle') : t('contact.title')"
     :description="view === 'success' ? undefined : t('contact.description')"
-    :ui="{ content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0', header: 'border-0 pb-2 shrink-0', body: 'border-0 py-3 overflow-y-auto flex-1 min-h-0', footer: 'border-0 pt-2 shrink-0' }"
+    :ui="modalUi"
   >
     <template #body>
       <!-- Vista de formulário -->
