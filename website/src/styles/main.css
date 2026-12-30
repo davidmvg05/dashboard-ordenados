@@ -564,9 +564,6 @@ a.btn-primary:active {
 
 .hero-media {
   margin-top: 40px;
-  padding: 6px;
-  border-radius: 12px;
-  background-color: var(--bg-surface);
 }
 
 .hero-video {
@@ -574,7 +571,7 @@ a.btn-primary:active {
   width: 100%;
   height: auto;
   aspect-ratio: 1920 / 1032;
-  border-radius: 8px;
+  border-radius: 12px;
   background-color: #0A0A0A;
   object-fit: contain;
 }
@@ -1179,10 +1176,6 @@ a.btn-primary:active {
 @media (min-width: 1200px) {
   .container {
     max-width: 1120px;
-  }
-
-  .hero-media {
-    padding: 8px;
   }
 }
 
