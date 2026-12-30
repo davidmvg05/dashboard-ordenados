@@ -1,3 +1,4 @@
+import './styles/demo.css'
 import {
   DEMO_APP_VERSION,
   DEMO_I18N,
@@ -744,8 +745,8 @@ function renderOverviewBody(
   t: DemoI18nStrings
 ): string {
   const latest = sortLatestFirst(docs)[0]
-  const latestNet = latest ? formatEurExact(latest.netAmount, locale) : '—'
-  const latestGross = latest ? formatEurExact(latest.grossAmount, locale) : '—'
+  const latestNet = latest ? formatEurExact(latest.netAmount, locale) : '-'
+  const latestGross = latest ? formatEurExact(latest.grossAmount, locale) : '-'
 
   const rowsMarkup = yearSummaries
     .map(
@@ -2262,7 +2263,7 @@ export function initDemo(containerId: string): void {
           if (!doc) return
           selectedDocId = doc.id
           render(false)
-          showToast(action.label, `${formatDemoPayslipFileName(doc.month, locale)} — ${t.docDemoToastSub}`)
+          showToast(action.label, `${formatDemoPayslipFileName(doc.month, locale)} · ${t.docDemoToastSub}`)
         }
       })
     })
