@@ -118,7 +118,7 @@ function closeModal(): void {
     v-model:open="contactModalOpen"
     :title="view === 'success' ? t('contact.successTitle') : t('contact.title')"
     :description="view === 'success' ? undefined : t('contact.description')"
-    :ui="{ content: 'max-w-md' }"
+    :ui="{ content: 'max-w-md w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] flex flex-col divide-y-0', header: 'border-0 pb-2 shrink-0', body: 'border-0 py-3 overflow-y-auto flex-1 min-h-0', footer: 'border-0 pt-2 shrink-0' }"
   >
     <template #body>
       <!-- Vista de formulário -->
@@ -167,9 +167,6 @@ function closeModal(): void {
             class="field-input resize-none"
             :disabled="submitting"
           />
-          <p class="mt-2 text-xs text-[var(--text-muted)]">
-            {{ t('contact.privacyNote') }}
-          </p>
         </div>
       </form>
 

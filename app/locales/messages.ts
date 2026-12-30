@@ -253,7 +253,6 @@ export interface TranslationMessages {
   'contact.emailPlaceholder': string
   'contact.messageLabel': string
   'contact.messagePlaceholder': string
-  'contact.privacyNote': string
   'contact.send': string
   'contact.sending': string
   'contact.successTitle': string
@@ -533,7 +532,6 @@ const pt: TranslationMessages = {
   'contact.emailPlaceholder': 'nome@exemplo.pt',
   'contact.messageLabel': 'Mensagem',
   'contact.messagePlaceholder': 'Escreva a sua mensagem (máximo 200 caracteres)…',
-  'contact.privacyNote': 'Envio voluntário via Web3Forms. Nenhum ficheiro ou dado do cofre é enviado.',
   'contact.send': 'Enviar',
   'contact.sending': 'A enviar…',
   'contact.successTitle': 'Obrigado pelo contacto',
@@ -809,7 +807,6 @@ const en: TranslationMessages = {
   'contact.emailPlaceholder': 'name@example.com',
   'contact.messageLabel': 'Message',
   'contact.messagePlaceholder': 'Write your message (max 200 characters)…',
-  'contact.privacyNote': 'Voluntary submission via Web3Forms. No files or vault data are sent.',
   'contact.send': 'Send',
   'contact.sending': 'Sending…',
   'contact.successTitle': 'Thanks for reaching out',
@@ -1085,7 +1082,6 @@ const es: TranslationMessages = {
   'contact.emailPlaceholder': 'nombre@ejemplo.es',
   'contact.messageLabel': 'Mensaje',
   'contact.messagePlaceholder': 'Escriba su mensaje (máximo 200 caracteres)…',
-  'contact.privacyNote': 'Envío voluntario mediante Web3Forms. No se envían archivos ni datos del cofre.',
   'contact.send': 'Enviar',
   'contact.sending': 'Enviando…',
   'contact.successTitle': 'Gracias por contactar',
@@ -1361,7 +1357,6 @@ const fr: TranslationMessages = {
   'contact.emailPlaceholder': 'nom@exemple.fr',
   'contact.messageLabel': 'Message',
   'contact.messagePlaceholder': 'Écrivez votre message (200 caractères maximum)…',
-  'contact.privacyNote': 'Envoi volontaire via Web3Forms. Aucun fichier ni donnée du coffre n’est envoyé.',
   'contact.send': 'Envoyer',
   'contact.sending': 'Envoi…',
   'contact.successTitle': 'Merci de nous avoir contactés',
@@ -1637,7 +1632,6 @@ const de: TranslationMessages = {
   'contact.emailPlaceholder': 'name@beispiel.de',
   'contact.messageLabel': 'Nachricht',
   'contact.messagePlaceholder': 'Schreiben Sie Ihre Nachricht (max. 200 Zeichen)…',
-  'contact.privacyNote': 'Freiwilliger Versand über Web3Forms. Es werden keine Dateien oder Tresordaten gesendet.',
   'contact.send': 'Senden',
   'contact.sending': 'Wird gesendet…',
   'contact.successTitle': 'Vielen Dank für Ihre Nachricht',
