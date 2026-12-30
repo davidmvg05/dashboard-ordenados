@@ -17,16 +17,18 @@ export const SITE_LOCALES: readonly SiteLocaleOption[] = [
 ] as const
 
 const LANG_STORAGE_KEY = 'ordenados-website-lang'
-const SITE_LOCALE_EVENT = 'ordenados:site-locale-change'
+export const SITE_LOCALE_EVENT = 'ordenados:site-locale-change'
 const DEFAULT_LOCALE: SiteLocale = 'en'
 
-type I18nKey =
+export type I18nKey =
   | 'skipLink'
   | 'navDashboard'
   | 'navFeatures'
   | 'navLogo'
+  | 'navContact'
   | 'downloadLabel'
   | 'footerPrivacy'
+  | 'footerContact'
   | 'footerPortfolio'
   | 'footerCreditPrefix'
   | 'heroSubtitle'
@@ -60,6 +62,7 @@ type I18nKey =
   | 'privacyS3P1'
   | 'privacyS3P2Before'
   | 'privacyS3P2After'
+  | 'privacyS3P3'
   | 'privacyS4Title'
   | 'privacyS4P1Before'
   | 'privacyS4P1After'
@@ -67,6 +70,25 @@ type I18nKey =
   | 'privacyS4P2Mid'
   | 'privacyS4P2After'
   | 'privacyBack'
+  | 'contactTitle'
+  | 'contactLead'
+  | 'contactEmailLabel'
+  | 'contactEmailPlaceholder'
+  | 'contactMessageLabel'
+  | 'contactMessagePlaceholder'
+  | 'contactSubmit'
+  | 'contactSending'
+  | 'contactErrEmailRequired'
+  | 'contactErrEmailInvalid'
+  | 'contactErrMessageRequired'
+  | 'contactErrMessageMax'
+  | 'contactErrCooldown'
+  | 'contactErrOffline'
+  | 'contactErrTimeout'
+  | 'contactErrGeneric'
+  | 'contactSuccessText'
+  | 'contactBackHome'
+  | 'contactSendAnother'
 
 interface LocaleBundle {
   readonly htmlLang: string
@@ -75,6 +97,8 @@ interface LocaleBundle {
     readonly homeDescription: string
     readonly privacyTitle: string
     readonly privacyDescription: string
+    readonly contactTitle: string
+    readonly contactDescription: string
   }
   readonly heroTitle: {
     readonly prefix: string
@@ -101,7 +125,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Lokale Windows-Desktop-App, die Ihre Gehaltsabrechnungen im PDF-Format liest, organisiert und zusammenfasst. 100 % privat, ohne Cloud und ohne Konten.',
       privacyTitle: 'ORDENADOS | Datenschutzerklärung',
       privacyDescription:
-        'Datenschutzerklärung der Windows-Desktop-App ORDENADOS und ihrer offiziellen Website. 100 % lokal, ohne Cloud, ohne Konten und ohne Tracking.'
+        'Datenschutzerklärung der Windows-Desktop-App ORDENADOS und ihrer offiziellen Website. 100 % lokal, ohne Cloud, ohne Konten und ohne Tracking.',
+      contactTitle: 'ORDENADOS | Kontakt',
+      contactDescription:
+        'Freiwilliges Kontaktformular für Fragen, Vorschläge oder Feedback zur Desktop-App ORDENADOS.'
     },
     heroTitle: {
       prefix: 'Ihre Gehaltsabrechnungen mit ',
@@ -126,8 +153,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Funktionen',
       navLogo: 'O?',
+      navContact: 'Kontakt',
       downloadLabel: 'Herunterladen',
       footerPrivacy: 'Datenschutzerklärung',
+      footerContact: 'Kontakt',
       footerPortfolio: 'Portfolio',
       footerCreditPrefix: 'Erstellt von ',
       heroSubtitle:
@@ -177,6 +206,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       privacyS3P2Before: 'Wir nutzen lediglich ',
       privacyS3P2After:
         ' Ihres Browsers, um Ihre Design- und Spracheinstellung lokal auf Ihrem Gerät zu speichern.',
+      privacyS3P3:
+        'Das freiwillige Kontaktformular (auf dieser Website und in der App) nutzt Web3Forms nur dann, wenn Sie sich für den Versand einer Nachricht entscheiden. Es werden keine Dateien oder Tresordaten gesendet.',
       privacyS4Title: '4. Open Source und digitale Signatur',
       privacyS4P1Before:
         'Der Quellcode des Projekts ist zur Prüfung und Transparenz öffentlich auf ',
@@ -185,7 +216,27 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Um die Integrität des Windows-Installers zu gewährleisten, wird die digitale Code-Signatur kostenlos bereitgestellt über ',
       privacyS4P2Mid: ', mit einem Zertifikat der ',
       privacyS4P2After: '.',
-      privacyBack: 'Zurück zur Startseite'
+      privacyBack: 'Zurück zur Startseite',
+      contactTitle: 'Kontakt',
+      contactLead:
+        'Haben Sie Fragen, Vorschläge oder einen Fehler gefunden? Senden Sie eine direkte Nachricht.',
+      contactEmailLabel: 'E-Mail',
+      contactEmailPlaceholder: 'name@beispiel.de',
+      contactMessageLabel: 'Nachricht',
+      contactMessagePlaceholder: 'Schreiben Sie hier Ihre Nachricht...',
+      contactSubmit: 'Nachricht senden',
+      contactSending: 'Wird gesendet...',
+      contactErrEmailRequired: 'Bitte geben Sie Ihre E-Mail-Adresse ein.',
+      contactErrEmailInvalid: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+      contactErrMessageRequired: 'Bitte geben Sie eine Nachricht ein.',
+      contactErrMessageMax: 'Die Nachricht darf maximal 4000 Zeichen lang sein.',
+      contactErrCooldown: 'Bitte warten Sie kurz, bevor Sie eine weitere Nachricht senden.',
+      contactErrOffline: 'Keine Internetverbindung. Bitte prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+      contactErrTimeout: 'Die Anfrage hat zu lange gedauert. Bitte versuchen Sie es erneut.',
+      contactErrGeneric: 'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.',
+      contactSuccessText: 'Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet.',
+      contactBackHome: 'Zurück zur Startseite',
+      contactSendAnother: 'Weitere Nachricht senden'
     }
   },
   en: {
@@ -196,7 +247,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Local desktop app for Windows that reads, organizes, and summarizes your PDF payslips. 100% private, with no cloud and no accounts.',
       privacyTitle: 'ORDENADOS | Privacy Policy',
       privacyDescription:
-        'Privacy policy for the ORDENADOS Windows desktop app and its official website. 100% local, no cloud, no accounts, and no tracking.'
+        'Privacy policy for the ORDENADOS Windows desktop app and its official website. 100% local, no cloud, no accounts, and no tracking.',
+      contactTitle: 'ORDENADOS | Contact',
+      contactDescription:
+        'Voluntary contact form for questions, suggestions, or feedback about the ORDENADOS desktop application.'
     },
     heroTitle: {
       prefix: 'Your payslips organized with ',
@@ -221,8 +275,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Features',
       navLogo: 'O?',
+      navContact: 'Contact',
       downloadLabel: 'Download',
       footerPrivacy: 'Privacy Policy',
+      footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
       footerCreditPrefix: 'Made by ',
       heroSubtitle:
@@ -272,6 +328,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       privacyS3P2Before: 'We only use your browser ',
       privacyS3P2After:
         ' to store your theme and language preferences, which stay strictly on your device.',
+      privacyS3P3:
+        'The voluntary contact form (on this website and in the desktop app) uses Web3Forms solely when you choose to send a message. Only your email address and message are transmitted; no files or vault data are ever sent.',
       privacyS4Title: '4. Open source and code signing',
       privacyS4P1Before:
         'The project source code is publicly available on ',
@@ -280,7 +338,27 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'To ensure the integrity of the Windows installer, free code signing is provided by ',
       privacyS4P2Mid: ', with a certificate issued by ',
       privacyS4P2After: '.',
-      privacyBack: 'Back to home page'
+      privacyBack: 'Back to home page',
+      contactTitle: 'Contact',
+      contactLead:
+        'Have a question, suggestion, or spotted an issue? Send a direct message.',
+      contactEmailLabel: 'Email',
+      contactEmailPlaceholder: 'name@example.com',
+      contactMessageLabel: 'Message',
+      contactMessagePlaceholder: 'Write your message here...',
+      contactSubmit: 'Send message',
+      contactSending: 'Sending...',
+      contactErrEmailRequired: 'Please enter your email address.',
+      contactErrEmailInvalid: 'Please enter a valid email address.',
+      contactErrMessageRequired: 'Please enter a message.',
+      contactErrMessageMax: 'The message must be at most 4000 characters long.',
+      contactErrCooldown: 'Please wait a moment before sending another message.',
+      contactErrOffline: 'No internet connection. Please check your connection and try again.',
+      contactErrTimeout: 'The request timed out. Please try again.',
+      contactErrGeneric: 'Could not send the message. Please try again later.',
+      contactSuccessText: 'Thank you! Your message has been sent successfully.',
+      contactBackHome: 'Back to home page',
+      contactSendAnother: 'Send another message'
     }
   },
   es: {
@@ -291,7 +369,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Aplicación de escritorio local para Windows que lee, organiza y resume tus nóminas en PDF. 100 % privada, sin nube ni cuentas.',
       privacyTitle: 'ORDENADOS | Política de Privacidad',
       privacyDescription:
-        'Política de privacidad de la aplicación de escritorio ORDENADOS y de su sitio web oficial. 100 % local, sin nube, sin cuentas y sin rastreo.'
+        'Política de privacidad de la aplicación de escritorio ORDENADOS y de su sitio web oficial. 100 % local, sin nube, sin cuentas y sin rastreo.',
+      contactTitle: 'ORDENADOS | Contacto',
+      contactDescription:
+        'Formulario de contacto voluntario para dudas, sugerencias o comentarios sobre la aplicación de escritorio ORDENADOS.'
     },
     heroTitle: {
       prefix: 'Tus nóminas organizadas con ',
@@ -316,8 +397,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Funciones',
       navLogo: 'O?',
+      navContact: 'Contacto',
       downloadLabel: 'Descargar',
       footerPrivacy: 'Política de Privacidad',
+      footerContact: 'Contacto',
       footerPortfolio: 'Portafolio',
       footerCreditPrefix: 'Creado por ',
       heroSubtitle:
@@ -367,6 +450,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       privacyS3P2Before: 'Solo utilizamos el ',
       privacyS3P2After:
         ' de tu navegador para guardar tus preferencias de tema e idioma, información que permanece únicamente en tu dispositivo.',
+      privacyS3P3:
+        'El formulario de contacto voluntario (en este sitio web y en la aplicación) utiliza Web3Forms únicamente cuando decides enviar un mensaje. Nunca se envían archivos ni datos de tu bóveda.',
       privacyS4Title: '4. Código abierto y firma digital',
       privacyS4P1Before:
         'El código fuente del proyecto está disponible públicamente en ',
@@ -375,7 +460,27 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Para garantizar la integridad del instalador de Windows, la firma digital de código se ofrece gratuitamente mediante ',
       privacyS4P2Mid: ', con certificado emitido por ',
       privacyS4P2After: '.',
-      privacyBack: 'Volver a la página principal'
+      privacyBack: 'Volver a la página principal',
+      contactTitle: 'Contacto',
+      contactLead:
+        '¿Tienes alguna pregunta, sugerencia o encontraste un problema? Envía un mensaje directo.',
+      contactEmailLabel: 'Correo electrónico',
+      contactEmailPlaceholder: 'nombre@ejemplo.com',
+      contactMessageLabel: 'Mensaje',
+      contactMessagePlaceholder: 'Escribe tu mensaje aquí...',
+      contactSubmit: 'Enviar mensaje',
+      contactSending: 'Enviando...',
+      contactErrEmailRequired: 'Por favor, introduce tu correo electrónico.',
+      contactErrEmailInvalid: 'Por favor, introduce un correo electrónico válido.',
+      contactErrMessageRequired: 'Por favor, escribe un mensaje.',
+      contactErrMessageMax: 'El mensaje puede tener como máximo 4000 caracteres.',
+      contactErrCooldown: 'Espera un momento antes de enviar otro mensaje.',
+      contactErrOffline: 'Sin conexión a Internet. Comprueba tu conexión e inténtalo de nuevo.',
+      contactErrTimeout: 'La solicitud ha tardado demasiado. Inténtalo de nuevo.',
+      contactErrGeneric: 'No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.',
+      contactSuccessText: '¡Gracias! Tu mensaje se ha enviado correctamente.',
+      contactBackHome: 'Volver a la página principal',
+      contactSendAnother: 'Enviar otro mensaje'
     }
   },
   fr: {
@@ -386,7 +491,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Application de bureau locale pour Windows qui lit, organise et résume vos fiches de paie PDF. 100 % privée, sans cloud ni compte.',
       privacyTitle: 'ORDENADOS | Politique de Confidentialité',
       privacyDescription:
-        "Politique de confidentialité de l'application de bureau ORDENADOS et de son site officiel. 100 % local, sans cloud, sans compte et sans suivi."
+        "Politique de confidentialité de l'application de bureau ORDENADOS et de son site officiel. 100 % local, sans cloud, sans compte et sans suivi.",
+      contactTitle: 'ORDENADOS | Contact',
+      contactDescription:
+        "Formulaire de contact volontaire pour vos questions, suggestions ou retours sur l'application de bureau ORDENADOS."
     },
     heroTitle: {
       prefix: 'Vos fiches de paie organisées avec ',
@@ -411,8 +519,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Fonctionnalités',
       navLogo: 'O?',
+      navContact: 'Contact',
       downloadLabel: 'Télécharger',
       footerPrivacy: 'Politique de Confidentialité',
+      footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
       footerCreditPrefix: 'Réalisé par ',
       heroSubtitle:
@@ -463,6 +573,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       privacyS3P2Before: 'Nous utilisons uniquement le ',
       privacyS3P2After:
         ' de votre navigateur pour enregistrer vos préférences de thème et de langue, qui restent uniquement sur votre appareil.',
+      privacyS3P3:
+        "Le formulaire de contact volontaire (sur ce site et dans l'application) utilise Web3Forms uniquement lorsque vous choisissez d'envoyer un message. Aucun fichier ni donnée de votre coffre n'est jamais envoyé.",
       privacyS4Title: '4. Open source et signature numérique',
       privacyS4P1Before:
         'Le code source du projet est disponible publiquement sur ',
@@ -471,7 +583,27 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         "Pour garantir l'intégrité de l'installateur Windows, la signature numérique du code est fournie gratuitement via ",
       privacyS4P2Mid: ', avec un certificat délivré par ',
       privacyS4P2After: '.',
-      privacyBack: "Retour à la page d'accueil"
+      privacyBack: "Retour à la page d'accueil",
+      contactTitle: 'Contact',
+      contactLead:
+        'Vous avez une question, une suggestion ou repéré un problème ? Envoyez un message direct.',
+      contactEmailLabel: 'E-mail',
+      contactEmailPlaceholder: 'nom@exemple.fr',
+      contactMessageLabel: 'Message',
+      contactMessagePlaceholder: 'Écrivez votre message ici...',
+      contactSubmit: 'Envoyer le message',
+      contactSending: 'Envoi en cours...',
+      contactErrEmailRequired: 'Veuillez saisir votre adresse e-mail.',
+      contactErrEmailInvalid: 'Veuillez saisir une adresse e-mail valide.',
+      contactErrMessageRequired: 'Veuillez saisir un message.',
+      contactErrMessageMax: 'Le message ne peut pas dépasser 4000 caractères.',
+      contactErrCooldown: "Veuillez patienter un instant avant d'envoyer un autre message.",
+      contactErrOffline: 'Aucune connexion Internet. Vérifiez votre connexion et réessayez.',
+      contactErrTimeout: "La requête a expiré. Veuillez réessayer.",
+      contactErrGeneric: "Impossible d'envoyer le message. Veuillez réessayer plus tard.",
+      contactSuccessText: 'Merci ! Votre message a bien été envoyé.',
+      contactBackHome: "Retour à la page d'accueil",
+      contactSendAnother: 'Envoyer un autre message'
     }
   },
   pt: {
@@ -482,7 +614,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Aplicação desktop local para Windows que lê, organiza e resume os seus recibos de vencimento em PDF. 100% privada, sem nuvem nem contas.',
       privacyTitle: 'ORDENADOS | Política de Privacidade',
       privacyDescription:
-        'Política de privacidade da aplicação desktop ORDENADOS e do seu website oficial. 100% local, sem nuvem, sem contas e sem rastreamento.'
+        'Política de privacidade da aplicação desktop ORDENADOS e do seu website oficial. 100% local, sem nuvem, sem contas e sem rastreamento.',
+      contactTitle: 'ORDENADOS | Contacto',
+      contactDescription:
+        'Formulário de contacto voluntário para dúvidas, sugestões ou feedback sobre a aplicação desktop ORDENADOS.'
     },
     heroTitle: {
       prefix: 'Os seus ',
@@ -507,8 +642,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navDashboard: 'Dashboard',
       navFeatures: 'Funcionalidades',
       navLogo: 'O?',
+      navContact: 'Contacto',
       downloadLabel: 'Descarregar',
       footerPrivacy: 'Política de Privacidade',
+      footerContact: 'Contacto',
       footerPortfolio: 'Portfólio',
       footerCreditPrefix: 'Realizado por ',
       heroSubtitle:
@@ -558,6 +695,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       privacyS3P2Before: 'Apenas recorremos ao ',
       privacyS3P2After:
         ' do seu browser para guardar as suas preferências de tema e idioma, informação que permanece apenas no seu dispositivo.',
+      privacyS3P3:
+        'O formulário de contacto voluntário (neste website e na aplicação) utiliza o Web3Forms apenas quando escolhe enviar uma mensagem. Nunca são enviados ficheiros nem dados do cofre.',
       privacyS4Title: '4. Código aberto e assinatura digital',
       privacyS4P1Before:
         'O código fonte do projeto está disponível publicamente no ',
@@ -566,7 +705,27 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Para garantir a integridade do instalador Windows, a assinatura digital de código é fornecida gratuitamente através de ',
       privacyS4P2Mid: ', com certificado emitido pela ',
       privacyS4P2After: '.',
-      privacyBack: 'Voltar à página inicial'
+      privacyBack: 'Voltar à página inicial',
+      contactTitle: 'Contacto',
+      contactLead:
+        'Tem alguma dúvida, sugestão ou encontrou um problema? Envie uma mensagem direta.',
+      contactEmailLabel: 'E-mail',
+      contactEmailPlaceholder: 'nome@exemplo.pt',
+      contactMessageLabel: 'Mensagem',
+      contactMessagePlaceholder: 'Escreva a sua mensagem aqui...',
+      contactSubmit: 'Enviar mensagem',
+      contactSending: 'A enviar...',
+      contactErrEmailRequired: 'Por favor, indique o seu endereço de e-mail.',
+      contactErrEmailInvalid: 'Por favor, indique um endereço de e-mail válido.',
+      contactErrMessageRequired: 'Por favor, escreva uma mensagem.',
+      contactErrMessageMax: 'A mensagem pode ter no máximo 4000 caracteres.',
+      contactErrCooldown: 'Aguarde um momento antes de enviar outra mensagem.',
+      contactErrOffline: 'Sem ligação à Internet. Verifique a sua ligação e tente novamente.',
+      contactErrTimeout: 'O pedido expirou. Por favor, tente novamente.',
+      contactErrGeneric: 'Não foi possível enviar a mensagem. Tente novamente mais tarde.',
+      contactSuccessText: 'Obrigado! A sua mensagem foi enviada com sucesso.',
+      contactBackHome: 'Voltar à página inicial',
+      contactSendAnother: 'Enviar outra mensagem'
     }
   }
 }
@@ -617,18 +776,32 @@ function renderHeroTitle(el: HTMLElement, prefix: string, suffix: string): void 
   )
 }
 
+export function getSiteStrings(
+  locale: SiteLocale = getStoredSiteLocale()
+): Readonly<Record<I18nKey, string>> {
+  return TRANSLATIONS[locale].strings
+}
+
 function applyLocaleDom(locale: SiteLocale): void {
   const bundle = TRANSLATIONS[locale]
-  const isPrivacyPage = document.body.dataset.page === 'privacy'
+  const page = document.body.dataset.page
+  const isPrivacyPage = page === 'privacy'
+  const isContactPage = page === 'contact'
 
   document.documentElement.lang = bundle.htmlLang
-  document.title = isPrivacyPage ? bundle.meta.privacyTitle : bundle.meta.homeTitle
+  document.title = isPrivacyPage
+    ? bundle.meta.privacyTitle
+    : isContactPage
+      ? bundle.meta.contactTitle
+      : bundle.meta.homeTitle
 
   const descMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
   if (descMeta) {
     descMeta.content = isPrivacyPage
       ? bundle.meta.privacyDescription
-      : bundle.meta.homeDescription
+      : isContactPage
+        ? bundle.meta.contactDescription
+        : bundle.meta.homeDescription
   }
 
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
@@ -637,6 +810,15 @@ function applyLocaleDom(locale: SiteLocale): void {
       el.textContent = bundle.strings[key]
     }
   })
+
+  document
+    .querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]')
+    .forEach((el) => {
+      const key = el.dataset.i18nPlaceholder as I18nKey | undefined
+      if (key && key in bundle.strings) {
+        el.placeholder = bundle.strings[key]
+      }
+    })
 
   const heroTitleEl = document.querySelector<HTMLElement>('[data-i18n-hero-title]')
   if (heroTitleEl) {

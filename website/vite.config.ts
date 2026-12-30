@@ -10,7 +10,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: 'index.html',
-        privacidade: 'privacidade.html'
+        privacidade: 'privacidade.html',
+        contacto: 'contacto.html'
       }
     }
   }

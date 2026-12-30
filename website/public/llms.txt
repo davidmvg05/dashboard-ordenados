@@ -4,10 +4,11 @@
 
 ## Pages
 
-- [Home](https://davidmvg05.github.io/dashboard-de-ordenados/): Official landing page, demo video, interactive dashboard demo, and Windows installer download.
-- [Privacy Policy](https://davidmvg05.github.io/dashboard-de-ordenados/privacidade.html): Overview of the project, 100% local data privacy, website localStorage usage, open-source repository, and SignPath code signing.
+- [Home](https://davidmvg05.github.io/dashboard-ordenados): Official landing page, demo video, interactive dashboard demo, and Windows installer download.
+- [Contact](https://davidmvg05.github.io/dashboard-ordenados/contacto): Voluntary contact form for questions or feedback.
+- [Privacy Policy](https://davidmvg05.github.io/dashboard-ordenados/privacidade): Overview of the project, 100% local data privacy, website localStorage usage, open-source repository, and SignPath code signing.
 
 ## Resources
 
-- [GitHub Repository](https://github.com/davidmvg05/dashboard-de-ordenados): Source code, issue tracker, and releases.
-- [Windows x64 Installer (v0.1.0)](https://github.com/davidmvg05/dashboard-de-ordenados/releases/latest/download/ORDENADOS-Setup-0.1.0.exe): Latest Windows NSIS installer.
+- [GitHub Repository](https://github.com/davidmvg05/dashboard-ordenados): Source code, issue tracker, and releases.
+- [Windows x64 Installer (v0.1.0)](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-0.1.0.exe): Latest Windows NSIS installer.
