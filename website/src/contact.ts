@@ -9,7 +9,7 @@ initI18n()
 
 const MAX_EMAIL_LENGTH = 254
 const MAX_MESSAGE_LENGTH = 200
-const COOLDOWN_MS = 10_000
+const COOLDOWN_MS = 5 * 60 * 1000
 const COOLDOWN_STORAGE_KEY = 'ordenados-contact-last-sent'
 const REQUEST_TIMEOUT_MS = 10_000
 const CONTROL_CHARS_RE = /[\u0000-\u001F\u007F]/
@@ -116,8 +116,7 @@ function initContactForm(): void {
 
   let isSubmitting = false
   let lastSuccessAt = readLastSuccessAt()
-  let emailTouched = false
-  let messageTouched = false
+  let cooldownTimer: number | null = null
   let emailErrorKey: ErrorKey | null = null
   let messageErrorKey: ErrorKey | null = null
   let statusErrorKey: ErrorKey | null = null
@@ -182,10 +181,38 @@ function initContactForm(): void {
     return messageErrorKey
   }
 
+  const applyCooldownState = (): boolean => {
+    lastSuccessAt = Math.max(lastSuccessAt, readLastSuccessAt())
+    const remaining = lastSuccessAt > 0 ? COOLDOWN_MS - (Date.now() - lastSuccessAt) : 0
+    if (cooldownTimer !== null) {
+      window.clearTimeout(cooldownTimer)
+      cooldownTimer = null
+    }
+    if (remaining > 0) {
+      submitBtn.disabled = true
+      renderStatus('contactErrCooldown')
+      cooldownTimer = window.setTimeout(() => {
+        cooldownTimer = null
+        if (!isSubmitting && !form.hidden) {
+          submitBtn.disabled = false
+          if (statusErrorKey === 'contactErrCooldown') {
+            renderStatus(null)
+          }
+        }
+      }, remaining)
+      return true
+    }
+    if (!isSubmitting) {
+      submitBtn.disabled = false
+      if (statusErrorKey === 'contactErrCooldown') {
+        renderStatus(null)
+      }
+    }
+    return false
+  }
+
   const resetFormState = (): void => {
     form.reset()
-    emailTouched = false
-    messageTouched = false
     emailErrorKey = null
     messageErrorKey = null
     renderFieldError(emailInput, emailErrorEl, null)
@@ -213,20 +240,10 @@ function initContactForm(): void {
     successPanel.focus()
   }
 
-  emailInput.addEventListener('blur', () => {
-    emailTouched = true
-    runEmailValidation()
-  })
-
   emailInput.addEventListener('input', () => {
     if (emailErrorKey !== null) {
       runEmailValidation()
     }
-  })
-
-  messageInput.addEventListener('blur', () => {
-    messageTouched = true
-    runMessageValidation()
   })
 
   messageInput.addEventListener('input', () => {
@@ -256,8 +273,10 @@ function initContactForm(): void {
       return
     }
 
-    emailTouched = true
-    messageTouched = true
+    if (applyCooldownState()) {
+      return
+    }
+
     const eErr = runEmailValidation()
     const mErr = runMessageValidation()
 
@@ -267,11 +286,6 @@ function initContactForm(): void {
       } else {
         messageInput.focus()
       }
-      return
-    }
-
-    if (lastSuccessAt > 0 && Date.now() - lastSuccessAt < COOLDOWN_MS) {
-      renderStatus('contactErrCooldown')
       return
     }
 
@@ -334,10 +348,8 @@ function initContactForm(): void {
     }
   })
 
-  // Keep references to touched flags purposeful (used if future blur hooks expand)
-  void emailTouched
-  void messageTouched
   updateCounter()
+  applyCooldownState()
 }
 
 initContactForm()
