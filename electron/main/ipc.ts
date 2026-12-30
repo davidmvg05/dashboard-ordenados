@@ -36,6 +36,7 @@ import { migrateVaultDirectory, type VaultStore } from './store'
 import { checkForUpdates, getUpdateStatus, installUpdate } from './updater'
 import {
   assertRealPathInsideRoot,
+  assertValidPdfMagicBytes,
   buildFolderTree,
   computeFileSha256,
   copyOrMoveFileIntoVault,
@@ -46,6 +47,8 @@ import {
   renameVaultFolder,
   resolveSafePath,
 } from './vault'
+
+export const MAX_IMPORT_BATCH_FILES = 100
 
 const VALID_DOC_TYPES = new Set<DocumentType>([
   'Ordenado',
@@ -485,7 +488,8 @@ export function registerIpcHandlers(
       const doc = await store.findDocumentById(id)
       if (!doc) throw new Error('Documento não encontrado.')
       const absPath = resolveSafePath(store.filesRoot, doc.relativePath)
-      const errorMsg = await shell.openPath(absPath)
+      const realPath = await assertRealPathInsideRoot(store.filesRoot, absPath)
+      const errorMsg = await shell.openPath(realPath)
       if (errorMsg) throw new Error(`Não foi possível abrir o ficheiro: ${errorMsg}`)
       return ok(undefined)
     } catch (err) {
@@ -499,7 +503,8 @@ export function registerIpcHandlers(
       const doc = await store.findDocumentById(id)
       if (!doc) throw new Error('Documento não encontrado.')
       const absPath = resolveSafePath(store.filesRoot, doc.relativePath)
-      shell.showItemInFolder(absPath)
+      const realPath = await assertRealPathInsideRoot(store.filesRoot, absPath)
+      shell.showItemInFolder(realPath)
       return ok(undefined)
     } catch (err) {
       return fail(err, 'Não foi possível mostrar o ficheiro no Explorador.')
@@ -813,6 +818,9 @@ export function registerIpcHandlers(
         if (!Array.isArray(filePaths)) {
           throw new Error('Lista de ficheiros inválida.')
         }
+        if (filePaths.length > MAX_IMPORT_BATCH_FILES) {
+          throw new Error(`Limite máximo de ${MAX_IMPORT_BATCH_FILES} ficheiros por lote excedido.`)
+        }
         const [documents, rulesData, settings, appConfig] = await Promise.all([
           store.readIndex(),
           store.readRules(),
@@ -855,6 +863,7 @@ export function registerIpcHandlers(
             if (stat.size === 0 || stat.size > maxBytes) {
               throw new Error(`Tamanho de ficheiro inválido (máximo ${settings.maxFileSizeMb} MB).`)
             }
+            await assertValidPdfMagicBytes(resolved)
             const [parsed, sha256] = await Promise.all([
               parsePdfFile(resolved),
               computeFileSha256(resolved),
@@ -933,6 +942,9 @@ export function registerIpcHandlers(
         if (!Array.isArray(items) || items.length === 0) {
           throw new Error('Nenhum ficheiro para importar.')
         }
+        if (items.length > MAX_IMPORT_BATCH_FILES) {
+          throw new Error(`Limite máximo de ${MAX_IMPORT_BATCH_FILES} ficheiros por lote excedido.`)
+        }
         const safeSource: DocumentSource =
           typeof source === 'string' && VALID_SOURCES.has(source as DocumentSource)
             ? (source as DocumentSource)
@@ -956,6 +968,7 @@ export function registerIpcHandlers(
           if (!sourceStat.isFile() || sourceStat.size === 0 || sourceStat.size > maxBytes) {
             throw new Error(`Ficheiro inválido ou superior a ${settings.maxFileSizeMb} MB.`)
           }
+          await assertValidPdfMagicBytes(sourcePath)
           const fileName = assertNonEmptyString(item.fileName, 'Nome do ficheiro')
           const targetFolder = normalizeRelativePath(
             assertNonEmptyString(item.targetFolder, 'Pasta destino'),

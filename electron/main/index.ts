@@ -92,6 +92,7 @@ function registerAppProtocol(store: VaultStore): void {
           headers: {
             'Content-Type': 'application/pdf',
             'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
           },
         })
       }
@@ -143,13 +144,14 @@ function registerAppProtocol(store: VaultStore): void {
         const mimeType = getMimeType(realTarget)
         const headers: Record<string, string> = {
           'Content-Type': mimeType,
+          'X-Content-Type-Options': 'nosniff',
         }
         if (relPath.startsWith('_nuxt/')) {
           headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         }
         if (mimeType.startsWith('text/html')) {
           headers['Content-Security-Policy'] =
-            "default-src 'self' app:; frame-src app://doc; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: app:; font-src 'self' data: app:; connect-src 'self' app:; object-src 'none'; base-uri 'self'"
+            "default-src 'self'; frame-src app://doc; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
         }
         return new Response(data, {
           status: 200,
@@ -221,6 +223,11 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
   // Block unauthorized external navigation and popups
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('will-navigate', (event, url) => {
+    if (!isAllowedNavigation(url)) {
+      event.preventDefault()
+    }
+  })
+  win.webContents.on('will-redirect', (event, url) => {
     if (!isAllowedNavigation(url)) {
       event.preventDefault()
     }

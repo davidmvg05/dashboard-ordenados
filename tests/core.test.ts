@@ -27,6 +27,7 @@ import {
   parsePdfFile,
 } from '../electron/main/pdf-parser'
 import {
+  assertValidPdfMagicBytes,
   buildFolderTree,
   computeFileSha256,
   copyOrMoveFileIntoVault,
@@ -40,7 +41,7 @@ import {
   readAppConfig,
   writeAppConfig,
 } from '../electron/main/app-config'
-import { compareSemver, isNewerVersion } from '../electron/main/updater'
+import { compareSemver, isAllowedExternalHttpsUrl, isNewerVersion } from '../electron/main/updater'
 import type {
   DocumentRecord,
   LearnedRoutingRule,
@@ -762,9 +763,37 @@ describe('migrateVaultDirectory & switchVaultRoot', () => {
       await assert.rejects(() => migrateVaultDirectory(nested, root))
     })
   })
+  it('assertValidPdfMagicBytes accepts valid PDFs and rejects spoofed or empty files', async () => {
+    await withTempDir(async (dir) => {
+      const validPdf = path.join(dir, 'valid.pdf')
+      const spoofedPdf = path.join(dir, 'spoofed.pdf')
+      const emptyPdf = path.join(dir, 'empty.pdf')
+
+      await fsp.writeFile(validPdf, Buffer.from('%PDF-1.7\ncontent\n', 'ascii'))
+      await fsp.writeFile(spoofedPdf, Buffer.from('<html>not a pdf</html>', 'utf8'))
+      await fsp.writeFile(emptyPdf, Buffer.alloc(0))
+
+      await assert.doesNotReject(() => assertValidPdfMagicBytes(validPdf))
+      await assert.rejects(() => assertValidPdfMagicBytes(spoofedPdf))
+      await assert.rejects(() => assertValidPdfMagicBytes(emptyPdf))
+    })
+  })
 })
 
 describe('updater semver', () => {
+  it('isAllowedExternalHttpsUrl enforces HTTPS and allowed hostnames without credentials', () => {
+    assert.equal(isAllowedExternalHttpsUrl('https://github.com/davidmvg05/dashboard-ordenados'), true)
+    assert.equal(isAllowedExternalHttpsUrl('https://api.github.com/repos/davidmvg05/dashboard-ordenados'), true)
+    assert.equal(isAllowedExternalHttpsUrl('https://davidmvg05.github.io/dashboard-ordenados'), true)
+
+    assert.equal(isAllowedExternalHttpsUrl('http://github.com/davidmvg05/dashboard-ordenados'), false)
+    assert.equal(isAllowedExternalHttpsUrl('file:///C:/Windows/win.ini'), false)
+    assert.equal(isAllowedExternalHttpsUrl('javascript:alert(1)'), false)
+    assert.equal(isAllowedExternalHttpsUrl('https://github.com.evil.com/x'), false)
+    assert.equal(isAllowedExternalHttpsUrl('https://user:pass@github.com/x'), false)
+    assert.equal(isAllowedExternalHttpsUrl('https://evil.com/x'), false)
+  })
+
   it('compareSemver and isNewerVersion compare versions accurately', () => {
     assert.equal(compareSemver('0.1.0', '0.1.0'), 0)
     assert.equal(compareSemver('v1.2.3', '1.2.3'), 0)

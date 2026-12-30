@@ -107,8 +107,39 @@ export function isNewerVersion(current: string, latest: string): boolean {
   return compareSemver(latest, current) > 0
 }
 
+const ALLOWED_EXTERNAL_HOSTS: ReadonlySet<string> = new Set([
+  'github.com',
+  'api.github.com',
+  'davidmvg05.github.io',
+])
+const GITHUB_RELEASE_HOSTS: ReadonlySet<string> = new Set(['github.com'])
+const GITHUB_REPO_RE = /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/
+
+export function isAllowedExternalHttpsUrl(
+  url: unknown,
+  allowedHosts: ReadonlySet<string> = ALLOWED_EXTERNAL_HOSTS,
+): url is string {
+  if (typeof url !== 'string') return false
+  try {
+    const parsed = new URL(url)
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.username === '' &&
+      parsed.password === '' &&
+      allowedHosts.has(parsed.hostname.toLowerCase())
+    )
+  } catch {
+    return false
+  }
+}
+
 function isValidGithubReleaseUrl(url: unknown): url is string {
-  return typeof url === 'string' && url.startsWith('https://github.com/')
+  if (!isAllowedExternalHttpsUrl(url, GITHUB_RELEASE_HOSTS)) return false
+  try {
+    return new URL(url).pathname.length > 1
+  } catch {
+    return false
+  }
 }
 
 function sleep(ms: number): Promise<void> {
@@ -128,15 +159,22 @@ export async function checkForUpdates(
   const { currentVersion, language, win, showNoUpdateDialog } = options
   lastStatus = { state: 'checking', currentVersion }
 
-  if (!UPDATE_GITHUB_REPO.trim()) {
+  const repo = UPDATE_GITHUB_REPO.trim()
+  if (!repo) {
     await sleep(400)
     lastStatus = { state: 'not-available', currentVersion }
+  } else if (!GITHUB_REPO_RE.test(repo)) {
+    lastStatus = {
+      state: 'error',
+      currentVersion,
+      message: 'Repositório de atualizações inválido.',
+    }
   } else {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 8000)
 
     try {
-      const endpoint = `https://api.github.com/repos/${UPDATE_GITHUB_REPO.trim()}/releases/latest`
+      const endpoint = `https://api.github.com/repos/${repo}/releases/latest`
       const response = await fetch(endpoint, {
         headers: {
           'User-Agent': 'ORDENADOS-Desktop',

@@ -35,22 +35,29 @@ export function renderFolderTemplate(template: string, year: number, month: numb
   return normalizeRelativePath(replaced, false)
 }
 
-function hasNestedQuantifiers(pattern: string): boolean {
-  return /\([^)]*[+*][^)]*\)[+*]|\{[0-9,]+\}\s*\{|[+*]\??\s*[+*]/.test(pattern)
+function hasUnsafeRegexConstructs(pattern: string): boolean {
+  return (
+    /\([^)]*[+*][^)]*\)[+*]|\{[0-9,]+\}\s*\{|[+*]\??\s*[+*]/.test(pattern) ||
+    /\\[1-9]/.test(pattern) ||
+    /\(\?[=!<]/.test(pattern)
+  )
 }
 
 function safeRuleMatch(pattern: string, target: string): boolean {
   const trimmed = pattern.trim()
   if (!trimmed || !target) return false
-  if (trimmed.length <= 200 && !hasNestedQuantifiers(trimmed)) {
+  const boundedTarget = target.length > 8192 ? target.slice(0, 8192) : target
+  if (trimmed.length <= 200 && !hasUnsafeRegexConstructs(trimmed)) {
     try {
+      // User-defined routing rule regex is guarded: length <= 200, nested quantifiers/backrefs/lookarounds rejected, target bounded to 8192 chars.
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp
       const regex = new RegExp(trimmed, 'i')
-      return regex.test(target)
+      return regex.test(boundedTarget)
     } catch {
       // Fallback to literal substring match if regex is invalid
     }
   }
-  return target.toLowerCase().includes(trimmed.toLowerCase())
+  return boundedTarget.toLowerCase().includes(trimmed.toLowerCase())
 }
 
 function matchLearnedRule(

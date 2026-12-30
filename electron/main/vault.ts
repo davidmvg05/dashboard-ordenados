@@ -300,6 +300,19 @@ export async function assertRealPathInsideRoot(
   return realTarget
 }
 
+export async function assertValidPdfMagicBytes(filePath: string): Promise<void> {
+  const handle = await fsp.open(filePath, 'r')
+  try {
+    const buffer = Buffer.alloc(5)
+    const { bytesRead } = await handle.read(buffer, 0, 5, 0)
+    if (bytesRead !== 5 || buffer.toString('ascii') !== '%PDF-') {
+      throw new Error('Ficheiro PDF inválido (assinatura %PDF- em falta).')
+    }
+  } finally {
+    await handle.close()
+  }
+}
+
 export async function deleteVaultFolder(filesRoot: string, folderPath: string): Promise<void> {
   const safeFolder = normalizeRelativePath(folderPath, false)
   const abs = resolveSafePath(filesRoot, safeFolder)
