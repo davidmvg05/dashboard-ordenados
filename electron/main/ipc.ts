@@ -29,6 +29,7 @@ import {
   validateVaultRootPath,
   writeAppConfig,
 } from './app-config'
+import { submitFeedback } from './feedback'
 import { learnFromMove, routeDocument } from './folder-router'
 import { buildStandardFileName, parsePdfFile } from './pdf-parser'
 import { migrateVaultDirectory, type VaultStore } from './store'
@@ -1150,5 +1151,10 @@ export function registerIpcHandlers(
         height: 36,
       })
     }
+  })
+
+  // ---- Feedback ----
+  ipcMain.handle('feedback:submit', async (_event, payload: unknown) => {
+    return submitFeedback(payload)
   })
 }

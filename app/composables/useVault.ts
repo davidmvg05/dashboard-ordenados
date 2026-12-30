@@ -5,9 +5,12 @@ import type {
   DocMetaUpdate,
   DocumentRecord,
   DocumentSource,
+  FeedbackPayload,
+  FeedbackSubmitResult,
   FolderNode,
   ImportCandidate,
   ImportCommitItem,
+  IpcResult,
   LearnedRoutingRule,
   MoveResult,
   OnboardingPayload,
@@ -86,6 +89,7 @@ export function useVault() {
   const importCandidates = useState<ImportCandidate[]>('vault:importCandidates', () => [])
   const importProgress = useState<ImportProgressRow[]>('vault:importProgress', () => [])
   const activeDialog = useState<VaultDialogState | null>('vault:activeDialog', () => null)
+  const contactModalOpen = useState<boolean>('vault:contactModalOpen', () => false)
   const initialized = useState<boolean>('vault:initialized', () => false)
 
   const isDesktop = computed<boolean>(() => import.meta.client && Boolean(window.api))
@@ -823,6 +827,15 @@ export function useVault() {
     activeDialog.value = null
   }
 
+  async function submitFeedback(
+    payload: FeedbackPayload
+  ): Promise<IpcResult<FeedbackSubmitResult>> {
+    if (!import.meta.client || !window.api?.feedback?.submit) {
+      return { ok: false, error: 'NETWORK' }
+    }
+    return await window.api.feedback.submit(payload)
+  }
+
   return {
     snapshot,
     bootstrap,
@@ -846,6 +859,7 @@ export function useVault() {
     flatFolders,
     openSearch,
     activeDialog,
+    contactModalOpen,
     refresh,
     init,
     completeOnboarding,
@@ -874,6 +888,7 @@ export function useVault() {
     deleteLearnedRule,
     updateSettings,
     openDialog,
-    closeDialog
+    closeDialog,
+    submitFeedback
   }
 }

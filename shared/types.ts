@@ -144,6 +144,24 @@ export interface RulesListResult {
   learnedRules: LearnedRoutingRule[]
 }
 
+export interface FeedbackPayload {
+  email: string
+  message: string
+}
+
+export interface FeedbackSubmitResult {
+  sentAt: string
+}
+
+export type FeedbackErrorCode =
+  | 'INVALID_EMAIL'
+  | 'EMPTY_MESSAGE'
+  | 'MESSAGE_TOO_LONG'
+  | 'COOLDOWN'
+  | 'TIMEOUT'
+  | 'NETWORK'
+  | 'SERVER'
+
 export type AppLanguage = 'de' | 'en' | 'es' | 'fr' | 'pt'
 
 export interface AppBootstrapConfig {
@@ -239,6 +257,9 @@ export interface DesktopApi {
   }
   window: {
     setTitleBarTheme: (isDark: boolean) => Promise<void>
+  }
+  feedback: {
+    submit: (payload: FeedbackPayload) => Promise<IpcResult<FeedbackSubmitResult>>
   }
 }
 

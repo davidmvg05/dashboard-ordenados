@@ -68,7 +68,8 @@ export default defineNuxtConfig({
         'lucide:download',
         'lucide:globe',
         'lucide:hard-drive',
-        'lucide:refresh-cw'
+        'lucide:refresh-cw',
+        'lucide:mail'
       ]
     }
   }

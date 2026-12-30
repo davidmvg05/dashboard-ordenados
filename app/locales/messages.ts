@@ -66,6 +66,7 @@ export interface TranslationMessages {
   'nav.searchInputPlaceholder': string
   'nav.appMenu': string
   'nav.openVaultFolder': string
+  'nav.contact': string
   'nav.version': string
   'nav.checkForUpdates': string
   'nav.checkingForUpdates': string
@@ -241,6 +242,29 @@ export interface TranslationMessages {
   'profile.changeFolder': string
   'profile.changingFolder': string
   'profile.openFolder': string
+  'profile.contactLabel': string
+  'profile.contactHint': string
+  'profile.contactAction': string
+
+  // Contact modal
+  'contact.title': string
+  'contact.description': string
+  'contact.emailLabel': string
+  'contact.emailPlaceholder': string
+  'contact.messageLabel': string
+  'contact.messagePlaceholder': string
+  'contact.privacyNote': string
+  'contact.send': string
+  'contact.sending': string
+  'contact.successTitle': string
+  'contact.successMessage': string
+  'contact.errorInvalidEmail': string
+  'contact.errorEmptyMessage': string
+  'contact.errorMessageTooLong': string
+  'contact.errorCooldown': string
+  'contact.errorOffline': string
+  'contact.errorTimeout': string
+  'contact.errorGeneric': string
   'profile.savedTitle': string
   'profile.savedDesc': string
   'profile.folderChangedTitle': string
@@ -333,6 +357,7 @@ const pt: TranslationMessages = {
   'nav.searchInputPlaceholder': 'Pesquisar folhas, pastas ou ações…',
   'nav.appMenu': 'Menu da aplicação',
   'nav.openVaultFolder': 'Abrir pasta dos vencimentos',
+  'nav.contact': 'Contacto',
   'nav.version': 'Versão {version}',
   'nav.checkForUpdates': 'Verificação de Atualizações',
   'nav.checkingForUpdates': 'A verificar…',
@@ -498,6 +523,28 @@ const pt: TranslationMessages = {
   'profile.changeFolder': 'Alterar pasta…',
   'profile.changingFolder': 'A alterar…',
   'profile.openFolder': 'Abrir pasta',
+  'profile.contactLabel': 'Contacto',
+  'profile.contactHint': 'Envie uma sugestão, dúvida ou reporte um problema.',
+  'profile.contactAction': 'Enviar mensagem',
+
+  'contact.title': 'Contacto',
+  'contact.description': 'Envie uma sugestão, dúvida ou reporte um problema.',
+  'contact.emailLabel': 'E-mail',
+  'contact.emailPlaceholder': 'nome@exemplo.pt',
+  'contact.messageLabel': 'Mensagem',
+  'contact.messagePlaceholder': 'Escreva a sua mensagem (máximo 200 caracteres)…',
+  'contact.privacyNote': 'Envio voluntário via Web3Forms. Nenhum ficheiro ou dado do cofre é enviado.',
+  'contact.send': 'Enviar',
+  'contact.sending': 'A enviar…',
+  'contact.successTitle': 'Obrigado pelo contacto',
+  'contact.successMessage': 'A sua mensagem foi enviada com sucesso.',
+  'contact.errorInvalidEmail': 'Indique um endereço de e-mail válido.',
+  'contact.errorEmptyMessage': 'Escreva uma mensagem antes de enviar.',
+  'contact.errorMessageTooLong': 'A mensagem não pode ultrapassar 200 caracteres.',
+  'contact.errorCooldown': 'Aguarde alguns segundos antes de enviar outra mensagem.',
+  'contact.errorOffline': 'Sem ligação à internet. Verifique a ligação e tente novamente.',
+  'contact.errorTimeout': 'O envio demorou demasiado tempo. Tente novamente.',
+  'contact.errorGeneric': 'Não foi possível enviar a mensagem neste momento. Tente novamente mais tarde.',
   'profile.savedTitle': 'Perfil guardado',
   'profile.savedDesc': 'Os seus dados foram atualizados localmente.',
   'profile.folderChangedTitle': 'Pasta atualizada',
@@ -586,6 +633,7 @@ const en: TranslationMessages = {
   'nav.searchInputPlaceholder': 'Search payslips, folders or actions…',
   'nav.appMenu': 'Application menu',
   'nav.openVaultFolder': 'Open payslips folder',
+  'nav.contact': 'Contact',
   'nav.version': 'Version {version}',
   'nav.checkForUpdates': 'Check for Updates',
   'nav.checkingForUpdates': 'Checking…',
@@ -751,6 +799,28 @@ const en: TranslationMessages = {
   'profile.changeFolder': 'Change folder…',
   'profile.changingFolder': 'Changing…',
   'profile.openFolder': 'Open folder',
+  'profile.contactLabel': 'Contact',
+  'profile.contactHint': 'Send a suggestion, question, or report an issue.',
+  'profile.contactAction': 'Send message',
+
+  'contact.title': 'Contact',
+  'contact.description': 'Send a suggestion, question, or report an issue.',
+  'contact.emailLabel': 'Email',
+  'contact.emailPlaceholder': 'name@example.com',
+  'contact.messageLabel': 'Message',
+  'contact.messagePlaceholder': 'Write your message (max 200 characters)…',
+  'contact.privacyNote': 'Voluntary submission via Web3Forms. No files or vault data are sent.',
+  'contact.send': 'Send',
+  'contact.sending': 'Sending…',
+  'contact.successTitle': 'Thanks for reaching out',
+  'contact.successMessage': 'Your message has been sent successfully.',
+  'contact.errorInvalidEmail': 'Please enter a valid email address.',
+  'contact.errorEmptyMessage': 'Please write a message before sending.',
+  'contact.errorMessageTooLong': 'Message cannot exceed 200 characters.',
+  'contact.errorCooldown': 'Please wait a few seconds before sending another message.',
+  'contact.errorOffline': 'No internet connection. Check your connection and try again.',
+  'contact.errorTimeout': 'The request timed out. Please try again.',
+  'contact.errorGeneric': 'Could not send your message right now. Please try again later.',
   'profile.savedTitle': 'Profile saved',
   'profile.savedDesc': 'Your details were updated locally.',
   'profile.folderChangedTitle': 'Folder updated',
@@ -839,6 +909,7 @@ const es: TranslationMessages = {
   'nav.searchInputPlaceholder': 'Buscar nóminas, carpetas o acciones…',
   'nav.appMenu': 'Menú de la aplicación',
   'nav.openVaultFolder': 'Abrir carpeta de nóminas',
+  'nav.contact': 'Contacto',
   'nav.version': 'Versión {version}',
   'nav.checkForUpdates': 'Buscar actualizaciones',
   'nav.checkingForUpdates': 'Comprobando…',
@@ -1004,6 +1075,28 @@ const es: TranslationMessages = {
   'profile.changeFolder': 'Cambiar carpeta…',
   'profile.changingFolder': 'Cambiando…',
   'profile.openFolder': 'Abrir carpeta',
+  'profile.contactLabel': 'Contacto',
+  'profile.contactHint': 'Envíe una sugerencia, duda o informe de un problema.',
+  'profile.contactAction': 'Enviar mensaje',
+
+  'contact.title': 'Contacto',
+  'contact.description': 'Envíe una sugerencia, duda o informe de un problema.',
+  'contact.emailLabel': 'Correo electrónico',
+  'contact.emailPlaceholder': 'nombre@ejemplo.es',
+  'contact.messageLabel': 'Mensaje',
+  'contact.messagePlaceholder': 'Escriba su mensaje (máximo 200 caracteres)…',
+  'contact.privacyNote': 'Envío voluntario mediante Web3Forms. No se envían archivos ni datos del cofre.',
+  'contact.send': 'Enviar',
+  'contact.sending': 'Enviando…',
+  'contact.successTitle': 'Gracias por contactar',
+  'contact.successMessage': 'Su mensaje se ha enviado correctamente.',
+  'contact.errorInvalidEmail': 'Indique una dirección de correo electrónico válida.',
+  'contact.errorEmptyMessage': 'Escriba un mensaje antes de enviar.',
+  'contact.errorMessageTooLong': 'El mensaje no puede superar los 200 caracteres.',
+  'contact.errorCooldown': 'Espere unos segundos antes de enviar otro mensaje.',
+  'contact.errorOffline': 'Sin conexión a internet. Compruebe la conexión e inténtelo de nuevo.',
+  'contact.errorTimeout': 'El envío tardó demasiado. Inténtelo de nuevo.',
+  'contact.errorGeneric': 'No se pudo enviar el mensaje en este momento. Inténtelo más tarde.',
   'profile.savedTitle': 'Perfil guardado',
   'profile.savedDesc': 'Tus datos se actualizaron localmente.',
   'profile.folderChangedTitle': 'Carpeta actualizada',
@@ -1092,6 +1185,7 @@ const fr: TranslationMessages = {
   'nav.searchInputPlaceholder': 'Rechercher bulletins, dossiers ou actions…',
   'nav.appMenu': 'Menu de l’application',
   'nav.openVaultFolder': 'Ouvrir le dossier des bulletins',
+  'nav.contact': 'Contact',
   'nav.version': 'Version {version}',
   'nav.checkForUpdates': 'Vérifier les mises à jour',
   'nav.checkingForUpdates': 'Vérification…',
@@ -1257,6 +1351,28 @@ const fr: TranslationMessages = {
   'profile.changeFolder': 'Changer de dossier…',
   'profile.changingFolder': 'Modification…',
   'profile.openFolder': 'Ouvrir le dossier',
+  'profile.contactLabel': 'Contact',
+  'profile.contactHint': 'Envoyez une suggestion, une question ou signalez un problème.',
+  'profile.contactAction': 'Envoyer un message',
+
+  'contact.title': 'Contact',
+  'contact.description': 'Envoyez une suggestion, une question ou signalez un problème.',
+  'contact.emailLabel': 'E-mail',
+  'contact.emailPlaceholder': 'nom@exemple.fr',
+  'contact.messageLabel': 'Message',
+  'contact.messagePlaceholder': 'Écrivez votre message (200 caractères maximum)…',
+  'contact.privacyNote': 'Envoi volontaire via Web3Forms. Aucun fichier ni donnée du coffre n’est envoyé.',
+  'contact.send': 'Envoyer',
+  'contact.sending': 'Envoi…',
+  'contact.successTitle': 'Merci de nous avoir contactés',
+  'contact.successMessage': 'Votre message a bien été envoyé.',
+  'contact.errorInvalidEmail': 'Veuillez saisir une adresse e-mail valide.',
+  'contact.errorEmptyMessage': 'Veuillez écrire un message avant d’envoyer.',
+  'contact.errorMessageTooLong': 'Le message ne peut pas dépasser 200 caractères.',
+  'contact.errorCooldown': 'Veuillez patienter quelques secondes avant d’envoyer un autre message.',
+  'contact.errorOffline': 'Aucune connexion internet. Vérifiez votre connexion et réessayez.',
+  'contact.errorTimeout': 'L’envoi a pris trop de temps. Veuillez réessayer.',
+  'contact.errorGeneric': 'Impossible d’envoyer le message pour le moment. Veuillez réessayer plus tard.',
   'profile.savedTitle': 'Profil enregistré',
   'profile.savedDesc': 'Vos informations ont été mises à jour localement.',
   'profile.folderChangedTitle': 'Dossier mis à jour',
@@ -1345,6 +1461,7 @@ const de: TranslationMessages = {
   'nav.searchInputPlaceholder': 'Abrechnungen, Ordner oder Aktionen suchen…',
   'nav.appMenu': 'Anwendungsmenü',
   'nav.openVaultFolder': 'Abrechnungsordner öffnen',
+  'nav.contact': 'Kontakt',
   'nav.version': 'Version {version}',
   'nav.checkForUpdates': 'Nach Updates suchen',
   'nav.checkingForUpdates': 'Suche…',
@@ -1510,6 +1627,28 @@ const de: TranslationMessages = {
   'profile.changeFolder': 'Ordner ändern…',
   'profile.changingFolder': 'Wird geändert…',
   'profile.openFolder': 'Ordner öffnen',
+  'profile.contactLabel': 'Kontakt',
+  'profile.contactHint': 'Senden Sie einen Vorschlag, eine Frage oder melden Sie ein Problem.',
+  'profile.contactAction': 'Nachricht senden',
+
+  'contact.title': 'Kontakt',
+  'contact.description': 'Senden Sie einen Vorschlag, eine Frage oder melden Sie ein Problem.',
+  'contact.emailLabel': 'E-Mail',
+  'contact.emailPlaceholder': 'name@beispiel.de',
+  'contact.messageLabel': 'Nachricht',
+  'contact.messagePlaceholder': 'Schreiben Sie Ihre Nachricht (max. 200 Zeichen)…',
+  'contact.privacyNote': 'Freiwilliger Versand über Web3Forms. Es werden keine Dateien oder Tresordaten gesendet.',
+  'contact.send': 'Senden',
+  'contact.sending': 'Wird gesendet…',
+  'contact.successTitle': 'Vielen Dank für Ihre Nachricht',
+  'contact.successMessage': 'Ihre Nachricht wurde erfolgreich gesendet.',
+  'contact.errorInvalidEmail': 'Bitte geben Sie eine gültige E-Mail-Adresse ein.',
+  'contact.errorEmptyMessage': 'Bitte schreiben Sie eine Nachricht, bevor Sie absenden.',
+  'contact.errorMessageTooLong': 'Die Nachricht darf 200 Zeichen nicht überschreiten.',
+  'contact.errorCooldown': 'Bitte warten Sie einige Sekunden, bevor Sie eine weitere Nachricht senden.',
+  'contact.errorOffline': 'Keine Internetverbindung. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+  'contact.errorTimeout': 'Zeitüberschreitung bei der Anfrage. Bitte versuchen Sie es erneut.',
+  'contact.errorGeneric': 'Die Nachricht konnte derzeit nicht gesendet werden. Bitte versuchen Sie es später erneut.',
   'profile.savedTitle': 'Profil gespeichert',
   'profile.savedDesc': 'Deine Daten wurden lokal aktualisiert.',
   'profile.folderChangedTitle': 'Ordner aktualisiert',

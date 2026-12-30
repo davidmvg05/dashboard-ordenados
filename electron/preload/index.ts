@@ -5,6 +5,7 @@ import type {
   DesktopApi,
   DocMetaUpdate,
   DocumentSource,
+  FeedbackPayload,
   ImportCommitItem,
   OnboardingPayload,
   RoutingRule,
@@ -71,6 +72,9 @@ const api: DesktopApi = {
   },
   window: {
     setTitleBarTheme: (isDark: boolean) => ipcRenderer.invoke('window:setTitleBarTheme', isDark),
+  },
+  feedback: {
+    submit: (payload: FeedbackPayload) => ipcRenderer.invoke('feedback:submit', payload),
   },
 }
 

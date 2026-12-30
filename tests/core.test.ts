@@ -5,6 +5,17 @@ import os from 'node:os'
 import path from 'node:path'
 import { describe, it } from 'node:test'
 import {
+  FEEDBACK_COOLDOWN_MS,
+  FEEDBACK_MAX_EMAIL_LENGTH,
+  FEEDBACK_MAX_MESSAGE_LENGTH,
+  FEEDBACK_SUBJECT,
+  WEB3FORMS_ACCESS_KEY,
+  WEB3FORMS_ENDPOINT,
+  resetFeedbackCooldown,
+  submitFeedback,
+  validateFeedbackPayload,
+} from '../electron/main/feedback'
+import {
   folderToTemplate,
   learnFromMove,
   routeDocument,
@@ -763,5 +774,170 @@ describe('updater semver', () => {
     assert.equal(isNewerVersion('1.0.0', '1.0.0'), false)
     assert.equal(isNewerVersion('1.0.0-beta.1', '1.0.0'), true)
     assert.equal(isNewerVersion('1.0.0', '1.0.0-beta.1'), false)
+  })
+})
+
+describe('feedback', () => {
+  it('rejects invalid emails (empty, malformed, >254 chars, double dots, CRLF)', () => {
+    const tooLong = `${'a'.repeat(FEEDBACK_MAX_EMAIL_LENGTH)}@example.com`
+    const invalidEmails = [
+      '',
+      '   ',
+      'not-an-email',
+      'missing@domain',
+      'missing@domain.c',
+      'two..dots@example.com',
+      tooLong,
+      'user@example.com\r\nBcc:evil@example.com',
+      'user\n@example.com',
+      'user\0@example.com',
+    ]
+
+    for (const email of invalidEmails) {
+      const res = validateFeedbackPayload({ email, message: 'Olá!' })
+      assert.deepEqual(res, { ok: false, error: 'INVALID_EMAIL' })
+    }
+  })
+
+  it('validates message length (empty, 201 chars, exact 200 chars)', () => {
+    assert.deepEqual(
+      validateFeedbackPayload({ email: 'user@example.com', message: '' }),
+      { ok: false, error: 'EMPTY_MESSAGE' },
+    )
+    assert.deepEqual(
+      validateFeedbackPayload({ email: 'user@example.com', message: '   \n\t  ' }),
+      { ok: false, error: 'EMPTY_MESSAGE' },
+    )
+    assert.deepEqual(
+      validateFeedbackPayload({
+        email: 'user@example.com',
+        message: 'a'.repeat(FEEDBACK_MAX_MESSAGE_LENGTH + 1),
+      }),
+      { ok: false, error: 'MESSAGE_TOO_LONG' },
+    )
+
+    const exact = 'a'.repeat(FEEDBACK_MAX_MESSAGE_LENGTH)
+    assert.deepEqual(
+      validateFeedbackPayload({ email: '  user@example.com  ', message: `  ${exact}  ` }),
+      { ok: true, data: { email: 'user@example.com', message: exact } },
+    )
+  })
+
+  it('submits valid payload to Web3Forms endpoint with expected headers and body', async () => {
+    resetFeedbackCooldown()
+    let capturedUrl = ''
+    let capturedInit: RequestInit | undefined
+
+    const mockFetch: typeof fetch = async (input, init) => {
+      capturedUrl = String(input)
+      capturedInit = init
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+
+    const res = await submitFeedback(
+      { email: 'utilizador@exemplo.pt', message: 'Sugestão útil' },
+      { fetchImpl: mockFetch, now: () => 1_000_000 },
+    )
+
+    assert.equal(res.ok, true)
+    if (res.ok) {
+      assert.equal(res.data.sentAt, new Date(1_000_000).toISOString())
+    }
+    assert.equal(capturedUrl, WEB3FORMS_ENDPOINT)
+    assert.equal(capturedInit?.method, 'POST')
+    assert.deepEqual(JSON.parse(String(capturedInit?.body)), {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      email: 'utilizador@exemplo.pt',
+      message: 'Sugestão útil',
+      subject: FEEDBACK_SUBJECT,
+    })
+  })
+
+  it('enforces 10s cooldown after a successful submission only', async () => {
+    resetFeedbackCooldown()
+    let currentTime = 2_000_000
+    const okFetch: typeof fetch = async () =>
+      new Response(JSON.stringify({ success: true }), { status: 200 })
+
+    const first = await submitFeedback(
+      { email: 'user@example.com', message: 'Primeira mensagem' },
+      { fetchImpl: okFetch, now: () => currentTime },
+    )
+    assert.equal(first.ok, true)
+
+    currentTime += FEEDBACK_COOLDOWN_MS - 1
+    const blocked = await submitFeedback(
+      { email: 'user@example.com', message: 'Segunda mensagem' },
+      { fetchImpl: okFetch, now: () => currentTime },
+    )
+    assert.deepEqual(blocked, { ok: false, error: 'COOLDOWN' })
+
+    currentTime += 1
+    const allowed = await submitFeedback(
+      { email: 'user@example.com', message: 'Segunda mensagem' },
+      { fetchImpl: okFetch, now: () => currentTime },
+    )
+    assert.equal(allowed.ok, true)
+  })
+
+  it('maps AbortError to TIMEOUT, network errors to NETWORK, and bad responses to SERVER without triggering cooldown', async () => {
+    resetFeedbackCooldown()
+    const now = () => 3_000_000
+
+    const timeoutRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Teste timeout' },
+      {
+        fetchImpl: async () => {
+          const err = new Error('aborted')
+          err.name = 'AbortError'
+          throw err
+        },
+        now,
+      },
+    )
+    assert.deepEqual(timeoutRes, { ok: false, error: 'TIMEOUT' })
+
+    const networkRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Teste rede' },
+      {
+        fetchImpl: async () => {
+          throw new Error('offline')
+        },
+        now,
+      },
+    )
+    assert.deepEqual(networkRes, { ok: false, error: 'NETWORK' })
+
+    const httpErrorRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Teste 500' },
+      {
+        fetchImpl: async () => new Response('fail', { status: 500 }),
+        now,
+      },
+    )
+    assert.deepEqual(httpErrorRes, { ok: false, error: 'SERVER' })
+
+    const successFalseRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Teste success false' },
+      {
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ success: false }), { status: 200 }),
+        now,
+      },
+    )
+    assert.deepEqual(successFalseRes, { ok: false, error: 'SERVER' })
+
+    const retryRes = await submitFeedback(
+      { email: 'user@example.com', message: 'Retry OK' },
+      {
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ success: true }), { status: 200 }),
+        now,
+      },
+    )
+    assert.equal(retryRes.ok, true)
   })
 })

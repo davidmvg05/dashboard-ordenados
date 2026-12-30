@@ -12,6 +12,7 @@ const {
   folders,
   selectedDocId,
   openSearch,
+  contactModalOpen,
   appVersion,
   updateStatus,
   selectFilesAndAnalyze,
@@ -203,6 +204,13 @@ const titlebarMenuItems = computed<DropdownMenuItem[][]>(() => [
       icon: 'i-lucide-folder-open',
       onSelect: () => {
         void openVaultFolder()
+      }
+    },
+    {
+      label: t('nav.contact'),
+      icon: 'i-lucide-mail',
+      onSelect: () => {
+        contactModalOpen.value = true
       }
     }
   ],
@@ -875,5 +883,6 @@ function resolveLangCode(label?: string): AppLanguage | null {
     <OnboardingModal />
     <ImportModal />
     <DocumentDialogs />
+    <ContactModal />
   </div>
 </template>

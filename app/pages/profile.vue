@@ -9,6 +9,7 @@ const { isDark, setThemeWithTransition } = useTheme()
 const { profile, initials, save: saveUserProfile } = useProfile()
 const {
   vaultRoot,
+  contactModalOpen,
   pickVaultFolder,
   changeVaultFolder,
   openVaultFolder
@@ -236,6 +237,20 @@ async function handleChangeVaultFolder() {
             <button type="button" class="btn-secondary" @click="openVaultFolder">
               <UIcon name="i-lucide-folder-open" class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{{ t('profile.openFolder') }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="profile-row">
+          <div class="row-copy">
+            <span class="row-label">{{ t('profile.contactLabel') }}</span>
+            <p class="row-hint">{{ t('profile.contactHint') }}</p>
+          </div>
+          <div class="row-control flex flex-wrap items-center gap-2">
+            <button type="button" class="btn-secondary" @click="contactModalOpen = true">
+              <UIcon name="i-lucide-mail" class="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{{ t('profile.contactAction') }}</span>
             </button>
           </div>
         </div>
