@@ -698,6 +698,9 @@ function buildTextFromPositionedItems(items: PositionedTextItem[]): string {
     .join('\n')
 }
 
+export const MAX_PDF_PARSE_PAGES = 20
+export const MAX_PDF_TEXT_CHARS = 100_000
+
 export async function parsePdfFile(filePath: string): Promise<ParsedPdfInfo> {
   const fileName = path.basename(filePath)
   let rawText = ''
@@ -729,8 +732,11 @@ export async function parsePdfFile(filePath: string): Promise<ParsedPdfInfo> {
 
     doc = await loadingTask.promise
     const pageTexts: string[] = []
-    for (let p = 1; p <= doc.numPages; p += 1) {
+    const maxPages = Math.min(doc.numPages, MAX_PDF_PARSE_PAGES)
+    let totalChars = 0
+    for (let p = 1; p <= maxPages; p += 1) {
       const page = await doc.getPage(p)
+      let hitTextLimit = false
       try {
         const textContent = await page.getTextContent()
         const pageItems: PositionedTextItem[] = []
@@ -755,7 +761,16 @@ export async function parsePdfFile(filePath: string): Promise<ParsedPdfInfo> {
           }
         }
         const pageText = buildTextFromPositionedItems(pageItems)
-        if (pageText) pageTexts.push(pageText)
+        if (pageText) {
+          if (totalChars + pageText.length > MAX_PDF_TEXT_CHARS) {
+            pageTexts.push(pageText.slice(0, Math.max(0, MAX_PDF_TEXT_CHARS - totalChars)))
+            totalChars = MAX_PDF_TEXT_CHARS
+            hitTextLimit = true
+          } else {
+            pageTexts.push(pageText)
+            totalChars += pageText.length
+          }
+        }
 
         if (positionedTotals.grossAmount === undefined || positionedTotals.netAmount === undefined) {
           const pageTotals = extractTotalsFromPositionedItems(pageItems)
@@ -769,6 +784,7 @@ export async function parsePdfFile(filePath: string): Promise<ParsedPdfInfo> {
       } finally {
         page.cleanup()
       }
+      if (hitTextLimit) break
     }
     rawText = pageTexts.join('\n')
   } catch {

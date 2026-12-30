@@ -24,6 +24,7 @@ import type {
   VaultSnapshot,
 } from '../../shared/types'
 import {
+  isAllowedIpcSenderUrl,
   isValidLanguage,
   readAppConfig,
   validateVaultRootPath,
@@ -158,11 +159,27 @@ async function moveToTrash(filesRoot: string, srcPath: string, trashPath: string
   await movePathSafe(realSrc, trashPath)
 }
 
+function assertAllowedIpcSender(event: Electron.IpcMainInvokeEvent): void {
+  const frame = event.senderFrame
+  if (!frame || frame !== event.sender.mainFrame || !isAllowedIpcSenderUrl(frame.url)) {
+    throw new Error('Origem IPC não autorizada.')
+  }
+}
+
 export function registerIpcHandlers(
   store: VaultStore,
   getWindow: () => BrowserWindow | null,
   userDataPath: string,
 ): void {
+  const handle = <Args extends unknown[], R>(
+    channel: string,
+    listener: (event: Electron.IpcMainInvokeEvent, ...args: Args) => Promise<R> | R,
+  ): void => {
+    ipcMain.handle(channel, (event, ...args) => {
+      assertAllowedIpcSender(event)
+      return listener(event, ...(args as Args))
+    })
+  }
   const trashMap = new Map<string, TrashEntry>()
 
   const scheduleTrashCleanup = (undoId: string): void => {
@@ -174,11 +191,11 @@ export function registerIpcHandlers(
     timer.unref?.()
   }
   // ---- App Bootstrap & Config ----
-  ipcMain.handle('app:getVersion', async (): Promise<string> => {
+  handle('app:getVersion', async (): Promise<string> => {
     return app.getVersion()
   })
 
-  ipcMain.handle('app:getBootstrap', async (): Promise<IpcResult<AppBootstrapConfig>> => {
+  handle('app:getBootstrap', async (): Promise<IpcResult<AppBootstrapConfig>> => {
     try {
       return ok(await readAppConfig(userDataPath))
     } catch (err) {
@@ -186,7 +203,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle(
+  handle(
     'app:completeOnboarding',
     async (
       _event,
@@ -236,7 +253,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle(
+  handle(
     'app:setLanguage',
     async (_event, language: unknown): Promise<IpcResult<AppBootstrapConfig>> => {
       try {
@@ -249,7 +266,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle('app:pickVaultFolder', async (): Promise<IpcResult<string | null>> => {
+  handle('app:pickVaultFolder', async (): Promise<IpcResult<string | null>> => {
     try {
       const win = getWindow()
       const options: Electron.OpenDialogOptions = {
@@ -268,7 +285,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle(
+  handle(
     'app:changeVaultFolder',
     async (_event, targetPath: unknown): Promise<IpcResult<ChangeVaultResult>> => {
       try {
@@ -289,7 +306,7 @@ export function registerIpcHandlers(
   )
 
   // ---- Updates ----
-  ipcMain.handle(
+  handle(
     'updates:check',
     async (_event, showNoUpdateDialog?: unknown): Promise<IpcResult<UpdateStatus>> => {
       try {
@@ -307,7 +324,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle('updates:install', async (): Promise<IpcResult<void>> => {
+  handle('updates:install', async (): Promise<IpcResult<void>> => {
     try {
       await installUpdate()
       return ok(undefined)
@@ -316,7 +333,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('updates:getStatus', async (): Promise<IpcResult<UpdateStatus>> => {
+  handle('updates:getStatus', async (): Promise<IpcResult<UpdateStatus>> => {
     try {
       return ok(getUpdateStatus(app.getVersion()))
     } catch (err) {
@@ -325,7 +342,7 @@ export function registerIpcHandlers(
   })
 
   // ---- Vault & Folders ----
-  ipcMain.handle('vault:list', async (): Promise<IpcResult<VaultSnapshot>> => {
+  handle('vault:list', async (): Promise<IpcResult<VaultSnapshot>> => {
     try {
       return ok(await buildSnapshot(store))
     } catch (err) {
@@ -333,7 +350,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('vault:createFolder', async (_event, folderPath: unknown) => {
+  handle('vault:createFolder', async (_event, folderPath: unknown) => {
     try {
       const safePath = assertNonEmptyString(folderPath, 'Caminho da pasta')
       await createVaultFolder(store.filesRoot, safePath)
@@ -344,7 +361,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('vault:renameFolder', async (_event, oldPath: unknown, newName: unknown) => {
+  handle('vault:renameFolder', async (_event, oldPath: unknown, newName: unknown) => {
     try {
       const safeOld = assertNonEmptyString(oldPath, 'Pasta de origem')
       const safeNewName = assertNonEmptyString(newName, 'Novo nome da pasta')
@@ -383,7 +400,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle(
+  handle(
     'vault:deleteFolder',
     async (_event, folderPath: unknown): Promise<IpcResult<DeleteFolderResult>> => {
       try {
@@ -438,7 +455,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle(
+  handle(
     'vault:restoreDeleted',
     async (_event, undoId: unknown): Promise<IpcResult<VaultSnapshot>> => {
       try {
@@ -482,7 +499,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle('vault:openExternal', async (_event, docId: unknown): Promise<IpcResult<void>> => {
+  handle('vault:openExternal', async (_event, docId: unknown): Promise<IpcResult<void>> => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       const doc = await store.findDocumentById(id)
@@ -497,7 +514,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('vault:revealInFolder', async (_event, docId: unknown): Promise<IpcResult<void>> => {
+  handle('vault:revealInFolder', async (_event, docId: unknown): Promise<IpcResult<void>> => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       const doc = await store.findDocumentById(id)
@@ -511,7 +528,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('vault:openVaultFolder', async (): Promise<IpcResult<void>> => {
+  handle('vault:openVaultFolder', async (): Promise<IpcResult<void>> => {
     try {
       const errorMsg = await shell.openPath(store.filesRoot)
       if (errorMsg) throw new Error(`Não foi possível abrir a pasta do cofre: ${errorMsg}`)
@@ -522,7 +539,7 @@ export function registerIpcHandlers(
   })
 
   // ---- Documents ----
-  ipcMain.handle('doc:previewUrl', async (_event, docId: unknown): Promise<IpcResult<string>> => {
+  handle('doc:previewUrl', async (_event, docId: unknown): Promise<IpcResult<string>> => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       const doc = await store.findDocumentById(id)
@@ -535,7 +552,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('doc:rename', async (_event, docId: unknown, newFileName: unknown) => {
+  handle('doc:rename', async (_event, docId: unknown, newFileName: unknown) => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       const desired = assertNonEmptyString(newFileName, 'Nome do ficheiro')
@@ -558,7 +575,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle(
+  handle(
     'doc:move',
     async (_event, docId: unknown, targetFolder: unknown, learnRule?: unknown) => {
       try {
@@ -629,7 +646,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle('doc:undoMove', async (_event, token: unknown) => {
+  handle('doc:undoMove', async (_event, token: unknown) => {
     try {
       if (!token || typeof token !== 'object') {
         throw new Error('Token de anulação inválido.')
@@ -693,7 +710,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('doc:updateMeta', async (_event, docId: unknown, patch: unknown) => {
+  handle('doc:updateMeta', async (_event, docId: unknown, patch: unknown) => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       if (!patch || typeof patch !== 'object') {
@@ -750,7 +767,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('doc:delete', async (_event, docId: unknown): Promise<IpcResult<DeleteDocResult>> => {
+  handle('doc:delete', async (_event, docId: unknown): Promise<IpcResult<DeleteDocResult>> => {
     try {
       const id = assertNonEmptyString(docId, 'ID do documento')
       const documents = await store.readIndex()
@@ -793,7 +810,7 @@ export function registerIpcHandlers(
   })
 
   // ---- Import ----
-  ipcMain.handle('import:selectFiles', async (): Promise<IpcResult<string[]>> => {
+  handle('import:selectFiles', async (): Promise<IpcResult<string[]>> => {
     try {
       const win = getWindow()
       const options: Electron.OpenDialogOptions = {
@@ -811,7 +828,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle(
+  handle(
     'import:analyzeBatch',
     async (_event, filePaths: unknown, _source?: unknown): Promise<IpcResult<ImportCandidate[]>> => {
       try {
@@ -935,7 +952,7 @@ export function registerIpcHandlers(
     },
   )
 
-  ipcMain.handle(
+  handle(
     'import:commit',
     async (_event, items: unknown, source?: unknown): Promise<IpcResult<VaultSnapshot>> => {
       try {
@@ -1024,7 +1041,7 @@ export function registerIpcHandlers(
   )
 
   // ---- Rules ----
-  ipcMain.handle('rules:list', async () => {
+  handle('rules:list', async () => {
     try {
       return ok(await store.readRules())
     } catch (err) {
@@ -1032,7 +1049,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('rules:upsert', async (_event, rawRule: unknown) => {
+  handle('rules:upsert', async (_event, rawRule: unknown) => {
     try {
       if (!rawRule || typeof rawRule !== 'object') {
         throw new Error('Regra inválida.')
@@ -1085,7 +1102,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('rules:delete', async (_event, id: unknown) => {
+  handle('rules:delete', async (_event, id: unknown) => {
     try {
       const ruleId = assertNonEmptyString(id, 'ID da regra')
       const rulesData = await store.readRules()
@@ -1100,7 +1117,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('rules:deleteLearned', async (_event, id: unknown) => {
+  handle('rules:deleteLearned', async (_event, id: unknown) => {
     try {
       const ruleId = assertNonEmptyString(id, 'ID da regra aprendida')
       const rulesData = await store.readRules()
@@ -1116,7 +1133,7 @@ export function registerIpcHandlers(
   })
 
   // ---- Settings ----
-  ipcMain.handle('settings:get', async () => {
+  handle('settings:get', async () => {
     try {
       return ok(await store.readSettings())
     } catch (err) {
@@ -1124,7 +1141,7 @@ export function registerIpcHandlers(
     }
   })
 
-  ipcMain.handle('settings:update', async (_event, patch: unknown) => {
+  handle('settings:update', async (_event, patch: unknown) => {
     try {
       if (!patch || typeof patch !== 'object') {
         throw new Error('Definições inválidas.')
@@ -1154,7 +1171,7 @@ export function registerIpcHandlers(
   })
 
   // ---- Window ----
-  ipcMain.handle('window:setTitleBarTheme', async (_event, isDark: unknown): Promise<void> => {
+  handle('window:setTitleBarTheme', async (_event, isDark: unknown): Promise<void> => {
     if (typeof isDark !== 'boolean') return
     const win = getWindow()
     if (win && process.platform === 'win32' && typeof win.setTitleBarOverlay === 'function') {
@@ -1167,7 +1184,7 @@ export function registerIpcHandlers(
   })
 
   // ---- Feedback ----
-  ipcMain.handle('feedback:submit', async (_event, payload: unknown) => {
+  handle('feedback:submit', async (_event, payload: unknown) => {
     return submitFeedback(payload)
   })
 }

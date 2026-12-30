@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { app, BrowserWindow, Menu, nativeTheme, protocol, screen } from 'electron'
-import { getDefaultVaultRoot, readAppConfig } from './app-config'
+import { app, BrowserWindow, Menu, nativeTheme, protocol, screen, session } from 'electron'
+import { getDefaultVaultRoot, isAllowedIpcSenderUrl, readAppConfig } from './app-config'
 import { registerIpcHandlers } from './ipc'
 import { VaultStore } from './store'
 import { assertRealPathInsideRoot, isPathInsideRoot, resolveSafePath } from './vault'
@@ -167,17 +167,7 @@ function registerAppProtocol(store: VaultStore): void {
 }
 
 function isAllowedNavigation(targetUrl: string): boolean {
-  try {
-    const parsed = new URL(targetUrl)
-    if (parsed.protocol === 'app:') return true
-    const devUrl = process.env.NUXT_DEV_URL
-    if (devUrl) {
-      return parsed.origin === new URL(devUrl).origin
-    }
-    return false
-  } catch {
-    return false
-  }
+  return isAllowedIpcSenderUrl(targetUrl)
 }
 
 function createMainWindow(initialDark: boolean): BrowserWindow {
@@ -263,6 +253,10 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
 
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
+  session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
+    callback(false)
+  })
+  session.defaultSession.setPermissionCheckHandler(() => false)
   const userDataPath = app.getPath('userData')
   const appConfig = await readAppConfig(userDataPath)
   let store = new VaultStore(appConfig.vaultRoot)

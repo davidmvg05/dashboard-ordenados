@@ -6,7 +6,7 @@ import type {
   LearnedRoutingRule,
   RoutingRule,
 } from '../../shared/types'
-import { isPathInsideRoot, resolveSafePath } from './vault'
+import { assertRealPathInsideRoot, isPathInsideRoot, resolveSafePath } from './vault'
 
 export interface RulesFileData {
   rules: RoutingRule[]
@@ -168,6 +168,7 @@ export async function migrateVaultDirectory(
     }
     const targetDocPath = resolveSafePath(dstFiles, doc.relativePath)
     await fs.access(targetDocPath)
+    await assertRealPathInsideRoot(dstFiles, targetDocPath)
   }
 
   // Only delete old vault data after destination verification succeeded.

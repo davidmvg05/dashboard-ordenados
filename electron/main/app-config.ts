@@ -16,6 +16,25 @@ export function isValidLanguage(value: unknown): value is AppLanguage {
   return typeof value === 'string' && VALID_LANGUAGE_SET.has(value)
 }
 
+export function isAllowedIpcSenderUrl(
+  url: unknown,
+  devUrl: string | undefined = process.env.NUXT_DEV_URL,
+): boolean {
+  if (typeof url !== 'string' || !url) return false
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol === 'app:' && (parsed.hostname === 'app' || parsed.hostname === '-')) {
+      return true
+    }
+    if (devUrl) {
+      return parsed.origin === new URL(devUrl).origin
+    }
+    return false
+  } catch {
+    return false
+  }
+}
+
 export function getDefaultVaultRoot(userDataPath: string): string {
   return path.join(path.resolve(userDataPath), 'vault')
 }

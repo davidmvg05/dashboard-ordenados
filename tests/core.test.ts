@@ -37,6 +37,7 @@ import {
 import { VaultStore, createDefaultRules, migrateVaultDirectory } from '../electron/main/store'
 import {
   getDefaultVaultRoot,
+  isAllowedIpcSenderUrl,
   isValidLanguage,
   readAppConfig,
   writeAppConfig,
@@ -763,6 +764,20 @@ describe('migrateVaultDirectory & switchVaultRoot', () => {
       await assert.rejects(() => migrateVaultDirectory(nested, root))
     })
   })
+  it('isAllowedIpcSenderUrl restricts IPC senders to app://app, app://-, or configured devUrl', () => {
+    assert.equal(isAllowedIpcSenderUrl('app://app/'), true)
+    assert.equal(isAllowedIpcSenderUrl('app://app/profile'), true)
+    assert.equal(isAllowedIpcSenderUrl('app://-/index.html'), true)
+    assert.equal(isAllowedIpcSenderUrl('http://localhost:3000/', 'http://localhost:3000'), true)
+
+    assert.equal(isAllowedIpcSenderUrl('app://doc/doc-123'), false)
+    assert.equal(isAllowedIpcSenderUrl('https://evil.com/'), false)
+    assert.equal(isAllowedIpcSenderUrl('file:///C:/Windows/win.ini'), false)
+    assert.equal(isAllowedIpcSenderUrl('http://localhost:3000/', undefined), false)
+    assert.equal(isAllowedIpcSenderUrl(''), false)
+    assert.equal(isAllowedIpcSenderUrl(null), false)
+  })
+
   it('assertValidPdfMagicBytes accepts valid PDFs and rejects spoofed or empty files', async () => {
     await withTempDir(async (dir) => {
       const validPdf = path.join(dir, 'valid.pdf')
