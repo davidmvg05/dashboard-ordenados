@@ -1035,9 +1035,9 @@ a.btn-primary:active {
 }
 
 .contact-card {
-  padding: 28px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border-subtle);
+  padding: 0;
+  border-radius: 0;
+  border: none;
   background-color: transparent;
 }
 
