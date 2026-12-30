@@ -58,6 +58,19 @@ export const DEMO_MONTHS_LONG: Record<DemoLocale, readonly string[]> = {
 export const MONTHS_SHORT = DEMO_MONTHS_SHORT.pt
 export const MONTHS_LONG = DEMO_MONTHS_LONG.pt
 
+export const DEMO_PAYSLIP_PREFIX: Record<DemoLocale, string> = {
+  de: 'Gehaltsabrechnung',
+  en: 'Payslip',
+  es: 'Nómina',
+  fr: 'Bulletin de paie',
+  pt: 'Talão de Vencimento'
+}
+
+export function formatDemoPayslipFileName(month: number, locale: DemoLocale): string {
+  const monthName = DEMO_MONTHS_LONG[locale][month - 1] ?? String(month).padStart(2, '0')
+  return `${DEMO_PAYSLIP_PREFIX[locale]} - ${monthName}.pdf`
+}
+
 export interface DemoI18nStrings {
   // Titlebar
   openVaultFolder: string
@@ -88,10 +101,8 @@ export interface DemoI18nStrings {
   searchGroupActions: string
   searchGroupFolders: string
   searchGroupPayslips: string
-  searchActionPanel: string
-  searchActionPanelSub: string
-  searchActionProfile: string
-  searchActionProfileSub: string
+  searchActionImportSub: string
+  searchActionCreateFolderSub: string
   searchActionTheme: string
   searchActionThemeToLight: string
   searchActionThemeToDark: string
@@ -112,6 +123,7 @@ export interface DemoI18nStrings {
 
   // Overview
   importPdfs: string
+  importHere: string
   importDemoToastTitle: string
   importDemoToastSub: string
   kpiPayslips: string
@@ -199,6 +211,8 @@ export interface DemoI18nStrings {
   languageHint: string
   vaultPathLabel: string
   vaultPathHint: string
+  changeFolder: string
+  openFolder: string
 }
 
 export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
@@ -230,10 +244,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     searchGroupActions: 'Ações rápidas',
     searchGroupFolders: 'Pastas',
     searchGroupPayslips: 'Folhas',
-    searchActionPanel: 'Ir para Painel',
-    searchActionPanelSub: 'Visão geral de vencimentos e evolução salarial',
-    searchActionProfile: 'Perfil',
-    searchActionProfileSub: 'Alterar nome, avatar, aspeto e língua',
+    searchActionImportSub: 'Selecionar recibos em PDF do computador',
+    searchActionCreateFolderSub: 'Criar uma nova pasta no cofre',
     searchActionTheme: 'Alternar tema',
     searchActionThemeToLight: 'Mudar para modo claro',
     searchActionThemeToDark: 'Mudar para modo escuro',
@@ -253,6 +265,7 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     language: 'Língua',
 
     importPdfs: 'Importar PDFs',
+    importHere: 'Importar aqui',
     importDemoToastTitle: 'Importar PDFs',
     importDemoToastSub: 'Descarregue a aplicação Windows para importar os seus recibos.',
     kpiPayslips: 'Vencimentos',
@@ -335,7 +348,9 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     appearanceHint: 'Escolha o tema monocromático da aplicação.',
     languageHint: 'Idioma da interface.',
     vaultPathLabel: 'Pasta dos recibos',
-    vaultPathHint: 'Localização do cofre local no computador.'
+    vaultPathHint: 'Localização do cofre local no computador.',
+    changeFolder: 'Alterar pasta',
+    openFolder: 'Abrir pasta'
   },
 
   en: {
@@ -366,10 +381,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     searchGroupActions: 'Quick actions',
     searchGroupFolders: 'Folders',
     searchGroupPayslips: 'Payslips',
-    searchActionPanel: 'Go to Dashboard',
-    searchActionPanelSub: 'Overview of payslips and salary trends',
-    searchActionProfile: 'Profile',
-    searchActionProfileSub: 'Edit name, avatar, appearance and language',
+    searchActionImportSub: 'Select PDF payslips from your computer',
+    searchActionCreateFolderSub: 'Create a new folder in the vault',
     searchActionTheme: 'Toggle theme',
     searchActionThemeToLight: 'Switch to light mode',
     searchActionThemeToDark: 'Switch to dark mode',
@@ -389,6 +402,7 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     language: 'Language',
 
     importPdfs: 'Import PDFs',
+    importHere: 'Import here',
     importDemoToastTitle: 'Import PDFs',
     importDemoToastSub: 'Download the Windows app to import your own PDF payslips.',
     kpiPayslips: 'Payslips',
@@ -471,7 +485,9 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     appearanceHint: 'Choose the monochrome theme.',
     languageHint: 'Interface language.',
     vaultPathLabel: 'Payslips folder',
-    vaultPathHint: 'Local vault location on your computer.'
+    vaultPathHint: 'Local vault location on your computer.',
+    changeFolder: 'Change folder',
+    openFolder: 'Open folder'
   },
 
   es: {
@@ -502,10 +518,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     searchGroupActions: 'Acciones rápidas',
     searchGroupFolders: 'Carpetas',
     searchGroupPayslips: 'Nóminas',
-    searchActionPanel: 'Ir al Panel',
-    searchActionPanelSub: 'Resumen de nóminas y evolución salarial',
-    searchActionProfile: 'Perfil',
-    searchActionProfileSub: 'Cambiar nombre, avatar, aspecto e idioma',
+    searchActionImportSub: 'Seleccionar nóminas en PDF del ordenador',
+    searchActionCreateFolderSub: 'Crear una nueva carpeta en el cofre',
     searchActionTheme: 'Cambiar tema',
     searchActionThemeToLight: 'Cambiar a modo claro',
     searchActionThemeToDark: 'Cambiar a modo oscuro',
@@ -525,6 +539,7 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     language: 'Idioma',
 
     importPdfs: 'Importar PDFs',
+    importHere: 'Importar aquí',
     importDemoToastTitle: 'Importar PDFs',
     importDemoToastSub: 'Descarga la aplicación de Windows para importar tus nóminas.',
     kpiPayslips: 'Nóminas',
@@ -607,7 +622,9 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     appearanceHint: 'Elige el tema monocromático de la aplicación.',
     languageHint: 'Idioma de la interfaz.',
     vaultPathLabel: 'Carpeta de recibos',
-    vaultPathHint: 'Ubicación del cofre local en tu ordenador.'
+    vaultPathHint: 'Ubicación del cofre local en tu ordenador.',
+    changeFolder: 'Cambiar carpeta',
+    openFolder: 'Abrir carpeta'
   },
 
   fr: {
@@ -638,10 +655,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     searchGroupActions: 'Actions rapides',
     searchGroupFolders: 'Dossiers',
     searchGroupPayslips: 'Bulletins',
-    searchActionPanel: 'Aller au Tableau de bord',
-    searchActionPanelSub: 'Aperçu des bulletins et évolution salariale',
-    searchActionProfile: 'Profil',
-    searchActionProfileSub: 'Modifier nom, avatar, apparence et langue',
+    searchActionImportSub: 'Sélectionner des bulletins PDF sur l’ordinateur',
+    searchActionCreateFolderSub: 'Créer un nouveau dossier dans le coffre',
     searchActionTheme: 'Changer le thème',
     searchActionThemeToLight: 'Passer en mode clair',
     searchActionThemeToDark: 'Passer en mode sombre',
@@ -661,6 +676,7 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     language: 'Langue',
 
     importPdfs: 'Importer des PDF',
+    importHere: 'Importer ici',
     importDemoToastTitle: 'Importer des PDF',
     importDemoToastSub: 'Téléchargez l’application Windows pour importer vos bulletins.',
     kpiPayslips: 'Bulletins',
@@ -743,7 +759,9 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     appearanceHint: 'Choisissez le thème monochrome de l’application.',
     languageHint: 'Langue de l’interface.',
     vaultPathLabel: 'Dossier des bulletins',
-    vaultPathHint: 'Emplacement du coffre local sur votre ordinateur.'
+    vaultPathHint: 'Emplacement du coffre local sur votre ordinateur.',
+    changeFolder: 'Changer de dossier',
+    openFolder: 'Ouvrir le dossier'
   },
 
   de: {
@@ -774,10 +792,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     searchGroupActions: 'Schnellaktionen',
     searchGroupFolders: 'Ordner',
     searchGroupPayslips: 'Abrechnungen',
-    searchActionPanel: 'Zum Dashboard',
-    searchActionPanelSub: 'Übersicht der Abrechnungen und Gehaltsentwicklung',
-    searchActionProfile: 'Profil',
-    searchActionProfileSub: 'Name, Avatar, Erscheinungsbild und Sprache ändern',
+    searchActionImportSub: 'PDF-Abrechnungen vom Computer auswählen',
+    searchActionCreateFolderSub: 'Neuen Ordner im Tresor erstellen',
     searchActionTheme: 'Design wechseln',
     searchActionThemeToLight: 'Zum hellen Modus wechseln',
     searchActionThemeToDark: 'Zum dunklen Modus wechseln',
@@ -797,6 +813,7 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     language: 'Sprache',
 
     importPdfs: 'PDFs importieren',
+    importHere: 'Hier importieren',
     importDemoToastTitle: 'PDFs importieren',
     importDemoToastSub: 'Laden Sie die Windows-App herunter, um eigene PDFs zu importieren.',
     kpiPayslips: 'Abrechnungen',
@@ -879,7 +896,9 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     appearanceHint: 'Monochromes Design der App auswählen.',
     languageHint: 'Sprache der Oberfläche.',
     vaultPathLabel: 'Abrechnungsordner',
-    vaultPathHint: 'Speicherort des lokalen Tresors auf dem PC.'
+    vaultPathHint: 'Speicherort des lokalen Tresors auf dem PC.',
+    changeFolder: 'Ordner ändern',
+    openFolder: 'Ordner öffnen'
   }
 }
 

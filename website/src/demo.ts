@@ -7,6 +7,7 @@ import {
   DEMO_MONTHS_SHORT,
   DEMO_PAYSLIPS,
   DEMO_VAULT_PATH,
+  formatDemoPayslipFileName,
   type DemoI18nStrings,
   type DemoLocale,
   type DemoPayslip
@@ -63,6 +64,7 @@ type ModalState =
 interface SearchItem {
   id: string
   group: string
+  icon: string
   label: string
   subtitle: string
   action: () => void
@@ -111,6 +113,10 @@ const ICONS = {
   plus: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
   dashboard: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
+  folderPlus: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>`,
+  fileText: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>`,
+  upload: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>`,
+  hardDrive: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/></svg>`,
   search: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
   panelClose: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>`,
   panelOpen: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>`,
@@ -390,13 +396,22 @@ function renderFoldersPopover(
         </button>`
         )
         .join('')}
+      <div class="demo-popover-divider" role="separator"></div>
+      <button
+        type="button"
+        role="menuitem"
+        class="demo-popover-item"
+        data-collapsed-create-folder
+      >
+        <span class="demo-popover-item-left">${ICONS.folderPlus}<span>${escapeHtml(t.createFolder)}</span></span>
+      </button>
     </div>`
 }
 
 function renderUserPopover(
   userName: string,
   demoDark: boolean,
-  explicitLocale: DemoLocale | null,
+  locale: DemoLocale,
   isCollapsed: boolean,
   aspetoOpen: boolean,
   langOpen: boolean,
@@ -472,7 +487,7 @@ function renderUserPopover(
           langOpen
             ? `<div class="demo-popover demo-popover-lang" role="menu" aria-label="${escapeHtml(t.language)}">
                 ${DEMO_LOCALES.map((code) => {
-                  const isSelected = explicitLocale === code
+                  const isSelected = locale === code
                   return `
                   <button
                     type="button"
@@ -502,7 +517,6 @@ function renderSidebarMarkup(
   sidebarOpen: boolean,
   demoDark: boolean,
   locale: DemoLocale,
-  explicitLocale: DemoLocale | null,
   foldersMenuOpen: boolean,
   userMenuOpen: boolean,
   aspetoOpen: boolean,
@@ -565,7 +579,7 @@ function renderSidebarMarkup(
           >
             ${renderAvatarImg(28, 'demo-user-logo')}
           </button>
-          ${userMenuOpen ? renderUserPopover(userName, demoDark, explicitLocale, true, aspetoOpen, langOpen, t) : ''}
+          ${userMenuOpen ? renderUserPopover(userName, demoDark, locale, true, aspetoOpen, langOpen, t) : ''}
         </div>
       </div>`
   }
@@ -716,7 +730,7 @@ function renderSidebarMarkup(
           </span>
           <span class="demo-sb-user-chevrons">${ICONS.chevronsUpDown}</span>
         </button>
-        ${userMenuOpen ? renderUserPopover(userName, demoDark, explicitLocale, false, aspetoOpen, langOpen, t) : ''}
+        ${userMenuOpen ? renderUserPopover(userName, demoDark, locale, false, aspetoOpen, langOpen, t) : ''}
       </div>
     </div>`
 }
@@ -856,17 +870,17 @@ function renderFolderDetailBody(
   t: DemoI18nStrings
 ): string {
   const docs = [...folderDocs].sort(
-    (a, b) => (a.month - b.month) || a.fileName.localeCompare(b.fileName, DEMO_LOCALE_INTL[locale])
+    (a, b) =>
+      (a.month - b.month) ||
+      formatDemoPayslipFileName(a.month, locale).localeCompare(
+        formatDemoPayslipFileName(b.month, locale),
+        DEMO_LOCALE_INTL[locale]
+      )
   )
-  const totalGross = docs.reduce((sum, d) => sum + d.grossAmount, 0)
-  const totalNet = docs.reduce((sum, d) => sum + d.netAmount, 0)
   const longMonths = DEMO_MONTHS_LONG[locale]
   const safeFolderName = escapeHtml(folder.name)
 
-  const subtitle =
-    docs.length > 0
-      ? `${docs.length} ${docs.length === 1 ? t.payslipSingular : t.payslipPlural} · ${t.grossShort} ${formatEurExact(totalGross, locale)} · ${t.netShort} ${formatEurExact(totalNet, locale)}`
-      : `0 ${t.payslipPlural}`
+  const subtitle = `${docs.length} ${docs.length === 1 ? t.payslipSingular : t.payslipPlural}`
 
   const rowsMarkup = docs
     .map((d, index) => {
@@ -875,7 +889,7 @@ function renderFolderDetailBody(
       const isSelected = selectedDocId === d.id
       const isMenuOpen = openDocMenuId === d.id
       const openUp = docs.length >= 4 && index >= docs.length - 4
-      const safeFileName = escapeHtml(d.fileName)
+      const safeFileName = escapeHtml(formatDemoPayslipFileName(d.month, locale))
       const safeId = escapeHtml(d.id)
 
       return `
@@ -924,6 +938,10 @@ function renderFolderDetailBody(
           ${ICONS.folderOpen}
           <p class="demo-empty-folder-title">${escapeHtml(t.emptyFolderTitle)}</p>
           <p class="demo-empty-folder-desc">${escapeHtml(t.emptyFolderDesc)}</p>
+          <button type="button" class="demo-import-btn" id="demo-empty-import-btn">
+            ${ICONS.upload}
+            <span>${escapeHtml(t.importPdfs)}</span>
+          </button>
         </div>`
       : `
         <div class="demo-table-wrap demo-doc-table-wrap${openDocMenuId ? ' has-open-menu' : ''}">
@@ -959,6 +977,10 @@ function renderFolderDetailBody(
         <h3 class="demo-view-title" tabindex="-1">${safeFolderName}</h3>
         <p class="demo-view-subtitle tabular-nums">${escapeHtml(subtitle)}</p>
       </div>
+      <button type="button" class="demo-import-btn" id="demo-folder-import-btn">
+        ${ICONS.upload}
+        <span>${escapeHtml(t.importHere)}</span>
+      </button>
     </div>
 
     ${contentMarkup}`
@@ -967,7 +989,7 @@ function renderFolderDetailBody(
 function renderProfileBody(
   userName: string,
   demoDark: boolean,
-  explicitLocale: DemoLocale | null,
+  locale: DemoLocale,
   t: DemoI18nStrings
 ): string {
   const safeName = escapeHtml(userName)
@@ -1025,7 +1047,7 @@ function renderProfileBody(
             <span class="demo-profile-label">${escapeHtml(t.appearance)}</span>
             <p class="demo-profile-hint">${escapeHtml(t.appearanceHint)}</p>
           </div>
-          <div class="demo-profile-row-control">
+          <div class="demo-profile-row-control demo-profile-row-control-end">
             <div class="demo-profile-seg-group" role="group" aria-label="${escapeHtml(t.appearance)}">
               <button
                 type="button"
@@ -1057,7 +1079,7 @@ function renderProfileBody(
           <div class="demo-profile-row-control">
             <div class="demo-profile-lang-group" role="group" aria-label="${escapeHtml(t.language)}">
               ${DEMO_LOCALES.map((code) => {
-                const isSelected = explicitLocale === code
+                const isSelected = locale === code
                 return `
                 <button
                   type="button"
@@ -1077,16 +1099,18 @@ function renderProfileBody(
           <div class="demo-profile-row-copy">
             <span class="demo-profile-label">${escapeHtml(t.vaultPathLabel)}</span>
             <p class="demo-profile-hint">${escapeHtml(t.vaultPathHint)}</p>
+            <div class="demo-profile-vault-path-inline">${ICONS.hardDrive}<span>${escapeHtml(DEMO_VAULT_PATH)}</span></div>
           </div>
-          <div class="demo-profile-row-control">
-            <input
-              type="text"
-              class="demo-profile-input demo-profile-vault-path"
-              value="${escapeHtml(DEMO_VAULT_PATH)}"
-              disabled
-              aria-disabled="true"
-              aria-label="${escapeHtml(t.vaultPathLabel)}"
-            />
+          <div class="demo-profile-row-control demo-profile-row-control-end">
+            <div class="demo-profile-btn-group">
+              <button type="button" class="demo-profile-secondary-btn" disabled aria-disabled="true">
+                ${escapeHtml(t.changeFolder)}
+              </button>
+              <button type="button" class="demo-profile-secondary-btn" disabled aria-disabled="true">
+                ${ICONS.folderOpen}
+                <span>${escapeHtml(t.openFolder)}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -1217,7 +1241,6 @@ export function initDemo(containerId: string): void {
   } catch {
     // Ignore storage access errors and default to 'en'.
   }
-  let explicitLocale: DemoLocale | null = null
   let activeView: 'panel' | 'folder' | 'profile' = 'panel'
   let selectedFolderId: string | null = null
   let selectedDocId: string | null = null
@@ -1584,34 +1607,31 @@ export function initDemo(containerId: string): void {
     const longMonths = DEMO_MONTHS_LONG[locale]
     return [
       {
-        id: 'action-panel',
+        id: 'action-import',
         group: t.searchGroupActions,
-        label: t.searchActionPanel,
-        subtitle: t.searchActionPanelSub,
+        icon: ICONS.upload,
+        label: t.importPdfs,
+        subtitle: t.searchActionImportSub,
         action: () => {
-          activeView = 'panel'
-          selectedFolderId = null
-          resetFolderViewState()
           closeSearch()
-          render(true)
+          showToast(t.importDemoToastTitle, t.importDemoToastSub)
         }
       },
       {
-        id: 'action-profile',
+        id: 'action-create-folder',
         group: t.searchGroupActions,
-        label: t.searchActionProfile,
-        subtitle: t.searchActionProfileSub,
+        icon: ICONS.folderPlus,
+        label: t.createFolder,
+        subtitle: t.searchActionCreateFolderSub,
         action: () => {
-          activeView = 'profile'
-          selectedFolderId = null
-          resetFolderViewState()
           closeSearch()
-          render(true)
+          openModal({ type: 'create-folder', value: '', error: null })
         }
       },
       {
         id: 'action-theme',
         group: t.searchGroupActions,
+        icon: demoDark ? ICONS.sun : ICONS.moon,
         label: t.searchActionTheme,
         subtitle: demoDark ? t.searchActionThemeToLight : t.searchActionThemeToDark,
         action: () => {
@@ -1625,6 +1645,7 @@ export function initDemo(containerId: string): void {
         return {
           id: `folder-${f.id}`,
           group: t.searchGroupFolders,
+          icon: ICONS.folder,
           label: f.name,
           subtitle:
             folderDocs.length > 0
@@ -1642,7 +1663,8 @@ export function initDemo(containerId: string): void {
       ...sortLatestFirst(docs).map((d) => ({
         id: `doc-${d.id}`,
         group: t.searchGroupPayslips,
-        label: d.fileName,
+        icon: ICONS.fileText,
+        label: formatDemoPayslipFileName(d.month, locale),
         subtitle: `${longMonths[d.month - 1] ?? d.month} ${d.year} · ${t.netShort} ${formatEurExact(d.netAmount, locale)}`,
         action: () => {
           activeView = 'folder'
@@ -1688,8 +1710,11 @@ export function initDemo(containerId: string): void {
             .map(
               (item) => `
             <button type="button" class="demo-search-item" data-search-id="${escapeHtml(item.id)}">
-              <span class="demo-search-item-label">${escapeHtml(item.label)}</span>
-              <span class="demo-search-item-sub">${escapeHtml(item.subtitle)}</span>
+              <span class="demo-search-item-icon">${item.icon}</span>
+              <span class="demo-search-item-body">
+                <span class="demo-search-item-label">${escapeHtml(item.label)}</span>
+                <span class="demo-search-item-sub">${escapeHtml(item.subtitle)}</span>
+              </span>
             </button>`
             )
             .join('')}
@@ -1782,7 +1807,6 @@ export function initDemo(containerId: string): void {
       sidebarOpen,
       demoDark,
       locale,
-      explicitLocale,
       foldersMenuOpen,
       userMenuOpen,
       aspetoOpen,
@@ -1805,6 +1829,12 @@ export function initDemo(containerId: string): void {
 
     demoSidebar.querySelector('#demo-add-folder-btn')?.addEventListener('click', (event) => {
       event.stopPropagation()
+      openModal({ type: 'create-folder', value: '', error: null })
+    })
+
+    demoSidebar.querySelector('[data-collapsed-create-folder]')?.addEventListener('click', (event) => {
+      event.stopPropagation()
+      foldersMenuOpen = false
       openModal({ type: 'create-folder', value: '', error: null })
     })
 
@@ -1873,7 +1903,6 @@ export function initDemo(containerId: string): void {
         event.stopPropagation()
         const code = btn.dataset.setLocale as DemoLocale | undefined
         if (code && DEMO_LOCALES.includes(code)) {
-          explicitLocale = code
           setLocale(code)
         }
       })
@@ -2056,7 +2085,7 @@ export function initDemo(containerId: string): void {
       demoBody.innerHTML = renderProfileBody(
         demoUserName,
         demoDark,
-        explicitLocale,
+        locale,
         t
       )
 
@@ -2070,7 +2099,6 @@ export function initDemo(containerId: string): void {
         btn.addEventListener('click', () => {
           const code = btn.dataset.profileLocale as DemoLocale | undefined
           if (code && DEMO_LOCALES.includes(code)) {
-            explicitLocale = code
             setLocale(code)
           }
         })
@@ -2107,6 +2135,14 @@ export function initDemo(containerId: string): void {
       selectedFolderId = null
       resetFolderViewState()
       render(true)
+    })
+
+    demoBody.querySelector('#demo-folder-import-btn')?.addEventListener('click', () => {
+      showToast(t.importDemoToastTitle, t.importDemoToastSub)
+    })
+
+    demoBody.querySelector('#demo-empty-import-btn')?.addEventListener('click', () => {
+      showToast(t.importDemoToastTitle, t.importDemoToastSub)
     })
 
     demoBody.querySelectorAll<HTMLTableRowElement>('.demo-doc-row').forEach((row) => {
@@ -2159,7 +2195,7 @@ export function initDemo(containerId: string): void {
           if (!removedDoc) return
           if (selectedDocId === removedDoc.id) selectedDocId = null
           render(false)
-          showToast(t.payslipDeletedTitle, removedDoc.fileName, () => {
+          showToast(t.payslipDeletedTitle, formatDemoPayslipFileName(removedDoc.month, locale), () => {
             const insertAt = Math.min(docIndex, docs.length)
             docs.splice(insertAt, 0, removedDoc)
             render(false)
@@ -2172,7 +2208,7 @@ export function initDemo(containerId: string): void {
           if (!doc) return
           selectedDocId = doc.id
           render(false)
-          showToast(action.label, `${doc.fileName} — ${t.docDemoToastSub}`)
+          showToast(action.label, `${formatDemoPayslipFileName(doc.month, locale)} — ${t.docDemoToastSub}`)
         }
       })
     })
@@ -2185,7 +2221,6 @@ export function initDemo(containerId: string): void {
   window.addEventListener('ordenados:site-locale-change', (event: Event) => {
     const nextLocale = (event as CustomEvent<{ locale?: string }>).detail?.locale as DemoLocale | undefined
     if (nextLocale && DEMO_LOCALES.includes(nextLocale)) {
-      explicitLocale = null
       setLocale(nextLocale)
     }
   })
