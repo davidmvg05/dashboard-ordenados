@@ -931,7 +931,7 @@ export function initI18n(): void {
       menu.hidden = true
       toggle.setAttribute('aria-expanded', 'false')
       if (restoreFocus) {
-        toggle.focus()
+        toggle.focus({ preventScroll: true })
       }
     }
 
@@ -941,13 +941,13 @@ export function initI18n(): void {
       if (options.length === 0) return
 
       if (focusTarget === 'first') {
-        options[0]?.focus()
+        options[0]?.focus({ preventScroll: true })
       } else if (focusTarget === 'last') {
-        options[options.length - 1]?.focus()
+        options[options.length - 1]?.focus({ preventScroll: true })
       } else {
         const active =
           options.find((btn) => btn.dataset.setSiteLang === currentLocale) ?? options[0]
-        active?.focus()
+        active?.focus({ preventScroll: true })
       }
     }
 
@@ -990,20 +990,20 @@ export function initI18n(): void {
       if (event.key === 'ArrowDown') {
         event.preventDefault()
         const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % options.length : 0
-        options[nextIndex]?.focus()
+        options[nextIndex]?.focus({ preventScroll: true })
       } else if (event.key === 'ArrowUp') {
         event.preventDefault()
         const prevIndex =
           currentIndex >= 0
             ? (currentIndex - 1 + options.length) % options.length
             : options.length - 1
-        options[prevIndex]?.focus()
+        options[prevIndex]?.focus({ preventScroll: true })
       } else if (event.key === 'Home') {
         event.preventDefault()
-        options[0]?.focus()
+        options[0]?.focus({ preventScroll: true })
       } else if (event.key === 'End') {
         event.preventDefault()
-        options[options.length - 1]?.focus()
+        options[options.length - 1]?.focus({ preventScroll: true })
       } else if (event.key === 'Escape') {
         event.preventDefault()
         closeMenu(true)
