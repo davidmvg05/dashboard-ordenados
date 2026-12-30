@@ -96,10 +96,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   de: {
     htmlLang: 'de',
     meta: {
-      homeTitle: 'ORDENADOS | Lokales Gehalts-Dashboard für Windows',
+      homeTitle: 'ORDENADOS',
       homeDescription:
         'Lokale Windows-Desktop-App, die Ihre Gehaltsabrechnungen im PDF-Format liest, organisiert und zusammenfasst. 100 % privat, ohne Cloud und ohne Konten.',
-      privacyTitle: 'Datenschutzerklärung | ORDENADOS',
+      privacyTitle: 'ORDENADOS | Datenschutzerklärung',
       privacyDescription:
         'Datenschutzerklärung der Windows-Desktop-App ORDENADOS und ihrer offiziellen Website. 100 % lokal, ohne Cloud, ohne Konten und ohne Tracking.'
     },
@@ -191,10 +191,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   en: {
     htmlLang: 'en',
     meta: {
-      homeTitle: 'ORDENADOS | Local Payslip Dashboard for Windows',
+      homeTitle: 'ORDENADOS',
       homeDescription:
         'Local desktop app for Windows that reads, organizes, and summarizes your PDF payslips. 100% private, with no cloud and no accounts.',
-      privacyTitle: 'Privacy Policy | ORDENADOS',
+      privacyTitle: 'ORDENADOS | Privacy Policy',
       privacyDescription:
         'Privacy policy for the ORDENADOS Windows desktop app and its official website. 100% local, no cloud, no accounts, and no tracking.'
     },
@@ -286,10 +286,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   es: {
     htmlLang: 'es',
     meta: {
-      homeTitle: 'ORDENADOS | Panel local de nóminas para Windows',
+      homeTitle: 'ORDENADOS',
       homeDescription:
         'Aplicación de escritorio local para Windows que lee, organiza y resume tus nóminas en PDF. 100 % privada, sin nube ni cuentas.',
-      privacyTitle: 'Política de Privacidad | ORDENADOS',
+      privacyTitle: 'ORDENADOS | Política de Privacidad',
       privacyDescription:
         'Política de privacidad de la aplicación de escritorio ORDENADOS y de su sitio web oficial. 100 % local, sin nube, sin cuentas y sin rastreo.'
     },
@@ -381,10 +381,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   fr: {
     htmlLang: 'fr',
     meta: {
-      homeTitle: 'ORDENADOS | Tableau de bord local des fiches de paie pour Windows',
+      homeTitle: 'ORDENADOS',
       homeDescription:
         'Application de bureau locale pour Windows qui lit, organise et résume vos fiches de paie PDF. 100 % privée, sans cloud ni compte.',
-      privacyTitle: 'Politique de Confidentialité | ORDENADOS',
+      privacyTitle: 'ORDENADOS | Politique de Confidentialité',
       privacyDescription:
         "Politique de confidentialité de l'application de bureau ORDENADOS et de son site officiel. 100 % local, sans cloud, sans compte et sans suivi."
     },
@@ -477,10 +477,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   pt: {
     htmlLang: 'pt-PT',
     meta: {
-      homeTitle: 'ORDENADOS | Dashboard de Ordenados local para Windows',
+      homeTitle: 'ORDENADOS',
       homeDescription:
         'Aplicação desktop local para Windows que lê, organiza e resume os seus recibos de vencimento em PDF. 100% privada, sem nuvem nem contas.',
-      privacyTitle: 'Política de Privacidade | ORDENADOS',
+      privacyTitle: 'ORDENADOS | Política de Privacidade',
       privacyDescription:
         'Política de privacidade da aplicação desktop ORDENADOS e do seu website oficial. 100% local, sem nuvem, sem contas e sem rastreamento.'
     },
@@ -672,6 +672,15 @@ function applyLocaleDom(locale: SiteLocale): void {
   document.querySelectorAll<HTMLElement>('[data-lang-current]').forEach((el) => {
     el.textContent = locale.toUpperCase()
   })
+
+  const activeFlagSvg = document.querySelector<SVGElement>(
+    `[data-set-site-lang="${locale}"] .lang-flag-icon`
+  )
+  if (activeFlagSvg) {
+    document.querySelectorAll<HTMLElement>('[data-lang-current-flag]').forEach((slot) => {
+      slot.replaceChildren(activeFlagSvg.cloneNode(true))
+    })
+  }
 
   document.querySelectorAll<HTMLButtonElement>('[data-set-site-lang]').forEach((btn) => {
     const isCurrent = btn.dataset.setSiteLang === locale

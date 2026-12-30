@@ -757,10 +757,16 @@ function renderOverviewBody(
         role="button"
         aria-label="${escapeHtml(t.openYearAria)} ${row.year}"
       >
-        <td class="demo-td-year tabular-nums">${row.year}</td>
-        <td class="tabular-nums">${row.count}</td>
+        <td class="demo-td-year tabular-nums">
+          <span class="demo-year-title">${row.year}</span>
+          <div class="demo-mobile-meta tabular-nums">
+            <span class="demo-mobile-period">${row.count} ${escapeHtml(row.count === 1 ? t.yearCountSingular : t.yearCountPlural)}</span>
+            <span class="demo-mobile-values">${escapeHtml(t.grossShort)}: ${formatEurExact(row.totalGross, locale)} · ${escapeHtml(t.netShort)}: ${formatEurExact(row.totalNet, locale)}</span>
+          </div>
+        </td>
+        <td class="demo-col-count tabular-nums">${row.count}</td>
         <td class="demo-col-gross text-right tabular-nums">${formatEurExact(row.totalGross, locale)}</td>
-        <td class="demo-td-net text-right tabular-nums">${formatEurExact(row.totalNet, locale)}</td>
+        <td class="demo-col-net demo-td-net text-right tabular-nums">${formatEurExact(row.totalNet, locale)}</td>
         <td class="demo-col-chevron text-right">${ICONS.chevronRight}</td>
       </tr>`
     )
@@ -806,19 +812,21 @@ function renderOverviewBody(
       </div>
       <div class="demo-chart-wrap">
         <div class="demo-chart-tooltip tabular-nums" id="demo-chart-tooltip" hidden aria-live="polite"></div>
-        ${renderChartSvg(points, maxValue, locale, t)}
+        <div class="demo-chart-scroll" tabindex="0" role="region" aria-label="${escapeHtml(t.chartAriaLabel)}">
+          ${renderChartSvg(points, maxValue, locale, t)}
+        </div>
       </div>
     </div>
 
     <div class="demo-table-wrap">
-      <table class="demo-table">
+      <table class="demo-table demo-year-table">
         <caption class="sr-only">${escapeHtml(t.tableCaption)}</caption>
         <thead>
           <tr>
             <th scope="col">${escapeHtml(t.colYear)}</th>
-            <th scope="col">${escapeHtml(t.colPayslips)}</th>
+            <th scope="col" class="demo-col-count">${escapeHtml(t.colPayslips)}</th>
             <th scope="col" class="demo-col-gross text-right">${escapeHtml(t.colTotalGross)}</th>
-            <th scope="col" class="text-right">${escapeHtml(t.colTotalNet)}</th>
+            <th scope="col" class="demo-col-net text-right">${escapeHtml(t.colTotalNet)}</th>
             <th scope="col" class="demo-col-chevron text-right"><span class="sr-only">${escapeHtml(t.colOpen)}</span></th>
           </tr>
         </thead>
@@ -903,11 +911,8 @@ function renderFolderDetailBody(
           <div class="demo-doc-name-inner">
             <span class="demo-doc-filename">${safeFileName}</span>
             <div class="demo-mobile-meta tabular-nums">
-              <span>${escapeHtml(period)}</span>
-              <span aria-hidden="true">·</span>
-              <span>${escapeHtml(t.grossShort)}: ${formatEurExact(d.grossAmount, locale)}</span>
-              <span aria-hidden="true">·</span>
-              <span>${escapeHtml(t.netShort)}: ${formatEurExact(d.netAmount, locale)}</span>
+              <span class="demo-mobile-period">${escapeHtml(period)}</span>
+              <span class="demo-mobile-values">${escapeHtml(t.grossShort)}: ${formatEurExact(d.grossAmount, locale)} · ${escapeHtml(t.netShort)}: ${formatEurExact(d.netAmount, locale)}</span>
             </div>
           </div>
         </td>
@@ -1263,12 +1268,15 @@ export function initDemo(containerId: string): void {
   const toasts: DemoToast[] = []
 
   const getT = (): DemoI18nStrings => DEMO_I18N[locale]
+  const mobileViewportMq = window.matchMedia('(max-width: 767px)')
+  const isMobileDemoViewport = (): boolean => mobileViewportMq.matches
 
   container.innerHTML = `
     <div class="demo-window${demoDark ? ' demo-dark' : ''}" id="demo-window">
       <header class="demo-titlebar" id="demo-titlebar"></header>
       <div class="demo-app-shell">
         <aside class="demo-sidebar" id="demo-sidebar" aria-label="${escapeHtml(getT().sidebarLabel)}"></aside>
+        <div class="demo-sidebar-backdrop" id="demo-sidebar-backdrop" hidden></div>
         <div class="demo-main" id="demo-body"></div>
       </div>
 
@@ -1298,6 +1306,7 @@ export function initDemo(containerId: string): void {
   const demoWindow = container.querySelector('#demo-window') as HTMLDivElement
   const demoTitlebar = container.querySelector('#demo-titlebar') as HTMLElement
   const demoSidebar = container.querySelector('#demo-sidebar') as HTMLElement
+  const sidebarBackdrop = container.querySelector('#demo-sidebar-backdrop') as HTMLDivElement
   const demoBody = container.querySelector('#demo-body') as HTMLDivElement
   const searchOverlay = container.querySelector('#demo-search-overlay') as HTMLDivElement
   const searchDialog = searchOverlay.querySelector('.demo-search-dialog') as HTMLDivElement
@@ -1773,6 +1782,16 @@ export function initDemo(containerId: string): void {
     closeMenus()
   })
 
+  sidebarBackdrop.addEventListener('click', () => {
+    sidebarOpen = false
+    closeMenus()
+    renderSidebar()
+  })
+
+  mobileViewportMq.addEventListener('change', () => {
+    sidebarBackdrop.hidden = !(sidebarOpen && isMobileDemoViewport())
+  })
+
   demoWindow.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault()
@@ -1790,6 +1809,10 @@ export function initDemo(containerId: string): void {
       } else if (brandMenuOpen || foldersMenuOpen || userMenuOpen || openFolderMenuId || openDocMenuId) {
         event.preventDefault()
         closeMenus()
+      } else if (sidebarOpen && isMobileDemoViewport()) {
+        event.preventDefault()
+        sidebarOpen = false
+        renderSidebar()
       }
     }
   })
@@ -1797,6 +1820,7 @@ export function initDemo(containerId: string): void {
   function renderSidebar(): void {
     const t = getT()
     demoSidebar.classList.toggle('is-collapsed', !sidebarOpen)
+    sidebarBackdrop.hidden = !(sidebarOpen && isMobileDemoViewport())
     demoSidebar.innerHTML = renderSidebarMarkup(
       folders,
       docs,
@@ -1871,6 +1895,7 @@ export function initDemo(containerId: string): void {
       langOpen = false
       foldersMenuOpen = false
       openFolderMenuId = null
+      if (isMobileDemoViewport()) sidebarOpen = false
       activeView = 'profile'
       selectedFolderId = null
       resetFolderViewState()
@@ -1917,6 +1942,7 @@ export function initDemo(containerId: string): void {
       aspetoOpen = false
       langOpen = false
       openFolderMenuId = null
+      if (isMobileDemoViewport()) sidebarOpen = false
       render(true)
     }
 
@@ -1951,6 +1977,7 @@ export function initDemo(containerId: string): void {
         aspetoOpen = false
         langOpen = false
         openFolderMenuId = null
+        if (isMobileDemoViewport()) sidebarOpen = false
         render(true)
       })
     })
@@ -1991,10 +2018,12 @@ export function initDemo(containerId: string): void {
 
   function attachOverviewInteractions(points: PlottedPoint[]): void {
     const t = getT()
+    const chartCard = demoBody.querySelector('.demo-chart-card') as HTMLDivElement | null
     const tooltip = demoBody.querySelector('#demo-chart-tooltip') as HTMLDivElement | null
     const svg = demoBody.querySelector('.demo-chart-svg') as SVGSVGElement | null
     const crosshair = demoBody.querySelector('.demo-crosshair') as SVGLineElement | null
     const importBtn = demoBody.querySelector('#demo-import-btn') as HTMLButtonElement | null
+    let activePointIndex: number | null = null
 
     importBtn?.addEventListener('click', () => {
       showToast(t.importDemoToastTitle, t.importDemoToastSub)
@@ -2003,6 +2032,7 @@ export function initDemo(containerId: string): void {
     function showPoint(index: number): void {
       const point = points[index]
       if (!point || !tooltip) return
+      activePointIndex = index
       tooltip.hidden = false
       tooltip.innerHTML = `
         <strong>${escapeHtml(point.monthLabel)}</strong>
@@ -2024,6 +2054,7 @@ export function initDemo(containerId: string): void {
     }
 
     function hideTooltip(): void {
+      activePointIndex = null
       if (tooltip) tooltip.hidden = true
       if (crosshair) crosshair.setAttribute('opacity', '0')
       demoBody.querySelectorAll<SVGGElement>('.demo-chart-point').forEach((g) => {
@@ -2037,14 +2068,37 @@ export function initDemo(containerId: string): void {
 
     demoBody.querySelectorAll<SVGRectElement>('.demo-hit-zone').forEach((rect) => {
       const index = Number(rect.dataset.pointIndex)
-      rect.addEventListener('mouseenter', () => showPoint(index))
-      rect.addEventListener('focus', () => showPoint(index))
+      rect.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'touch') {
+          showPoint(index)
+        }
+      })
+      rect.addEventListener('focus', () => {
+        if (rect.matches(':focus-visible')) {
+          showPoint(index)
+        }
+      })
       rect.addEventListener('blur', hideTooltip)
+      rect.addEventListener('click', (event) => {
+        event.stopPropagation()
+        if (activePointIndex === index) {
+          hideTooltip()
+        } else {
+          showPoint(index)
+        }
+      })
     })
 
     if (svg) {
       svg.addEventListener('mouseleave', hideTooltip)
     }
+
+    chartCard?.addEventListener('click', (event) => {
+      const target = event.target as Element | null
+      if (activePointIndex !== null && (!target || !target.closest('.demo-hit-zone'))) {
+        hideTooltip()
+      }
+    })
 
     demoBody.querySelectorAll<HTMLTableRowElement>('.demo-year-row').forEach((row) => {
       const openFolder = (): void => {

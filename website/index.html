@@ -21,8 +21,8 @@
       })();
     </script>
     <link rel="stylesheet" href="./src/styles/main.css" />
-    <title>ORDENADOS | Local Payslip Dashboard for Windows</title>
-    <meta name="title" content="ORDENADOS | Local Payslip Dashboard for Windows" />
+    <title>ORDENADOS</title>
+    <meta name="title" content="ORDENADOS" />
     <meta
       name="description"
       content="Local Windows desktop app that reads, organizes, and summarizes your PDF payslips. 100% private, with no cloud or accounts."
@@ -35,7 +35,7 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://davidmvg05.github.io/dashboard-de-ordenados/" />
-    <meta property="og:title" content="ORDENADOS | Local Payslip Dashboard for Windows" />
+    <meta property="og:title" content="ORDENADOS" />
     <meta
       property="og:description"
       content="Organize your PDF payslips locally on Windows. Free, fast, and private."
@@ -44,7 +44,7 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:url" content="https://davidmvg05.github.io/dashboard-de-ordenados/" />
-    <meta name="twitter:title" content="ORDENADOS | Local Payslip Dashboard for Windows" />
+    <meta name="twitter:title" content="ORDENADOS" />
     <meta
       name="twitter:description"
       content="Organize your PDF payslips locally on Windows. Free, fast, and private."
@@ -64,7 +64,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <a href="#inicio" class="brand-link" aria-label="ORDENADOS, back to top">
-          <span>ORDENADOS</span>
+          <span class="sr-only">O</span><img src="./logo/logotipo.svg" alt="" aria-hidden="true" class="brand-inline-logo" /><span>RDENADOS</span>
         </a>
 
         <nav class="header-nav" aria-label="Main navigation">
@@ -109,22 +109,78 @@
               aria-label="Select language"
               title="Language"
             >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                <path d="M2 12h20" />
-              </svg>
+              <span class="lang-flag-slot" data-lang-current-flag aria-hidden="true">
+                <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                  <rect width="16" height="11" fill="#012169" />
+                  <path d="M0 0L16 11M16 0L0 11" stroke="#FFFFFF" stroke-width="2.2" />
+                  <path d="M0 0L16 11M16 0L0 11" stroke="#C8102E" stroke-width="1.1" />
+                  <path d="M8 0V11M0 5.5H16" stroke="#FFFFFF" stroke-width="3.2" />
+                  <path d="M8 0V11M0 5.5H16" stroke="#C8102E" stroke-width="1.8" />
+                </svg>
+              </span>
               <span class="btn-lang-code" data-lang-current>EN</span>
               <svg class="btn-lang-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
             <div id="page-lang-menu" class="lang-menu" role="menu" aria-labelledby="page-lang-toggle" hidden>
-              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="de" aria-checked="false"><span>Deutsch</span><span class="lang-option-check" aria-hidden="true">✓</span></button>
-              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="en" aria-checked="true"><span>English</span><span class="lang-option-check" aria-hidden="true">✓</span></button>
-              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="es" aria-checked="false"><span>Español</span><span class="lang-option-check" aria-hidden="true">✓</span></button>
-              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="fr" aria-checked="false"><span>Français</span><span class="lang-option-check" aria-hidden="true">✓</span></button>
-              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="pt" aria-checked="false"><span>Português</span><span class="lang-option-check" aria-hidden="true">✓</span></button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="de" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="16" height="3.67" y="0" fill="#111111" />
+                    <rect width="16" height="3.67" y="3.67" fill="#DD0000" />
+                    <rect width="16" height="3.67" y="7.33" fill="#FFCE00" />
+                  </svg>
+                  <span>Deutsch</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="en" aria-checked="true">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="16" height="11" fill="#012169" />
+                    <path d="M0 0L16 11M16 0L0 11" stroke="#FFFFFF" stroke-width="2.2" />
+                    <path d="M0 0L16 11M16 0L0 11" stroke="#C8102E" stroke-width="1.1" />
+                    <path d="M8 0V11M0 5.5H16" stroke="#FFFFFF" stroke-width="3.2" />
+                    <path d="M8 0V11M0 5.5H16" stroke="#C8102E" stroke-width="1.8" />
+                  </svg>
+                  <span>English</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="es" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="16" height="2.75" y="0" fill="#AA151B" />
+                    <rect width="16" height="5.5" y="2.75" fill="#F1BF00" />
+                    <rect width="16" height="2.75" y="8.25" fill="#AA151B" />
+                  </svg>
+                  <span>Español</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="fr" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="5.34" height="11" x="0" fill="#002395" />
+                    <rect width="5.34" height="11" x="5.33" fill="#FFFFFF" />
+                    <rect width="5.34" height="11" x="10.66" fill="#ED2939" />
+                  </svg>
+                  <span>Français</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" role="menuitemradio" class="lang-option" data-set-site-lang="pt" aria-checked="false">
+                <span class="lang-option-left">
+                  <svg class="lang-flag-icon" viewBox="0 0 16 11" width="16" height="11" aria-hidden="true">
+                    <rect width="6.4" height="11" x="0" fill="#006600" />
+                    <rect width="9.6" height="11" x="6.4" fill="#FF0000" />
+                    <circle cx="6.4" cy="5.5" r="2.1" fill="#FFCC00" />
+                  </svg>
+                  <span>Português</span>
+                </span>
+                <span class="lang-option-check" aria-hidden="true">✓</span>
+              </button>
             </div>
           </div>
 

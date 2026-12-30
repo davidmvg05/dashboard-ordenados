@@ -148,6 +148,8 @@ export interface DemoI18nStrings {
   breadcrumbLabel: string
   payslipSingular: string
   payslipPlural: string
+  yearCountSingular: string
+  yearCountPlural: string
   grossShort: string
   netShort: string
   colFile: string
@@ -289,6 +291,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     breadcrumbLabel: 'Localização da pasta',
     payslipSingular: 'folha nesta pasta',
     payslipPlural: 'folhas nesta pasta',
+    yearCountSingular: 'vencimento',
+    yearCountPlural: 'vencimentos',
     grossShort: 'Bruto',
     netShort: 'Líquido',
     colFile: 'Ficheiro',
@@ -426,6 +430,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     breadcrumbLabel: 'Folder breadcrumb',
     payslipSingular: 'payslip in this folder',
     payslipPlural: 'payslips in this folder',
+    yearCountSingular: 'payslip',
+    yearCountPlural: 'payslips',
     grossShort: 'Gross',
     netShort: 'Net',
     colFile: 'File',
@@ -563,6 +569,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     breadcrumbLabel: 'Ubicación de la carpeta',
     payslipSingular: 'nómina en esta carpeta',
     payslipPlural: 'nóminas en esta carpeta',
+    yearCountSingular: 'nómina',
+    yearCountPlural: 'nóminas',
     grossShort: 'Bruto',
     netShort: 'Neto',
     colFile: 'Archivo',
@@ -700,6 +708,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     breadcrumbLabel: 'Fil d’Ariane du dossier',
     payslipSingular: 'bulletin dans ce dossier',
     payslipPlural: 'bulletins dans ce dossier',
+    yearCountSingular: 'fiche',
+    yearCountPlural: 'fiches',
     grossShort: 'Brut',
     netShort: 'Net',
     colFile: 'Fichier',
@@ -837,6 +847,8 @@ export const DEMO_I18N: Record<DemoLocale, DemoI18nStrings> = {
     breadcrumbLabel: 'Ordnerpfad',
     payslipSingular: 'Abrechnung in diesem Ordner',
     payslipPlural: 'Abrechnungen in diesem Ordner',
+    yearCountSingular: 'Abrechnung',
+    yearCountPlural: 'Abrechnungen',
     grossShort: 'Brutto',
     netShort: 'Netto',
     colFile: 'Datei',
