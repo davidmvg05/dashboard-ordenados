@@ -1,0 +1,817 @@
+import { setThemeToggleLabels, type ThemeToggleLabels } from './theme'
+
+export type SiteLocale = 'de' | 'en' | 'es' | 'fr' | 'pt'
+
+export interface SiteLocaleOption {
+  readonly code: SiteLocale
+  readonly label: string
+  readonly htmlLang: string
+}
+
+export const SITE_LOCALES: readonly SiteLocaleOption[] = [
+  { code: 'de', label: 'Deutsch', htmlLang: 'de' },
+  { code: 'en', label: 'English', htmlLang: 'en' },
+  { code: 'es', label: 'Español', htmlLang: 'es' },
+  { code: 'fr', label: 'Français', htmlLang: 'fr' },
+  { code: 'pt', label: 'Português', htmlLang: 'pt-PT' }
+] as const
+
+const LANG_STORAGE_KEY = 'ordenados-website-lang'
+const SITE_LOCALE_EVENT = 'ordenados:site-locale-change'
+const DEFAULT_LOCALE: SiteLocale = 'en'
+
+type I18nKey =
+  | 'skipLink'
+  | 'navDashboard'
+  | 'navFeatures'
+  | 'navLogo'
+  | 'downloadLabel'
+  | 'footerPrivacy'
+  | 'footerPortfolio'
+  | 'footerCreditPrefix'
+  | 'heroSubtitle'
+  | 'heroVideoPlaceholder'
+  | 'demoTitle'
+  | 'featuresTitle'
+  | 'feature1Title'
+  | 'feature1Desc'
+  | 'feature2Title'
+  | 'feature2Desc'
+  | 'feature3Title'
+  | 'feature3DescBefore'
+  | 'feature3DescAfter'
+  | 'feature4Title'
+  | 'feature4Desc'
+  | 'logoStoryTitle'
+  | 'logoStoryP1'
+  | 'logoStoryNote'
+  | 'ctaTitle'
+  | 'ctaSubtitle'
+  | 'privacyTitle'
+  | 'privacyLead'
+  | 'privacyS1Title'
+  | 'privacyS1Body'
+  | 'privacyS2Title'
+  | 'privacyS2Body'
+  | 'privacyS2Li1'
+  | 'privacyS2Li2'
+  | 'privacyS2Li3'
+  | 'privacyS3Title'
+  | 'privacyS3P1'
+  | 'privacyS3P2Before'
+  | 'privacyS3P2After'
+  | 'privacyS4Title'
+  | 'privacyS4P1Before'
+  | 'privacyS4P1After'
+  | 'privacyS4P2Before'
+  | 'privacyS4P2Mid'
+  | 'privacyS4P2After'
+  | 'privacyBack'
+
+interface LocaleBundle {
+  readonly htmlLang: string
+  readonly meta: {
+    readonly homeTitle: string
+    readonly homeDescription: string
+    readonly privacyTitle: string
+    readonly privacyDescription: string
+  }
+  readonly heroTitle: {
+    readonly prefix: string
+    readonly suffix: string
+  }
+  readonly aria: {
+    readonly brandLink: string
+    readonly headerNav: string
+    readonly heroVideo: string
+    readonly footerLinks: string
+    readonly langToggle: string
+    readonly langTitle: string
+  }
+  readonly themeLabels: ThemeToggleLabels
+  readonly strings: Readonly<Record<I18nKey, string>>
+}
+
+const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
+  de: {
+    htmlLang: 'de',
+    meta: {
+      homeTitle: 'ORDENADOS | Lokales Gehalts-Dashboard für Windows',
+      homeDescription:
+        'Lokale Windows-Desktop-App, die Ihre Gehaltsabrechnungen im PDF-Format liest, organisiert und zusammenfasst. 100 % privat, ohne Cloud und ohne Konten.',
+      privacyTitle: 'Datenschutzerklärung | ORDENADOS',
+      privacyDescription:
+        'Datenschutzerklärung der Windows-Desktop-App ORDENADOS und ihrer offiziellen Website. 100 % lokal, ohne Cloud, ohne Konten und ohne Tracking.'
+    },
+    heroTitle: {
+      prefix: 'Ihre Gehaltsabrechnungen mit ',
+      suffix: ' auf Ihrem PC organisiert.'
+    },
+    aria: {
+      brandLink: 'ORDENADOS, zurück zum Anfang',
+      headerNav: 'Hauptnavigation',
+      heroVideo: 'Demo-Video der Desktop-App ORDENADOS folgt in Kürze',
+      footerLinks: 'Links von David Gomes',
+      langToggle: 'Sprache auswählen',
+      langTitle: 'Sprache'
+    },
+    themeLabels: {
+      toLight: 'Zum hellen Modus wechseln',
+      toDark: 'Zum dunklen Modus wechseln',
+      titleLight: 'Heller Modus',
+      titleDark: 'Dunkler Modus'
+    },
+    strings: {
+      skipLink: 'Zum Inhalt springen',
+      navDashboard: 'Dashboard',
+      navFeatures: 'Funktionen',
+      navLogo: 'O?',
+      downloadLabel: 'Herunterladen',
+      footerPrivacy: 'Datenschutzerklärung',
+      footerPortfolio: 'Portfolio',
+      footerCreditPrefix: 'Erstellt von ',
+      heroSubtitle:
+        'Eine minimalistische Desktop-App für Windows, die Ihre PDF-Gehaltsabrechnungen liest, nach Jahren ordnet und Ihre Gehaltsentwicklung anzeigt, ohne Cloud und ohne Konten.',
+      heroVideoPlaceholder: 'Demo-Video folgt in Kürze',
+      demoTitle: 'Dashboard ausprobieren',
+      featuresTitle: 'Einfach, privat und auf Langlebigkeit ausgelegt',
+      feature1Title: '100 % Lokal und Privat',
+      feature1Desc:
+        'Alle Abrechnungen bleiben in einem lokalen Tresor auf Ihrem Computer. Ohne Cloud, ohne Konten und ohne Datenweitergabe.',
+      feature2Title: 'Automatisches PDF-Auslesen',
+      feature2Desc:
+        'Lokale Extraktion von Jahr, Monat, Brutto- und Nettobetrag direkt aus dem Text jeder Gehaltsabrechnung.',
+      feature3Title: 'Ordnung nach Jahren',
+      feature3DescBefore:
+        'Klare Jahresstruktur ohne unnötige Unterordner und Sofortsuche mit ',
+      feature3DescAfter: '.',
+      feature4Title: 'Leicht und schnell',
+      feature4Desc:
+        'Optimiertes Electron, geringer RAM-Verbrauch und ein einfacher Windows-NSIS-Installer für Installation und Updates.',
+      logoStoryTitle: 'Die Idee hinter dem Logo',
+      logoStoryP1:
+        'Bei Ordenados geht es um Geld, und Gehälter werden in Euro ausgezahlt. Deshalb basiert die Marke auf dem Buchstaben O von Ordenados, gestaltet im Stil der künftigen Euro-Banknoten der Europäischen Union mit Vogelmotiven und feinen Sicherheitslinien (Guilloche).',
+      logoStoryNote:
+        'Transparenz bei der Erstellung: Das Logo wurde nicht von Hand illustriert. Es wurde mit Gemini auf Basis von Fotos der künftigen Euro-Banknoten der Europäischen Union erstellt.',
+      ctaTitle: 'Bereit, Ihre Abrechnungen zu ordnen?',
+      ctaSubtitle:
+        'Laden Sie den offiziellen Windows-Installer herunter und bewahren Sie Ihren gesamten Verlauf sicher auf Ihrem Computer auf.',
+      privacyTitle: 'Datenschutzerklärung',
+      privacyLead:
+        'Ihre Privatsphäre ist ein Grundprinzip des Projekts ORDENADOS. Diese Seite erklärt direkt, wie Daten in der Desktop-App und auf dieser Website verarbeitet werden.',
+      privacyS1Title: '1. Über das Projekt ORDENADOS',
+      privacyS1Body:
+        'ORDENADOS ist eine lokale Windows-Desktop-App zum Lesen, Organisieren und Zusammenfassen von Gehaltsabrechnungen im PDF-Format nach Jahren, damit Sie Ihre Gehaltsentwicklung einfach und schnell auf Ihrem eigenen Computer verfolgen können.',
+      privacyS2Title: '2. Datenschutz in der Anwendung',
+      privacyS2Body:
+        'Die Anwendung arbeitet zu 100 % lokal. Alle PDF-Dateien, Indizes und Metadaten bleiben ausschließlich im lokalen Tresor auf Ihrem Computer.',
+      privacyS2Li1:
+        'Kein Cloud-Speicher und keine Synchronisierung mit externen Servern.',
+      privacyS2Li2:
+        'Keine Kontoerstellung, keine Anmeldung und keine Erhebung personenbezogener Daten.',
+      privacyS2Li3:
+        'Keine Telemetrie, keine Nutzungsstatistiken und kein Versand von Dateien an Dritte.',
+      privacyS3Title: '3. Datenschutz auf dieser Website',
+      privacyS3P1:
+        'Diese Website ist eine statische Präsentations- und Demoseite mit fiktiven Daten. Wir verwenden keine Tracking-Cookies, keine Werbung und keine Analyse-Tools.',
+      privacyS3P2Before: 'Wir nutzen lediglich ',
+      privacyS3P2After:
+        ' Ihres Browsers, um Ihre Design- und Spracheinstellung lokal auf Ihrem Gerät zu speichern.',
+      privacyS4Title: '4. Open Source und digitale Signatur',
+      privacyS4P1Before:
+        'Der Quellcode des Projekts ist zur Prüfung und Transparenz öffentlich auf ',
+      privacyS4P1After: ' verfügbar.',
+      privacyS4P2Before:
+        'Um die Integrität des Windows-Installers zu gewährleisten, wird die digitale Code-Signatur kostenlos bereitgestellt über ',
+      privacyS4P2Mid: ', mit einem Zertifikat der ',
+      privacyS4P2After: '.',
+      privacyBack: 'Zurück zur Startseite'
+    }
+  },
+  en: {
+    htmlLang: 'en',
+    meta: {
+      homeTitle: 'ORDENADOS | Local Payslip Dashboard for Windows',
+      homeDescription:
+        'Local desktop app for Windows that reads, organizes, and summarizes your PDF payslips. 100% private, with no cloud and no accounts.',
+      privacyTitle: 'Privacy Policy | ORDENADOS',
+      privacyDescription:
+        'Privacy policy for the ORDENADOS Windows desktop app and its official website. 100% local, no cloud, no accounts, and no tracking.'
+    },
+    heroTitle: {
+      prefix: 'Your payslips organized with ',
+      suffix: ' on your PC.'
+    },
+    aria: {
+      brandLink: 'ORDENADOS, back to top',
+      headerNav: 'Main navigation',
+      heroVideo: 'Demo video coming soon',
+      footerLinks: 'Links by David Gomes',
+      langToggle: 'Select language',
+      langTitle: 'Language'
+    },
+    themeLabels: {
+      toLight: 'Switch to light mode',
+      toDark: 'Switch to dark mode',
+      titleLight: 'Light mode',
+      titleDark: 'Dark mode'
+    },
+    strings: {
+      skipLink: 'Skip to content',
+      navDashboard: 'Dashboard',
+      navFeatures: 'Features',
+      navLogo: 'O?',
+      downloadLabel: 'Download',
+      footerPrivacy: 'Privacy Policy',
+      footerPortfolio: 'Portfolio',
+      footerCreditPrefix: 'Made by ',
+      heroSubtitle:
+        'A minimalist desktop app for Windows that reads your PDF payslips, organizes them by year, and shows your salary evolution, with no cloud and no accounts.',
+      heroVideoPlaceholder: 'Demo video coming soon',
+      demoTitle: 'Try the Dashboard',
+      featuresTitle: 'Simple, private, and built to last',
+      feature1Title: '100% Local and Private',
+      feature1Desc:
+        'Every payslip stays in a local vault on your computer. No cloud, no accounts, and no data sharing.',
+      feature2Title: 'Automatic PDF Reading',
+      feature2Desc:
+        'Local extraction of year, month, gross, and net amounts directly from the text inside each payslip.',
+      feature3Title: 'Organized by Year',
+      feature3DescBefore:
+        'Clean yearly structure without unnecessary subfolders, with instant search via ',
+      feature3DescAfter: '.',
+      feature4Title: 'Light and Fast',
+      feature4Desc:
+        'Optimized Electron shell, low RAM footprint, and a simple Windows NSIS installer to install and update.',
+      logoStoryTitle: 'The story behind the logo',
+      logoStoryP1:
+        'Ordenados is about money, and salaries arrive in Euros. That is why the mark starts from the letter O in Ordenados, shaped with the aesthetic of the upcoming Euro banknotes in the European Union, featuring bird motifs and fine security lines (guilloche).',
+      logoStoryNote:
+        'Transparency in creation: the logo was not illustrated by hand. It was generated with Gemini using photographs of the upcoming European Union Euro banknotes.',
+      ctaTitle: 'Ready to organize your payslips?',
+      ctaSubtitle:
+        'Download the official Windows installer and keep your entire salary history safe on your computer.',
+      privacyTitle: 'Privacy Policy',
+      privacyLead:
+        'Your privacy is a core principle of the ORDENADOS project. This page explains clearly how data is handled in the desktop application and on this website.',
+      privacyS1Title: '1. About the ORDENADOS project',
+      privacyS1Body:
+        'ORDENADOS is a local desktop application for Windows designed to read, organize, and summarize PDF payslips by year, letting you view your salary evolution quickly and simply on your own computer.',
+      privacyS2Title: '2. Privacy in the application',
+      privacyS2Body:
+        'The application runs 100% locally. All PDF files, indexes, and metadata remain exclusively in the local vault on your computer.',
+      privacyS2Li1:
+        'No cloud storage and no synchronization with external servers.',
+      privacyS2Li2:
+        'No account creation, sign-in, or collection of personal data.',
+      privacyS2Li3:
+        'No telemetry, usage analytics, or file uploads to third parties.',
+      privacyS3Title: '3. Privacy on this website',
+      privacyS3P1:
+        'This website is a static presentation and interactive demo page using fictional data. We do not use tracking cookies, advertising, or analytics tools.',
+      privacyS3P2Before: 'We only use your browser ',
+      privacyS3P2After:
+        ' to store your theme and language preferences, which stay strictly on your device.',
+      privacyS4Title: '4. Open source and code signing',
+      privacyS4P1Before:
+        'The project source code is publicly available on ',
+      privacyS4P1After: ' for audit and transparency.',
+      privacyS4P2Before:
+        'To ensure the integrity of the Windows installer, free code signing is provided by ',
+      privacyS4P2Mid: ', with a certificate issued by ',
+      privacyS4P2After: '.',
+      privacyBack: 'Back to home page'
+    }
+  },
+  es: {
+    htmlLang: 'es',
+    meta: {
+      homeTitle: 'ORDENADOS | Panel local de nóminas para Windows',
+      homeDescription:
+        'Aplicación de escritorio local para Windows que lee, organiza y resume tus nóminas en PDF. 100 % privada, sin nube ni cuentas.',
+      privacyTitle: 'Política de Privacidad | ORDENADOS',
+      privacyDescription:
+        'Política de privacidad de la aplicación de escritorio ORDENADOS y de su sitio web oficial. 100 % local, sin nube, sin cuentas y sin rastreo.'
+    },
+    heroTitle: {
+      prefix: 'Tus nóminas organizadas con ',
+      suffix: ' en tu PC.'
+    },
+    aria: {
+      brandLink: 'ORDENADOS, volver al inicio',
+      headerNav: 'Navegación principal',
+      heroVideo: 'Vídeo de demostración próximamente',
+      footerLinks: 'Enlaces de David Gomes',
+      langToggle: 'Seleccionar idioma',
+      langTitle: 'Idioma'
+    },
+    themeLabels: {
+      toLight: 'Cambiar a modo claro',
+      toDark: 'Cambiar a modo oscuro',
+      titleLight: 'Modo claro',
+      titleDark: 'Modo oscuro'
+    },
+    strings: {
+      skipLink: 'Saltar al contenido',
+      navDashboard: 'Dashboard',
+      navFeatures: 'Funciones',
+      navLogo: 'O?',
+      downloadLabel: 'Descargar',
+      footerPrivacy: 'Política de Privacidad',
+      footerPortfolio: 'Portafolio',
+      footerCreditPrefix: 'Creado por ',
+      heroSubtitle:
+        'Una aplicación de escritorio minimalista para Windows que lee tus nóminas en PDF, las organiza por año y muestra tu evolución salarial, sin nube ni cuentas.',
+      heroVideoPlaceholder: 'Vídeo de demostración próximamente',
+      demoTitle: 'Prueba el Panel',
+      featuresTitle: 'Simple, privada y pensada para durar',
+      feature1Title: '100 % Local y Privada',
+      feature1Desc:
+        'Todas las nóminas permanecen en una bóveda local en tu ordenador. Sin nube, sin cuentas y sin compartir datos.',
+      feature2Title: 'Lectura automática de PDF',
+      feature2Desc:
+        'Extracción local del año, mes, importe bruto y neto directamente desde el texto interno de cada nómina.',
+      feature3Title: 'Organización por año',
+      feature3DescBefore:
+        'Estructura limpia por año, sin subcarpetas innecesarias, con búsqueda instantánea mediante ',
+      feature3DescAfter: '.',
+      feature4Title: 'Ligera y rápida',
+      feature4Desc:
+        'Electron optimizado, bajo consumo de RAM e instalador Windows NSIS sencillo de instalar y actualizar.',
+      logoStoryTitle: 'La lógica del logotipo',
+      logoStoryP1:
+        'Ordenados trata de dinero, y el salario llega en euros. Por eso la marca parte de la letra O de Ordenados, moldeada con la estética de los futuros billetes de euro de la Unión Europea, con motivos de aves y líneas finas de seguridad (guilloché).',
+      logoStoryNote:
+        'Transparencia en la creación: el logotipo no fue ilustrado a mano. Se generó con Gemini a partir de fotografías de los futuros billetes de euro de la Unión Europea.',
+      ctaTitle: '¿Listo para organizar tus nóminas?',
+      ctaSubtitle:
+        'Descarga el instalador oficial para Windows y mantén todo tu historial salarial seguro en tu ordenador.',
+      privacyTitle: 'Política de Privacidad',
+      privacyLead:
+        'Tu privacidad es un principio fundamental del proyecto ORDENADOS. Esta página explica de forma directa cómo se tratan los datos en la aplicación de escritorio y en este sitio web.',
+      privacyS1Title: '1. Sobre el proyecto ORDENADOS',
+      privacyS1Body:
+        'ORDENADOS es una aplicación de escritorio local para Windows diseñada para leer, organizar y resumir nóminas en formato PDF por año, permitiéndote consultar tu evolución salarial de forma sencilla y rápida en tu propio ordenador.',
+      privacyS2Title: '2. Privacidad en la aplicación',
+      privacyS2Body:
+        'La aplicación funciona de forma 100 % local. Todos los archivos PDF, índices y metadatos permanecen exclusivamente en la bóveda local de tu ordenador.',
+      privacyS2Li1:
+        'Sin almacenamiento en la nube ni sincronización con servidores externos.',
+      privacyS2Li2:
+        'Sin creación de cuentas, inicios de sesión ni recopilación de datos personales.',
+      privacyS2Li3:
+        'Sin telemetría, estadísticas de uso ni envío de archivos a terceros.',
+      privacyS3Title: '3. Privacidad en este sitio web',
+      privacyS3P1:
+        'Este sitio web es una página estática de presentación y demostración con datos ficticios. No utilizamos cookies de rastreo, publicidad ni herramientas de analítica.',
+      privacyS3P2Before: 'Solo utilizamos el ',
+      privacyS3P2After:
+        ' de tu navegador para guardar tus preferencias de tema e idioma, información que permanece únicamente en tu dispositivo.',
+      privacyS4Title: '4. Código abierto y firma digital',
+      privacyS4P1Before:
+        'El código fuente del proyecto está disponible públicamente en ',
+      privacyS4P1After: ' para auditoría y transparencia.',
+      privacyS4P2Before:
+        'Para garantizar la integridad del instalador de Windows, la firma digital de código se ofrece gratuitamente mediante ',
+      privacyS4P2Mid: ', con certificado emitido por ',
+      privacyS4P2After: '.',
+      privacyBack: 'Volver a la página principal'
+    }
+  },
+  fr: {
+    htmlLang: 'fr',
+    meta: {
+      homeTitle: 'ORDENADOS | Tableau de bord local des fiches de paie pour Windows',
+      homeDescription:
+        'Application de bureau locale pour Windows qui lit, organise et résume vos fiches de paie PDF. 100 % privée, sans cloud ni compte.',
+      privacyTitle: 'Politique de Confidentialité | ORDENADOS',
+      privacyDescription:
+        "Politique de confidentialité de l'application de bureau ORDENADOS et de son site officiel. 100 % local, sans cloud, sans compte et sans suivi."
+    },
+    heroTitle: {
+      prefix: 'Vos fiches de paie organisées avec ',
+      suffix: ' sur votre PC.'
+    },
+    aria: {
+      brandLink: 'ORDENADOS, retour en haut',
+      headerNav: 'Navigation principale',
+      heroVideo: 'Vidéo de démonstration bientôt disponible',
+      footerLinks: 'Liens de David Gomes',
+      langToggle: 'Choisir la langue',
+      langTitle: 'Langue'
+    },
+    themeLabels: {
+      toLight: 'Passer en mode clair',
+      toDark: 'Passer en mode sombre',
+      titleLight: 'Mode clair',
+      titleDark: 'Mode sombre'
+    },
+    strings: {
+      skipLink: 'Aller au contenu',
+      navDashboard: 'Dashboard',
+      navFeatures: 'Fonctionnalités',
+      navLogo: 'O?',
+      downloadLabel: 'Télécharger',
+      footerPrivacy: 'Politique de Confidentialité',
+      footerPortfolio: 'Portfolio',
+      footerCreditPrefix: 'Réalisé par ',
+      heroSubtitle:
+        'Une application de bureau minimaliste pour Windows qui lit vos fiches de paie PDF, les classe par année et affiche votre évolution salariale, sans cloud ni compte.',
+      heroVideoPlaceholder: 'Vidéo de démonstration bientôt disponible',
+      demoTitle: 'Essayez le Tableau de bord',
+      featuresTitle: 'Simple, privée et conçue pour durer',
+      feature1Title: '100 % Locale et Privée',
+      feature1Desc:
+        'Toutes vos fiches de paie restent dans un coffre local sur votre ordinateur. Sans cloud, sans compte et sans partage de données.',
+      feature2Title: 'Lecture automatique des PDF',
+      feature2Desc:
+        "Extraction locale de l'année, du mois, du montant brut et net directement depuis le texte de chaque fiche de paie.",
+      feature3Title: 'Classement par année',
+      feature3DescBefore:
+        'Structure claire par année, sans sous-dossiers superflus, avec recherche instantanée via ',
+      feature3DescAfter: '.',
+      feature4Title: 'Légère et rapide',
+      feature4Desc:
+        'Electron optimisé, faible consommation de RAM et installateur Windows NSIS simple à installer et à mettre à jour.',
+      logoStoryTitle: "L'histoire du logo",
+      logoStoryP1:
+        "Ordenados parle d'argent, et le salaire arrive en euros. La marque part donc de la lettre O d'Ordenados, façonnée selon l'esthétique des futurs billets en euros de l'Union européenne, avec des motifs d'oiseaux et de fines lignes de sécurité (guilloché).",
+      logoStoryNote:
+        "Transparence sur la création : le logo n'a pas été illustré à la main. Il a été généré avec Gemini à partir de photographies des futurs billets en euros de l'Union européenne.",
+      ctaTitle: 'Prêt à organiser vos fiches de paie ?',
+      ctaSubtitle:
+        "Téléchargez l'installateur officiel pour Windows et conservez tout votre historique en sécurité sur votre ordinateur.",
+      privacyTitle: 'Politique de Confidentialité',
+      privacyLead:
+        "Votre vie privée est un principe fondamental du projet ORDENADOS. Cette page explique clairement comment les données sont traitées dans l'application de bureau et sur ce site.",
+      privacyS1Title: '1. À propos du projet ORDENADOS',
+      privacyS1Body:
+        'ORDENADOS est une application de bureau locale pour Windows conçue pour lire, organiser et résumer les fiches de paie au format PDF par année, afin de suivre votre évolution salariale simplement et rapidement sur votre propre ordinateur.',
+      privacyS2Title: "2. Confidentialité dans l'application",
+      privacyS2Body:
+        "L'application fonctionne de manière 100 % locale. Tous les fichiers PDF, index et métadonnées restent exclusivement dans le coffre local de votre ordinateur.",
+      privacyS2Li1:
+        'Aucun stockage dans le cloud ni synchronisation avec des serveurs externes.',
+      privacyS2Li2:
+        'Aucune création de compte, connexion ou collecte de données personnelles.',
+      privacyS2Li3:
+        "Aucune télémétrie, statistique d'utilisation ni envoi de fichiers à des tiers.",
+      privacyS3Title: '3. Confidentialité sur ce site',
+      privacyS3P1:
+        "Ce site est une page statique de présentation et de démonstration utilisant des données fictives. Nous n'utilisons ni cookies de suivi, ni publicité, ni outils d'analyse.",
+      privacyS3P2Before: 'Nous utilisons uniquement le ',
+      privacyS3P2After:
+        ' de votre navigateur pour enregistrer vos préférences de thème et de langue, qui restent uniquement sur votre appareil.',
+      privacyS4Title: '4. Open source et signature numérique',
+      privacyS4P1Before:
+        'Le code source du projet est disponible publiquement sur ',
+      privacyS4P1After: ' pour audit et transparence.',
+      privacyS4P2Before:
+        "Pour garantir l'intégrité de l'installateur Windows, la signature numérique du code est fournie gratuitement via ",
+      privacyS4P2Mid: ', avec un certificat délivré par ',
+      privacyS4P2After: '.',
+      privacyBack: "Retour à la page d'accueil"
+    }
+  },
+  pt: {
+    htmlLang: 'pt-PT',
+    meta: {
+      homeTitle: 'ORDENADOS | Dashboard de Ordenados local para Windows',
+      homeDescription:
+        'Aplicação desktop local para Windows que lê, organiza e resume os seus recibos de vencimento em PDF. 100% privada, sem nuvem nem contas.',
+      privacyTitle: 'Política de Privacidade | ORDENADOS',
+      privacyDescription:
+        'Política de privacidade da aplicação desktop ORDENADOS e do seu website oficial. 100% local, sem nuvem, sem contas e sem rastreamento.'
+    },
+    heroTitle: {
+      prefix: 'Os seus ',
+      suffix: ' organizados no seu PC.'
+    },
+    aria: {
+      brandLink: 'ORDENADOS, voltar ao início',
+      headerNav: 'Navegação principal',
+      heroVideo: 'Vídeo de demonstração disponível em breve',
+      footerLinks: 'Links de David Gomes',
+      langToggle: 'Selecionar idioma',
+      langTitle: 'Idioma'
+    },
+    themeLabels: {
+      toLight: 'Mudar para modo claro',
+      toDark: 'Mudar para modo escuro',
+      titleLight: 'Modo claro',
+      titleDark: 'Modo escuro'
+    },
+    strings: {
+      skipLink: 'Saltar para o conteúdo',
+      navDashboard: 'Dashboard',
+      navFeatures: 'Funcionalidades',
+      navLogo: 'O?',
+      downloadLabel: 'Descarregar',
+      footerPrivacy: 'Política de Privacidade',
+      footerPortfolio: 'Portfólio',
+      footerCreditPrefix: 'Realizado por ',
+      heroSubtitle:
+        'Uma aplicação desktop minimalista para Windows que lê os seus recibos em PDF, organiza-os por ano e mostra a evolução salarial, sem nuvem nem contas.',
+      heroVideoPlaceholder: 'Vídeo de demonstração disponível em breve',
+      demoTitle: 'Experimente o Painel',
+      featuresTitle: 'Simples, privada e pensada para durar',
+      feature1Title: '100% Local e Privado',
+      feature1Desc:
+        'Todos os recibos ficam num cofre local no seu computador. Sem nuvem, sem contas e sem partilha de dados.',
+      feature2Title: 'Leitura automática de PDFs',
+      feature2Desc:
+        'Extração local do ano, mês, valor bruto e líquido diretamente a partir do texto interno de cada recibo.',
+      feature3Title: 'Organização por Ano',
+      feature3DescBefore:
+        'Estrutura limpa por ano, sem subpastas desnecessárias, com pesquisa instantânea através de ',
+      feature3DescAfter: '.',
+      feature4Title: 'Leve e rápida',
+      feature4Desc:
+        'Electron otimizado, baixo consumo de RAM e instalador Windows NSIS simples de instalar e atualizar.',
+      logoStoryTitle: 'A lógica do logótipo',
+      logoStoryP1:
+        'Ordenados trata de dinheiro, e o ordenado chega em Euros. Por isso, a marca parte da letra O de Ordenados, moldada com a estética das futuras notas de Euro que vão circular na União Europeia, com motivos de aves e traços finos de segurança (guilloché).',
+      logoStoryNote:
+        'Transparência na criação: o logótipo não foi ilustrado à mão. Foi gerado com o Gemini a partir das fotografias das futuras notas de Euro da União Europeia.',
+      ctaTitle: 'Pronto para organizar os seus recibos?',
+      ctaSubtitle:
+        'Descarregue o instalador oficial para Windows e mantenha todo o seu histórico seguro no computador.',
+      privacyTitle: 'Política de Privacidade',
+      privacyLead:
+        'A sua privacidade é um princípio base do projeto ORDENADOS. Esta página explica de forma direta como os dados são tratados na aplicação desktop e neste website.',
+      privacyS1Title: '1. Sobre o projeto ORDENADOS',
+      privacyS1Body:
+        'O ORDENADOS é uma aplicação desktop local para Windows concebida para ler, organizar e resumir recibos de vencimento em formato PDF por ano, permitindo consultar a evolução salarial de forma simples e rápida no seu próprio computador.',
+      privacyS2Title: '2. Privacidade na aplicação',
+      privacyS2Body:
+        'A aplicação funciona de forma 100% local. Todos os ficheiros PDF, índices e metadados permanecem exclusivamente no cofre local do seu computador.',
+      privacyS2Li1:
+        'Sem armazenamento na nuvem nem sincronização com servidores externos.',
+      privacyS2Li2:
+        'Sem criação de contas, inícios de sessão ou recolha de dados pessoais.',
+      privacyS2Li3:
+        'Sem telemetria, estatísticas de utilização ou envio de ficheiros para terceiros.',
+      privacyS3Title: '3. Privacidade neste website',
+      privacyS3P1:
+        'Este website é uma página estática de apresentação e demonstração com dados fictícios. Não utilizamos cookies de rastreamento, publicidade nem ferramentas de analytics.',
+      privacyS3P2Before: 'Apenas recorremos ao ',
+      privacyS3P2After:
+        ' do seu browser para guardar as suas preferências de tema e idioma, informação que permanece apenas no seu dispositivo.',
+      privacyS4Title: '4. Código aberto e assinatura digital',
+      privacyS4P1Before:
+        'O código fonte do projeto está disponível publicamente no ',
+      privacyS4P1After: ' para auditoria e transparência.',
+      privacyS4P2Before:
+        'Para garantir a integridade do instalador Windows, a assinatura digital de código é fornecida gratuitamente através de ',
+      privacyS4P2Mid: ', com certificado emitido pela ',
+      privacyS4P2After: '.',
+      privacyBack: 'Voltar à página inicial'
+    }
+  }
+}
+
+export function isSiteLocale(value: string | null | undefined): value is SiteLocale {
+  return value === 'de' || value === 'en' || value === 'es' || value === 'fr' || value === 'pt'
+}
+
+export function getStoredSiteLocale(): SiteLocale {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY)
+    if (isSiteLocale(saved)) {
+      return saved
+    }
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+  return DEFAULT_LOCALE
+}
+
+function saveSiteLocale(locale: SiteLocale): void {
+  try {
+    window.localStorage.setItem(LANG_STORAGE_KEY, locale)
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
+
+function renderHeroTitle(el: HTMLElement, prefix: string, suffix: string): void {
+  const word = document.createElement('span')
+  word.className = 'hero-word-ordenados'
+
+  const sr = document.createElement('span')
+  sr.className = 'sr-only'
+  sr.textContent = 'o'
+
+  const img = document.createElement('img')
+  img.src = './logo/logotipo.svg'
+  img.alt = ''
+  img.setAttribute('aria-hidden', 'true')
+  img.className = 'hero-inline-logo'
+
+  word.append(sr, img, document.createTextNode('rdenados'))
+  el.replaceChildren(
+    document.createTextNode(prefix),
+    word,
+    document.createTextNode(suffix)
+  )
+}
+
+function applyLocaleDom(locale: SiteLocale): void {
+  const bundle = TRANSLATIONS[locale]
+  const isPrivacyPage = document.body.dataset.page === 'privacy'
+
+  document.documentElement.lang = bundle.htmlLang
+  document.title = isPrivacyPage ? bundle.meta.privacyTitle : bundle.meta.homeTitle
+
+  const descMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+  if (descMeta) {
+    descMeta.content = isPrivacyPage
+      ? bundle.meta.privacyDescription
+      : bundle.meta.homeDescription
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n as I18nKey | undefined
+    if (key && key in bundle.strings) {
+      el.textContent = bundle.strings[key]
+    }
+  })
+
+  const heroTitleEl = document.querySelector<HTMLElement>('[data-i18n-hero-title]')
+  if (heroTitleEl) {
+    renderHeroTitle(heroTitleEl, bundle.heroTitle.prefix, bundle.heroTitle.suffix)
+  }
+
+  const brandLink = document.querySelector<HTMLElement>('.brand-link')
+  if (brandLink) {
+    brandLink.setAttribute('aria-label', bundle.aria.brandLink)
+  }
+
+  const headerNav = document.querySelector<HTMLElement>('.header-nav')
+  if (headerNav) {
+    headerNav.setAttribute('aria-label', bundle.aria.headerNav)
+  }
+
+  const heroVideo = document.querySelector<HTMLElement>('.hero-video, .hero-video-placeholder')
+  if (heroVideo) {
+    heroVideo.setAttribute('aria-label', bundle.aria.heroVideo)
+  }
+
+  const footerLinks = document.querySelector<HTMLElement>('.footer-text-links')
+  if (footerLinks) {
+    footerLinks.setAttribute('aria-label', bundle.aria.footerLinks)
+  }
+
+  const langToggle = document.getElementById('page-lang-toggle')
+  if (langToggle) {
+    langToggle.setAttribute('aria-label', bundle.aria.langToggle)
+    langToggle.setAttribute('title', bundle.aria.langTitle)
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-lang-current]').forEach((el) => {
+    el.textContent = locale.toUpperCase()
+  })
+
+  document.querySelectorAll<HTMLButtonElement>('[data-set-site-lang]').forEach((btn) => {
+    const isCurrent = btn.dataset.setSiteLang === locale
+    btn.setAttribute('aria-checked', String(isCurrent))
+  })
+
+  setThemeToggleLabels(bundle.themeLabels, 'page-theme-toggle')
+}
+
+function dispatchLocaleChange(locale: SiteLocale): void {
+  window.dispatchEvent(
+    new CustomEvent<{ locale: SiteLocale }>(SITE_LOCALE_EVENT, {
+      detail: { locale }
+    })
+  )
+}
+
+export function initI18n(): void {
+  let currentLocale: SiteLocale = getStoredSiteLocale()
+  applyLocaleDom(currentLocale)
+
+  const toggle = document.getElementById('page-lang-toggle') as HTMLButtonElement | null
+  const menu = document.getElementById('page-lang-menu') as HTMLElement | null
+
+  if (toggle && menu) {
+    const options = Array.from(
+      menu.querySelectorAll<HTMLButtonElement>('[data-set-site-lang]')
+    )
+
+    const isOpen = (): boolean => !menu.hidden
+
+    const closeMenu = (restoreFocus: boolean): void => {
+      if (!isOpen()) return
+      menu.hidden = true
+      toggle.setAttribute('aria-expanded', 'false')
+      if (restoreFocus) {
+        toggle.focus()
+      }
+    }
+
+    const openMenu = (focusTarget: 'active' | 'first' | 'last'): void => {
+      menu.hidden = false
+      toggle.setAttribute('aria-expanded', 'true')
+      if (options.length === 0) return
+
+      if (focusTarget === 'first') {
+        options[0]?.focus()
+      } else if (focusTarget === 'last') {
+        options[options.length - 1]?.focus()
+      } else {
+        const active =
+          options.find((btn) => btn.dataset.setSiteLang === currentLocale) ?? options[0]
+        active?.focus()
+      }
+    }
+
+    const selectLocale = (next: SiteLocale): void => {
+      currentLocale = next
+      saveSiteLocale(next)
+      applyLocaleDom(next)
+      dispatchLocaleChange(next)
+      closeMenu(true)
+    }
+
+    toggle.addEventListener('click', (event: MouseEvent) => {
+      event.stopPropagation()
+      if (isOpen()) {
+        closeMenu(false)
+      } else {
+        openMenu('active')
+      }
+    })
+
+    toggle.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        openMenu('first')
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        openMenu('last')
+      } else if (event.key === 'Escape' && isOpen()) {
+        event.preventDefault()
+        closeMenu(true)
+      }
+    })
+
+    menu.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (options.length === 0) return
+      const currentIndex = options.indexOf(
+        document.activeElement as HTMLButtonElement
+      )
+
+      if (event.key === 'ArrowDown') {
+        event.preventDefault()
+        const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % options.length : 0
+        options[nextIndex]?.focus()
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault()
+        const prevIndex =
+          currentIndex >= 0
+            ? (currentIndex - 1 + options.length) % options.length
+            : options.length - 1
+        options[prevIndex]?.focus()
+      } else if (event.key === 'Home') {
+        event.preventDefault()
+        options[0]?.focus()
+      } else if (event.key === 'End') {
+        event.preventDefault()
+        options[options.length - 1]?.focus()
+      } else if (event.key === 'Escape') {
+        event.preventDefault()
+        closeMenu(true)
+      } else if (event.key === 'Tab') {
+        closeMenu(false)
+      }
+    })
+
+    options.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const value = btn.dataset.setSiteLang
+        if (isSiteLocale(value)) {
+          selectLocale(value)
+        }
+      })
+    })
+
+    document.addEventListener('click', (event: MouseEvent) => {
+      if (!isOpen()) return
+      const target = event.target as Node | null
+      if (target && (toggle.contains(target) || menu.contains(target))) {
+        return
+      }
+      closeMenu(false)
+    })
+  }
+
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== LANG_STORAGE_KEY) return
+    if (!isSiteLocale(event.newValue)) return
+    currentLocale = event.newValue
+    applyLocaleDom(currentLocale)
+    dispatchLocaleChange(currentLocale)
+  })
+}

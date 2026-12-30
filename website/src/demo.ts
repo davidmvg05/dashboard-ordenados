@@ -396,7 +396,7 @@ function renderFoldersPopover(
 function renderUserPopover(
   userName: string,
   demoDark: boolean,
-  locale: DemoLocale,
+  explicitLocale: DemoLocale | null,
   isCollapsed: boolean,
   aspetoOpen: boolean,
   langOpen: boolean,
@@ -471,19 +471,20 @@ function renderUserPopover(
         ${
           langOpen
             ? `<div class="demo-popover demo-popover-lang" role="menu" aria-label="${escapeHtml(t.language)}">
-                ${DEMO_LOCALES.map(
-                  (code) => `
+                ${DEMO_LOCALES.map((code) => {
+                  const isSelected = explicitLocale === code
+                  return `
                   <button
                     type="button"
                     role="menuitemradio"
-                    aria-checked="${locale === code}"
-                    class="demo-popover-item${locale === code ? ' is-selected' : ''}"
+                    aria-checked="${isSelected}"
+                    class="demo-popover-item${isSelected ? ' is-selected' : ''}"
                     data-set-locale="${code}"
                   >
                     <span class="demo-popover-item-left">${FLAG_SVGS[code]}<span>${code.toUpperCase()}</span></span>
-                    ${locale === code ? ICONS.check : ''}
+                    ${isSelected ? ICONS.check : ''}
                   </button>`
-                ).join('')}
+                }).join('')}
               </div>`
             : ''
         }
@@ -501,6 +502,7 @@ function renderSidebarMarkup(
   sidebarOpen: boolean,
   demoDark: boolean,
   locale: DemoLocale,
+  explicitLocale: DemoLocale | null,
   foldersMenuOpen: boolean,
   userMenuOpen: boolean,
   aspetoOpen: boolean,
@@ -563,7 +565,7 @@ function renderSidebarMarkup(
           >
             ${renderAvatarImg(28, 'demo-user-logo')}
           </button>
-          ${userMenuOpen ? renderUserPopover(userName, demoDark, locale, true, aspetoOpen, langOpen, t) : ''}
+          ${userMenuOpen ? renderUserPopover(userName, demoDark, explicitLocale, true, aspetoOpen, langOpen, t) : ''}
         </div>
       </div>`
   }
@@ -714,7 +716,7 @@ function renderSidebarMarkup(
           </span>
           <span class="demo-sb-user-chevrons">${ICONS.chevronsUpDown}</span>
         </button>
-        ${userMenuOpen ? renderUserPopover(userName, demoDark, locale, false, aspetoOpen, langOpen, t) : ''}
+        ${userMenuOpen ? renderUserPopover(userName, demoDark, explicitLocale, false, aspetoOpen, langOpen, t) : ''}
       </div>
     </div>`
 }
@@ -965,7 +967,7 @@ function renderFolderDetailBody(
 function renderProfileBody(
   userName: string,
   demoDark: boolean,
-  locale: DemoLocale,
+  explicitLocale: DemoLocale | null,
   t: DemoI18nStrings
 ): string {
   const safeName = escapeHtml(userName)
@@ -1054,18 +1056,19 @@ function renderProfileBody(
           </div>
           <div class="demo-profile-row-control">
             <div class="demo-profile-lang-group" role="group" aria-label="${escapeHtml(t.language)}">
-              ${DEMO_LOCALES.map(
-                (code) => `
+              ${DEMO_LOCALES.map((code) => {
+                const isSelected = explicitLocale === code
+                return `
                 <button
                   type="button"
-                  class="demo-profile-lang-btn${locale === code ? ' is-active' : ''}"
+                  class="demo-profile-lang-btn${isSelected ? ' is-active' : ''}"
                   data-profile-locale="${code}"
-                  aria-pressed="${locale === code}"
+                  aria-pressed="${isSelected}"
                 >
                   ${FLAG_SVGS[code]}
                   <span>${code.toUpperCase()}</span>
                 </button>`
-              ).join('')}
+              }).join('')}
             </div>
           </div>
         </div>
@@ -1205,7 +1208,16 @@ export function initDemo(containerId: string): void {
   let folderSeq = 1
   let toastSeq = 1
 
-  let locale: DemoLocale = 'pt'
+  let locale: DemoLocale = 'en'
+  try {
+    const stored = window.localStorage.getItem('ordenados-website-lang') as DemoLocale | null
+    if (stored && DEMO_LOCALES.includes(stored)) {
+      locale = stored
+    }
+  } catch {
+    // Ignore storage access errors and default to 'en'.
+  }
+  let explicitLocale: DemoLocale | null = null
   let activeView: 'panel' | 'folder' | 'profile' = 'panel'
   let selectedFolderId: string | null = null
   let selectedDocId: string | null = null
@@ -1334,6 +1346,7 @@ export function initDemo(containerId: string): void {
     renderTitlebar()
     renderToasts()
     render(false)
+    if (modalState) renderModal(false)
     if (searchOpen) renderSearchResults()
   }
 
@@ -1769,6 +1782,7 @@ export function initDemo(containerId: string): void {
       sidebarOpen,
       demoDark,
       locale,
+      explicitLocale,
       foldersMenuOpen,
       userMenuOpen,
       aspetoOpen,
@@ -1859,6 +1873,7 @@ export function initDemo(containerId: string): void {
         event.stopPropagation()
         const code = btn.dataset.setLocale as DemoLocale | undefined
         if (code && DEMO_LOCALES.includes(code)) {
+          explicitLocale = code
           setLocale(code)
         }
       })
@@ -2041,7 +2056,7 @@ export function initDemo(containerId: string): void {
       demoBody.innerHTML = renderProfileBody(
         demoUserName,
         demoDark,
-        locale,
+        explicitLocale,
         t
       )
 
@@ -2055,6 +2070,7 @@ export function initDemo(containerId: string): void {
         btn.addEventListener('click', () => {
           const code = btn.dataset.profileLocale as DemoLocale | undefined
           if (code && DEMO_LOCALES.includes(code)) {
+            explicitLocale = code
             setLocale(code)
           }
         })
@@ -2165,6 +2181,14 @@ export function initDemo(containerId: string): void {
       backBtn?.focus()
     }
   }
+
+  window.addEventListener('ordenados:site-locale-change', (event: Event) => {
+    const nextLocale = (event as CustomEvent<{ locale?: string }>).detail?.locale as DemoLocale | undefined
+    if (nextLocale && DEMO_LOCALES.includes(nextLocale)) {
+      explicitLocale = null
+      setLocale(nextLocale)
+    }
+  })
 
   renderTitlebar()
   render(false)
