@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { DocumentType } from '../../shared/types'
-import { getMonthNameEn } from './vault'
+import type { AppLanguage, DocumentType } from '../../shared/types'
+import { MONTH_NAMES_EN } from './vault'
 
 type PdfJsModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs')
 let pdfjsPromise: Promise<PdfJsModule> | null = null
@@ -469,8 +469,44 @@ export function buildDocumentSignature(
   }
 }
 
-export function buildStandardFileName(_year: number, month: number): string {
-  return `Payslip - ${getMonthNameEn(month)}.pdf`
+const STANDARD_FILENAME_PREFIX: Readonly<Record<AppLanguage, string>> = {
+  pt: 'Talão de Vencimento',
+  en: 'Payslip',
+  es: 'Nómina',
+  fr: 'Bulletin de paie',
+  de: 'Gehaltsabrechnung',
+}
+
+const MONTH_NAMES_BY_LANGUAGE: Readonly<Record<AppLanguage, readonly string[]>> = {
+  pt: [
+    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+  ],
+  en: MONTH_NAMES_EN,
+  es: [
+    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  ],
+  fr: [
+    'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+    'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre',
+  ],
+  de: [
+    'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+    'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember',
+  ],
+}
+
+export function buildStandardFileName(
+  _year: number,
+  month: number,
+  language: AppLanguage = 'en',
+): string {
+  const index = Math.max(1, Math.min(12, Math.trunc(month))) - 1
+  const prefix = STANDARD_FILENAME_PREFIX[language] ?? STANDARD_FILENAME_PREFIX.en
+  const months = MONTH_NAMES_BY_LANGUAGE[language] ?? MONTH_NAMES_BY_LANGUAGE.en
+  const monthName = months[index] ?? months[0]
+  return `${prefix} - ${monthName}.pdf`
 }
 
 export function analyzeTextAndFilename(

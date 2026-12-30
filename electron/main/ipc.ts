@@ -813,10 +813,11 @@ export function registerIpcHandlers(
         if (!Array.isArray(filePaths)) {
           throw new Error('Lista de ficheiros inválida.')
         }
-        const [documents, rulesData, settings] = await Promise.all([
+        const [documents, rulesData, settings, appConfig] = await Promise.all([
           store.readIndex(),
           store.readRules(),
           store.readSettings(),
+          readAppConfig(userDataPath),
         ])
         const maxBytes = settings.maxFileSizeMb * 1024 * 1024
         const folders = await buildFolderTree(store.filesRoot, documents)
@@ -874,7 +875,11 @@ export function registerIpcHandlers(
               rulesData.learnedRules,
               existingPaths,
             )
-            const suggestedFileName = buildStandardFileName(parsed.year, parsed.month)
+            const suggestedFileName = buildStandardFileName(
+              parsed.year,
+              parsed.month,
+              appConfig.language,
+            )
             const duplicate = hashToDoc.get(sha256)
             candidates.push({
               tempId: `cand-${crypto.randomUUID()}`,

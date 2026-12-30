@@ -335,6 +335,19 @@ describe('pdf-parser analyzeTextAndFilename', () => {
     assert.equal(buildStandardFileName(2025, 3), 'Payslip - March.pdf')
   })
 
+  it('formats buildStandardFileName across all 5 supported languages', () => {
+    assert.equal(buildStandardFileName(2025, 1, 'pt'), 'Talão de Vencimento - Janeiro.pdf')
+    assert.equal(buildStandardFileName(2025, 3, 'pt'), 'Talão de Vencimento - Março.pdf')
+    assert.equal(buildStandardFileName(2025, 1, 'en'), 'Payslip - January.pdf')
+    assert.equal(buildStandardFileName(2025, 9, 'en'), 'Payslip - September.pdf')
+    assert.equal(buildStandardFileName(2025, 1, 'es'), 'Nómina - Enero.pdf')
+    assert.equal(buildStandardFileName(2025, 12, 'es'), 'Nómina - Diciembre.pdf')
+    assert.equal(buildStandardFileName(2025, 1, 'fr'), 'Bulletin de paie - Janvier.pdf')
+    assert.equal(buildStandardFileName(2025, 2, 'fr'), 'Bulletin de paie - Février.pdf')
+    assert.equal(buildStandardFileName(2025, 1, 'de'), 'Gehaltsabrechnung - Januar.pdf')
+    assert.equal(buildStandardFileName(2025, 3, 'de'), 'Gehaltsabrechnung - März.pdf')
+  })
+
   it('extracts row-order 2-column payslip totals (Total Ilíquido / Total Descontos / Total Líquido)', () => {
     const info = analyzeTextAndFilename(
       'talao.pdf',
