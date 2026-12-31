@@ -193,7 +193,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       logoStoryP1:
         'Bei Ordenados geht es um Geld, und Gehälter werden in Euro ausgezahlt. Deshalb basiert die Marke auf dem Buchstaben O von Ordenados, gestaltet im Stil der künftigen Euro-Banknoten der Europäischen Union mit Vogelmotiven und feinen Sicherheitslinien (Guilloche).',
       logoStoryNote:
-        'Transparenz bei der Erstellung: Das Logo wurde nicht von Hand illustriert. Es wurde mit Gemini auf Basis von Fotos der künftigen Euro-Banknoten der Europäischen Union erstellt.',
+        'Als eigenständiges Markenzeichen für ORDENADOS neu gestaltet — für klare Lesbarkeit in jeder Größe, vom Windows-App-Symbol bis zur Website.',
       ctaTitle: 'Bereit, Ihre Abrechnungen zu ordnen?',
       ctaSubtitle:
         'Laden Sie den offiziellen Windows-Installer herunter und bewahren Sie Ihren gesamten Verlauf sicher auf Ihrem Computer auf.',
@@ -322,7 +322,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       logoStoryP1:
         'Ordenados is about money, and salaries arrive in Euros. That is why the mark starts from the letter O in Ordenados, shaped with the aesthetic of the upcoming Euro banknotes in the European Union, featuring bird motifs and fine security lines (guilloche).',
       logoStoryNote:
-        'Transparency in creation: the logo was not illustrated by hand. It was generated with Gemini using photographs of the upcoming European Union Euro banknotes.',
+        'Redesigned as a dedicated brand mark for ORDENADOS, crafted for crisp legibility at every size, from the Windows app icon to the website.',
       ctaTitle: 'Ready to organize your payslips?',
       ctaSubtitle:
         'Download the official Windows installer and keep your entire salary history safe on your computer.',
@@ -451,7 +451,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       logoStoryP1:
         'Ordenados trata de dinero, y el salario llega en euros. Por eso la marca parte de la letra O de Ordenados, moldeada con la estética de los futuros billetes de euro de la Unión Europea, con motivos de aves y líneas finas de seguridad (guilloché).',
       logoStoryNote:
-        'Transparencia en la creación: el logotipo no fue ilustrado a mano. Se generó con Gemini a partir de fotografías de los futuros billetes de euro de la Unión Europea.',
+        'Rediseñado como marca propia para ORDENADOS, concebido para ofrecer una legibilidad nítida en cualquier tamaño, desde el icono de la aplicación de Windows hasta el sitio web.',
       ctaTitle: '¿Listo para organizar tus nóminas?',
       ctaSubtitle:
         'Descarga el instalador oficial para Windows y mantén todo tu historial salarial seguro en tu ordenador.',
@@ -581,7 +581,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       logoStoryP1:
         "Ordenados parle d'argent, et le salaire arrive en euros. La marque part donc de la lettre O d'Ordenados, façonnée selon l'esthétique des futurs billets en euros de l'Union européenne, avec des motifs d'oiseaux et de fines lignes de sécurité (guilloché).",
       logoStoryNote:
-        "Transparence sur la création : le logo n'a pas été illustré à la main. Il a été généré avec Gemini à partir de photographies des futurs billets en euros de l'Union européenne.",
+        "Repensé comme marque dédiée à ORDENADOS, conçu pour une lisibilité nette à toutes les tailles, de l'icône de l'application Windows au site web.",
       ctaTitle: 'Prêt à organiser vos fiches de paie ?',
       ctaSubtitle:
         "Téléchargez l'installateur officiel pour Windows et conservez tout votre historique en sécurité sur votre ordinateur.",
@@ -710,7 +710,7 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       logoStoryP1:
         'Ordenados trata de dinheiro, e o ordenado chega em Euros. Por isso, a marca parte da letra O de Ordenados, moldada com a estética das futuras notas de Euro que vão circular na União Europeia, com motivos de aves e traços finos de segurança (guilloché).',
       logoStoryNote:
-        'Transparência na criação: o logótipo não foi ilustrado à mão. Foi gerado com o Gemini a partir das fotografias das futuras notas de Euro da União Europeia.',
+        'Redesenhado como marca própria para o ORDENADOS, concebido para uma legibilidade nítida em todos os tamanhos, desde o ícone da aplicação Windows até ao website.',
       ctaTitle: 'Pronto para organizar os seus recibos?',
       ctaSubtitle:
         'Descarregue o instalador oficial para Windows e mantenha todo o seu histórico seguro no computador.',
@@ -808,6 +808,8 @@ function renderHeroTitle(el: HTMLElement, prefix: string, suffix: string): void 
   const img = document.createElement('img')
   img.src = './logo/logotipo.svg'
   img.alt = ''
+  img.width = 48
+  img.height = 48
   img.setAttribute('aria-hidden', 'true')
   img.className = 'hero-inline-logo'
 
