@@ -94,6 +94,8 @@ export type I18nKey =
 interface LocaleBundle {
   readonly htmlLang: string
   readonly featuresSlug: string
+  readonly contactSlug: string
+  readonly privacySlug: string
   readonly meta: {
     readonly homeTitle: string
     readonly homeDescription: string
@@ -124,6 +126,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   de: {
     htmlLang: 'de',
     featuresSlug: 'funktionen',
+    contactSlug: 'kontakt',
+    privacySlug: 'datenschutzerklaerung',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -251,6 +255,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   en: {
     htmlLang: 'en',
     featuresSlug: 'features',
+    contactSlug: 'contact',
+    privacySlug: 'privacy-policy',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -378,6 +384,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   es: {
     htmlLang: 'es',
     featuresSlug: 'funciones',
+    contactSlug: 'contacto',
+    privacySlug: 'politica-de-privacidad',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -505,6 +513,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   fr: {
     htmlLang: 'fr',
     featuresSlug: 'fonctionnalites',
+    contactSlug: 'contact',
+    privacySlug: 'politique-de-confidentialite',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -633,6 +643,8 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
   pt: {
     htmlLang: 'pt-PT',
     featuresSlug: 'funcionalidades',
+    contactSlug: 'contacto',
+    privacySlug: 'politica-de-privacidade',
     meta: {
       homeTitle: 'ORDENADOS',
       homeDescription:
@@ -842,6 +854,26 @@ function applyLocaleDom(locale: SiteLocale, cache: I18nDomCache): void {
     const currentHash = window.location.hash.slice(1)
     if (FEATURE_SLUGS.has(currentHash) && currentHash !== bundle.featuresSlug) {
       window.history.replaceState(null, '', `#${bundle.featuresSlug}`)
+    }
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-i18n="footerPrivacy"]').forEach((link) => {
+    link.href = `./${bundle.privacySlug}`
+  })
+  document.querySelectorAll<HTMLAnchorElement>('a[data-i18n="footerContact"]').forEach((link) => {
+    link.href = `./${bundle.contactSlug}`
+  })
+
+  if (isPrivacyPage || isContactPage) {
+    const expectedSlug = isPrivacyPage ? bundle.privacySlug : bundle.contactSlug
+    const pathParts = window.location.pathname.split('/')
+    const lastPart = (pathParts[pathParts.length - 1] ?? '').replace(/\.html$/i, '')
+    if (lastPart && lastPart !== expectedSlug) {
+      window.history.replaceState(
+        null,
+        '',
+        `./${expectedSlug}${window.location.search}${window.location.hash}`
+      )
     }
   }
 
