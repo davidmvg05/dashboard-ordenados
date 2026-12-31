@@ -188,9 +188,9 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
     ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     backgroundColor: initialDark ? '#0A0A0A' : '#FFFFFF',
     autoHideMenuBar: true,
-    titleBarStyle: 'hidden',
     ...(process.platform === 'win32'
       ? {
+          titleBarStyle: 'hidden' as const,
           titleBarOverlay: {
             color: initialDark ? '#141414' : '#F5F5F5',
             symbolColor: initialDark ? '#FAFAFA' : '#0A0A0A',

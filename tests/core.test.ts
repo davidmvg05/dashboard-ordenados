@@ -42,7 +42,13 @@ import {
   readAppConfig,
   writeAppConfig,
 } from '../electron/main/app-config'
-import { compareSemver, isAllowedExternalHttpsUrl, isNewerVersion } from '../electron/main/updater'
+import {
+  compareSemver,
+  isAllowedExternalHttpsUrl,
+  isNewerVersion,
+  resolveExpectedAssetName,
+  selectReleaseAsset,
+} from '../electron/main/updater'
 import type {
   DocumentRecord,
   LearnedRoutingRule,
@@ -818,6 +824,102 @@ describe('updater semver', () => {
     assert.equal(isNewerVersion('1.0.0', '1.0.0'), false)
     assert.equal(isNewerVersion('1.0.0-beta.1', '1.0.0'), true)
     assert.equal(isNewerVersion('1.0.0', '1.0.0-beta.1'), false)
+  })
+})
+
+describe('updater asset selection', () => {
+  it('resolveExpectedAssetName maps supported platform/arch/env combinations and rejects others', () => {
+    assert.equal(resolveExpectedAssetName('win32', 'x64', {}), 'ORDENADOS-Setup-x64.exe')
+    assert.equal(resolveExpectedAssetName('win32', 'arm64', {}), 'ORDENADOS-Setup-arm64.exe')
+    assert.equal(
+      resolveExpectedAssetName('linux', 'x64', { APPIMAGE: '/opt/ORDENADOS.AppImage' }),
+      'ORDENADOS-linux-x86_64.AppImage',
+    )
+    // Linux .deb / .rpm (no APPIMAGE env)
+    assert.equal(resolveExpectedAssetName('linux', 'x64', {}), null)
+    assert.equal(resolveExpectedAssetName('linux', 'x64', { APPIMAGE: '' }), null)
+    // Unsupported platform / arch
+    assert.equal(resolveExpectedAssetName('darwin', 'arm64', {}), null)
+    assert.equal(resolveExpectedAssetName('win32', 'ia32', {}), null)
+  })
+
+  it('selectReleaseAsset selects exact matching asset with valid GitHub HTTPS URL', () => {
+    const assets = [
+      {
+        name: 'ORDENADOS-Setup-arm64.exe',
+        browser_download_url:
+          'https://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-Setup-arm64.exe',
+      },
+      {
+        name: 'ORDENADOS-Setup-x64.exe',
+        browser_download_url:
+          'https://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-Setup-x64.exe',
+      },
+    ]
+
+    assert.deepEqual(selectReleaseAsset(assets, 'win32', 'x64', {}), {
+      assetName: 'ORDENADOS-Setup-x64.exe',
+      assetUrl:
+        'https://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-Setup-x64.exe',
+      canAutoUpdate: true,
+    })
+
+    assert.deepEqual(
+      selectReleaseAsset(
+        [
+          {
+            name: 'ORDENADOS-linux-x86_64.AppImage',
+            browser_download_url:
+              'https://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-linux-x86_64.AppImage',
+          },
+        ],
+        'linux',
+        'x64',
+        { APPIMAGE: '/usr/local/bin/ORDENADOS.AppImage' },
+      ),
+      {
+        assetName: 'ORDENADOS-linux-x86_64.AppImage',
+        assetUrl:
+          'https://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-linux-x86_64.AppImage',
+        canAutoUpdate: true,
+      },
+    )
+  })
+
+  it('selectReleaseAsset returns canAutoUpdate: false when asset is missing or platform has no direct asset', () => {
+    const assets = [
+      {
+        name: 'ORDENADOS-Setup-arm64.exe',
+        browser_download_url:
+          'https://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-Setup-arm64.exe',
+      },
+    ]
+
+    assert.deepEqual(selectReleaseAsset(assets, 'win32', 'x64', {}), { canAutoUpdate: false })
+    assert.deepEqual(selectReleaseAsset(assets, 'linux', 'x64', {}), { canAutoUpdate: false })
+    assert.deepEqual(selectReleaseAsset(null, 'win32', 'x64', {}), { canAutoUpdate: false })
+  })
+
+  it('selectReleaseAsset rejects non-github.com, HTTP, and credentialed URLs', () => {
+    const badUrls = [
+      'https://evil.com/ORDENADOS-Setup-x64.exe',
+      'https://github.com.evil.com/ORDENADOS-Setup-x64.exe',
+      'http://github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-Setup-x64.exe',
+      'https://user:pass@github.com/davidmvg05/dashboard-ordenados/releases/download/v1.0.0/ORDENADOS-Setup-x64.exe',
+      'https://github.com/',
+    ]
+
+    for (const url of badUrls) {
+      assert.deepEqual(
+        selectReleaseAsset(
+          [{ name: 'ORDENADOS-Setup-x64.exe', browser_download_url: url }],
+          'win32',
+          'x64',
+          {},
+        ),
+        { canAutoUpdate: false },
+      )
+    }
   })
 })
 

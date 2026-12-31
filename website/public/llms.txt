@@ -1,14 +1,19 @@
 # ORDENADOS
 
-> Local desktop application for Windows that reads, organizes, and summarizes PDF payslips by year. 100% private, with no cloud, accounts, or telemetry.
+> Local desktop application for Windows and Linux that reads, organizes, and summarizes PDF payslips by year. 100% private, with no cloud, accounts, or telemetry.
 
 ## Pages
 
-- [Home](https://davidmvg05.github.io/dashboard-ordenados): Official landing page, demo video, interactive dashboard demo, and Windows installer download.
+- [Home](https://davidmvg05.github.io/dashboard-ordenados): Official landing page, demo video, interactive dashboard demo, and Windows/Linux downloads.
 - [Contact](https://davidmvg05.github.io/dashboard-ordenados/contacto): Voluntary contact form for questions or feedback.
-- [Privacy Policy](https://davidmvg05.github.io/dashboard-ordenados/privacidade): Overview of the project, 100% local data privacy, website localStorage usage, open-source repository, and SignPath code signing.
+- [Privacy Policy](https://davidmvg05.github.io/dashboard-ordenados/privacidade): Overview of the project, 100% local data privacy, website localStorage usage, open-source repository, and SHA-256 integrity verification.
 
 ## Resources
 
 - [GitHub Repository](https://github.com/davidmvg05/dashboard-ordenados): Source code, issue tracker, and releases.
-- [Windows x64 Installer (v0.1.0)](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-0.1.0.exe): Latest Windows NSIS installer.
+- [Latest Release & SHA-256 Checksums](https://github.com/davidmvg05/dashboard-ordenados/releases/latest): Official installers, packages, and `SHA256SUMS.txt` for integrity verification.
+- [Windows (x64) Installer](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-x64.exe): Windows x64 NSIS installer.
+- [Windows (ARM64) Installer](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-arm64.exe): Windows ARM64 NSIS installer.
+- [Linux x64 (AppImage)](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-linux-x86_64.AppImage): Portable Linux x64 AppImage.
+- [Linux x64 (.deb)](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-linux-amd64.deb): Debian/Ubuntu Linux x64 package.
+- [Linux x64 (.rpm)](https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-linux-x86_64.rpm): Fedora/RHEL/openSUSE Linux x64 package.

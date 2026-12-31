@@ -2,10 +2,9 @@ import type { BrowserWindow } from 'electron'
 import type { AppLanguage, UpdateStatus } from '../../shared/types'
 
 /**
- * Placeholder repository (`owner/repo`) for GitHub Releases update checks.
- * Leave empty until SignPath Foundation + GitHub Releases are configured.
+ * Repository (`owner/repo`) for GitHub Releases update checks.
  */
-export const UPDATE_GITHUB_REPO = ''
+export const UPDATE_GITHUB_REPO = 'davidmvg05/dashboard-ordenados'
 
 const NO_UPDATE_DIALOG_COPY: Readonly<Record<AppLanguage, { title: string; message: string }>> = {
   pt: {
@@ -142,6 +141,50 @@ function isValidGithubReleaseUrl(url: unknown): url is string {
   }
 }
 
+export function resolveExpectedAssetName(
+  platform: NodeJS.Platform,
+  arch: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string | null {
+  if (platform === 'win32') {
+    if (arch === 'x64') return 'ORDENADOS-Setup-x64.exe'
+    if (arch === 'arm64') return 'ORDENADOS-Setup-arm64.exe'
+    return null
+  }
+
+  if (platform === 'linux' && arch === 'x64' && Boolean(env.APPIMAGE)) {
+    return 'ORDENADOS-linux-x86_64.AppImage'
+  }
+
+  return null
+}
+
+export function selectReleaseAsset(
+  assets: unknown,
+  platform: NodeJS.Platform,
+  arch: string,
+  env: NodeJS.ProcessEnv = process.env,
+): { assetName?: string; assetUrl?: string; canAutoUpdate: boolean } {
+  const expectedName = resolveExpectedAssetName(platform, arch, env)
+  if (!expectedName || !Array.isArray(assets)) {
+    return { canAutoUpdate: false }
+  }
+
+  for (const item of assets) {
+    if (typeof item !== 'object' || item === null) continue
+    const record = item as { name?: unknown; browser_download_url?: unknown }
+    if (record.name === expectedName && isValidGithubReleaseUrl(record.browser_download_url)) {
+      return {
+        assetName: expectedName,
+        assetUrl: record.browser_download_url,
+        canAutoUpdate: true,
+      }
+    }
+  }
+
+  return { canAutoUpdate: false }
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
@@ -190,17 +233,27 @@ export async function checkForUpdates(
       const data = (await response.json()) as {
         tag_name?: unknown
         html_url?: unknown
+        assets?: unknown
       }
 
       const tagName = typeof data.tag_name === 'string' ? data.tag_name.trim() : ''
       const releaseUrl = isValidGithubReleaseUrl(data.html_url) ? data.html_url : undefined
 
       if (tagName && isNewerVersion(currentVersion, tagName)) {
+        const selectedAsset = selectReleaseAsset(
+          data.assets,
+          process.platform,
+          process.arch,
+          process.env,
+        )
         lastStatus = {
           state: 'available',
           currentVersion,
           availableVersion: tagName.replace(/^[vV]/, ''),
           releaseUrl,
+          assetName: selectedAsset.assetName,
+          assetUrl: selectedAsset.assetUrl,
+          canAutoUpdate: selectedAsset.canAutoUpdate,
         }
       } else {
         lastStatus = {
@@ -239,12 +292,16 @@ export async function checkForUpdates(
 }
 
 export async function installUpdate(): Promise<void> {
-  const url = lastStatus?.releaseUrl
-  if (!isValidGithubReleaseUrl(url)) {
+  const targetUrl =
+    lastStatus?.canAutoUpdate && isValidGithubReleaseUrl(lastStatus.assetUrl)
+      ? lastStatus.assetUrl
+      : lastStatus?.releaseUrl
+
+  if (!isValidGithubReleaseUrl(targetUrl)) {
     throw new Error('Não existe nenhum link de atualização válido disponível.')
   }
   const { shell } = getElectron()
-  await shell.openExternal(url)
+  await shell.openExternal(targetUrl)
 }
 
 export function getUpdateStatus(currentVersion: string): UpdateStatus {

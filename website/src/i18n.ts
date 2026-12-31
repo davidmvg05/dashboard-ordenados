@@ -27,6 +27,11 @@ export type I18nKey =
   | 'navLogo'
   | 'downloadLabel'
   | 'downloadComingSoon'
+  | 'downloadChoosePlatform'
+  | 'downloadUnsignedTip'
+  | 'downloadUnsignedNoteBefore'
+  | 'downloadUnsignedNoteLink'
+  | 'downloadUnsignedNoteAfter'
   | 'footerPrivacy'
   | 'footerContact'
   | 'footerPortfolio'
@@ -67,7 +72,6 @@ export type I18nKey =
   | 'privacyS4P1Before'
   | 'privacyS4P1After'
   | 'privacyS4P2Before'
-  | 'privacyS4P2Mid'
   | 'privacyS4P2After'
   | 'privacyBack'
   | 'contactTitle'
@@ -167,6 +171,13 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navLogo: 'O?',
       downloadLabel: 'Herunterladen',
       downloadComingSoon: 'Demnächst',
+      downloadChoosePlatform: 'Download-Plattform auswählen',
+      downloadUnsignedTip:
+        'Unsignierter Windows-Installer (kann SmartScreen oder Smart App Control auslösen). Prüfen Sie die SHA-256-Prüfsummen oder erstellen Sie selbst aus dem Quellcode (README).',
+      downloadUnsignedNoteBefore:
+        'Unsignierter Windows-Installer — kann SmartScreen auslösen. ',
+      downloadUnsignedNoteLink: 'SHA-256 prüfen oder selbst erstellen',
+      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Datenschutzerklärung',
       footerContact: 'Kontakt',
       footerPortfolio: 'Portfolio',
@@ -217,17 +228,17 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Diese Website ist eine statische Präsentations- und Demoseite mit fiktiven Daten. Wir verwenden keine Tracking-Cookies, keine Werbung und keine Analyse-Tools.',
       privacyS3P2Before: 'Wir nutzen lediglich ',
       privacyS3P2After:
-        ' Ihres Browsers, um Ihre Design- und Spracheinstellung lokal auf Ihrem Gerät zu speichern.',
+        ' Ihres Browsers, um Ihre Design-, Sprach- und Download-Plattform-Einstellungen lokal auf Ihrem Gerät zu speichern.',
       privacyS3P3:
         'Das freiwillige Kontaktformular (auf dieser Website und in der App) nutzt Web3Forms nur dann, wenn Sie sich für den Versand einer Nachricht entscheiden. Es werden keine Dateien oder Tresordaten gesendet.',
-      privacyS4Title: '4. Open Source und digitale Signatur',
+      privacyS4Title: '4. Open Source und Integritätsprüfung',
       privacyS4P1Before:
         'Der Quellcode des Projekts ist zur Prüfung und Transparenz öffentlich auf ',
       privacyS4P1After: ' verfügbar.',
       privacyS4P2Before:
-        'Um die Integrität des Windows-Installers zu gewährleisten, wird die digitale Code-Signatur kostenlos bereitgestellt über ',
-      privacyS4P2Mid: ', mit einem Zertifikat der ',
-      privacyS4P2After: '.',
+        'Jede Veröffentlichung enthält SHA-256-Prüfsummen (',
+      privacyS4P2After:
+        ') auf GitHub Releases, damit Sie die Integrität der Downloads überprüfen oder direkt aus dem öffentlichen Quellcode erstellen können.',
       privacyBack: 'Zurück zur Startseite',
       contactTitle: 'Kontakt',
       contactLead:
@@ -296,6 +307,13 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navLogo: 'O?',
       downloadLabel: 'Download',
       downloadComingSoon: 'Coming soon',
+      downloadChoosePlatform: 'Choose download platform',
+      downloadUnsignedTip:
+        'Unsigned Windows installer (may trigger SmartScreen or Smart App Control). Verify via SHA-256 checksums or build from source in the README.',
+      downloadUnsignedNoteBefore:
+        'Unsigned Windows installer — may trigger SmartScreen. ',
+      downloadUnsignedNoteLink: 'Verify SHA-256 or build from source',
+      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Privacy Policy',
       footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
@@ -346,17 +364,17 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'This website is a static presentation and interactive demo page using fictional data. We do not use tracking cookies, advertising, or analytics tools.',
       privacyS3P2Before: 'We only use your browser ',
       privacyS3P2After:
-        ' to store your theme and language preferences, which stay strictly on your device.',
+        ' to store your theme, language, and download platform preferences, which stay strictly on your device.',
       privacyS3P3:
         'The voluntary contact form (on this website and in the desktop app) uses Web3Forms solely when you choose to send a message. Only your email address and message are transmitted; no files or vault data are ever sent.',
-      privacyS4Title: '4. Open source and code signing',
+      privacyS4Title: '4. Open source and integrity verification',
       privacyS4P1Before:
         'The project source code is publicly available on ',
       privacyS4P1After: ' for audit and transparency.',
       privacyS4P2Before:
-        'To ensure the integrity of the Windows installer, free code signing is provided by ',
-      privacyS4P2Mid: ', with a certificate issued by ',
-      privacyS4P2After: '.',
+        'Every release publishes SHA-256 checksums (',
+      privacyS4P2After:
+        ') on GitHub Releases so you can verify the integrity of every download or build from the public source code.',
       privacyBack: 'Back to home page',
       contactTitle: 'Contact',
       contactLead:
@@ -425,6 +443,13 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navLogo: 'O?',
       downloadLabel: 'Descargar',
       downloadComingSoon: 'Próximamente',
+      downloadChoosePlatform: 'Elegir plataforma de descarga',
+      downloadUnsignedTip:
+        'Instalador de Windows sin firma (puede activar SmartScreen o Smart App Control). Verifica las sumas SHA-256 o compila desde el código fuente en el README.',
+      downloadUnsignedNoteBefore:
+        'Instalador de Windows sin firma — puede activar SmartScreen. ',
+      downloadUnsignedNoteLink: 'Verificar SHA-256 o compilar desde el código',
+      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Política de Privacidad',
       footerContact: 'Contacto',
       footerPortfolio: 'Portafolio',
@@ -475,17 +500,17 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Este sitio web es una página estática de presentación y demostración con datos ficticios. No utilizamos cookies de rastreo, publicidad ni herramientas de analítica.',
       privacyS3P2Before: 'Solo utilizamos el ',
       privacyS3P2After:
-        ' de tu navegador para guardar tus preferencias de tema e idioma, información que permanece únicamente en tu dispositivo.',
+        ' de tu navegador para guardar tus preferencias de tema, idioma y plataforma de descarga, información que permanece únicamente en tu dispositivo.',
       privacyS3P3:
         'El formulario de contacto voluntario (en este sitio web y en la aplicación) utiliza Web3Forms únicamente cuando decides enviar un mensaje. Nunca se envían archivos ni datos de tu bóveda.',
-      privacyS4Title: '4. Código abierto y firma digital',
+      privacyS4Title: '4. Código abierto y verificación de integridad',
       privacyS4P1Before:
         'El código fuente del proyecto está disponible públicamente en ',
       privacyS4P1After: ' para auditoría y transparencia.',
       privacyS4P2Before:
-        'Para garantizar la integridad del instalador de Windows, la firma digital de código se ofrece gratuitamente mediante ',
-      privacyS4P2Mid: ', con certificado emitido por ',
-      privacyS4P2After: '.',
+        'Cada versión publica sumas de verificación SHA-256 (',
+      privacyS4P2After:
+        ') en GitHub Releases para que puedas verificar la integridad de las descargas o compilar directamente desde el código fuente público.',
       privacyBack: 'Volver a la página principal',
       contactTitle: 'Contacto',
       contactLead:
@@ -554,6 +579,13 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navLogo: 'O?',
       downloadLabel: 'Télécharger',
       downloadComingSoon: 'Bientôt disponible',
+      downloadChoosePlatform: 'Choisir la plateforme de téléchargement',
+      downloadUnsignedTip:
+        'Installateur Windows non signé (peut déclencher SmartScreen ou Smart App Control). Vérifiez les sommes SHA-256 ou compilez depuis le code source dans le README.',
+      downloadUnsignedNoteBefore:
+        'Installateur Windows non signé — peut déclencher SmartScreen. ',
+      downloadUnsignedNoteLink: 'Vérifier SHA-256 ou compiler depuis la source',
+      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Politique de Confidentialité',
       footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
@@ -605,17 +637,17 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         "Ce site est une page statique de présentation et de démonstration utilisant des données fictives. Nous n'utilisons ni cookies de suivi, ni publicité, ni outils d'analyse.",
       privacyS3P2Before: 'Nous utilisons uniquement le ',
       privacyS3P2After:
-        ' de votre navigateur pour enregistrer vos préférences de thème et de langue, qui restent uniquement sur votre appareil.',
+        ' de votre navigateur pour enregistrer vos préférences de thème, de langue et de plateforme de téléchargement, qui restent uniquement sur votre appareil.',
       privacyS3P3:
         "Le formulaire de contact volontaire (sur ce site et dans l'application) utilise Web3Forms uniquement lorsque vous choisissez d'envoyer un message. Aucun fichier ni donnée de votre coffre n'est jamais envoyé.",
-      privacyS4Title: '4. Open source et signature numérique',
+      privacyS4Title: "4. Open source et vérification d'intégrité",
       privacyS4P1Before:
         'Le code source du projet est disponible publiquement sur ',
       privacyS4P1After: ' pour audit et transparence.',
       privacyS4P2Before:
-        "Pour garantir l'intégrité de l'installateur Windows, la signature numérique du code est fournie gratuitement via ",
-      privacyS4P2Mid: ', avec un certificat délivré par ',
-      privacyS4P2After: '.',
+        'Chaque version publie des sommes de contrôle SHA-256 (',
+      privacyS4P2After:
+        ') sur GitHub Releases afin que vous puissiez vérifier l’intégrité des téléchargements ou compiler directement depuis le code source public.',
       privacyBack: "Retour à la page d'accueil",
       contactTitle: 'Contact',
       contactLead:
@@ -684,6 +716,13 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       navLogo: 'O?',
       downloadLabel: 'Descarregar',
       downloadComingSoon: 'Em breve',
+      downloadChoosePlatform: 'Escolher plataforma de transferência',
+      downloadUnsignedTip:
+        'Instalador Windows sem assinatura digital (pode ativar o SmartScreen ou o Smart App Control). Verifique as somas SHA-256 ou compile a partir do código fonte no README.',
+      downloadUnsignedNoteBefore:
+        'Instalador Windows sem assinatura — pode ativar o SmartScreen. ',
+      downloadUnsignedNoteLink: 'Verificar SHA-256 ou compilar do código',
+      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Política de Privacidade',
       footerContact: 'Contacto',
       footerPortfolio: 'Portfólio',
@@ -734,17 +773,17 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
         'Este website é uma página estática de apresentação e demonstração com dados fictícios. Não utilizamos cookies de rastreamento, publicidade nem ferramentas de analytics.',
       privacyS3P2Before: 'Apenas recorremos ao ',
       privacyS3P2After:
-        ' do seu browser para guardar as suas preferências de tema e idioma, informação que permanece apenas no seu dispositivo.',
+        ' do seu browser para guardar as suas preferências de tema, idioma e plataforma de transferência, informação que permanece apenas no seu dispositivo.',
       privacyS3P3:
         'O formulário de contacto voluntário (neste website e na aplicação) utiliza o Web3Forms apenas quando escolhe enviar uma mensagem. Nunca são enviados ficheiros nem dados do cofre.',
-      privacyS4Title: '4. Código aberto e assinatura digital',
+      privacyS4Title: '4. Código aberto e verificação de integridade',
       privacyS4P1Before:
         'O código fonte do projeto está disponível publicamente no ',
       privacyS4P1After: ' para auditoria e transparência.',
       privacyS4P2Before:
-        'Para garantir a integridade do instalador Windows, a assinatura digital de código é fornecida gratuitamente através de ',
-      privacyS4P2Mid: ', com certificado emitido pela ',
-      privacyS4P2After: '.',
+        'Cada lançamento publica somas de verificação SHA-256 (',
+      privacyS4P2After:
+        ') nas GitHub Releases para que possa verificar a integridade dos ficheiros descarregados ou compilar diretamente a partir do código fonte público.',
       privacyBack: 'Voltar à página inicial',
       contactTitle: 'Contacto',
       contactLead:

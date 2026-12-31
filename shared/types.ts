@@ -183,6 +183,9 @@ export interface UpdateStatus {
   currentVersion: string
   availableVersion?: string
   releaseUrl?: string
+  assetName?: string
+  assetUrl?: string
+  canAutoUpdate?: boolean
   message?: string
 }
 

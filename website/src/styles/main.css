@@ -313,6 +313,218 @@ a.btn-primary[aria-disabled="true"]:active {
   font-size: 0.8125rem;
 }
 
+/* ==========================================================================
+   Botão Split de Download (Header, Hero e CTA)
+   ========================================================================== */
+
+.download-split {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.download-split--compact {
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.download-split-group {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+}
+
+.download-split-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.download-split-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 1px solid color-mix(in srgb, var(--accent-fg) 22%, transparent);
+  padding-inline: 12px;
+  flex-shrink: 0;
+}
+
+.download-split--compact .download-split-toggle {
+  padding: 0 9px;
+}
+
+.download-split-main.is-disabled + .download-split-toggle,
+.download-split-main[aria-disabled="true"] + .download-split-toggle {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+  border-left-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.download-split-main.is-disabled + .download-split-toggle:hover,
+.download-split-main[aria-disabled="true"] + .download-split-toggle:hover,
+.download-split-main.is-disabled + .download-split-toggle[aria-expanded="true"],
+.download-split-main[aria-disabled="true"] + .download-split-toggle[aria-expanded="true"] {
+  background-color: var(--bg-hover);
+  opacity: 1;
+}
+
+.download-split-chevron {
+  display: block;
+  transition: transform 180ms var(--ease-out);
+}
+
+.download-split-toggle[aria-expanded="true"] .download-split-chevron {
+  transform: rotate(180deg);
+}
+
+.download-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  min-width: 224px;
+  padding: 6px;
+  border-radius: 8px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+.download-split--lg .download-menu {
+  top: calc(56px + 6px);
+}
+
+.download-split--compact .download-menu {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.dark .download-menu {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.download-menu[hidden] {
+  display: none;
+}
+
+.download-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.download-option:hover,
+.download-option:focus-visible {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.download-option[aria-checked="true"] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.download-option-check {
+  opacity: 0;
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.download-option[aria-checked="true"] .download-option-check {
+  opacity: 1;
+}
+
+.download-unsigned-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  z-index: 55;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 150ms;
+}
+
+.download-split--compact .download-unsigned-tip {
+  top: calc(100% + 8px);
+  bottom: auto;
+  left: auto;
+  right: 0;
+  transform: translateY(-4px);
+}
+
+.dark .download-unsigned-tip {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.download-unsigned-tip[hidden] {
+  display: none;
+}
+
+.download-split[data-unsigned-visible="true"]:not([data-menu-open="true"]):is(:hover, :focus-within) .download-unsigned-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.download-split--compact[data-unsigned-visible="true"]:not([data-menu-open="true"]):is(:hover, :focus-within) .download-unsigned-tip {
+  transform: translateY(0);
+}
+
+.download-unsigned-note {
+  margin: 12px auto 0;
+  max-width: 46ch;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.download-unsigned-note[hidden] {
+  display: none;
+}
+
+.download-unsigned-note a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.download-unsigned-note a:hover {
+  opacity: 0.78;
+}
+
 .btn-icon {
   display: inline-flex;
   align-items: center;
@@ -887,24 +1099,6 @@ a.btn-primary[aria-disabled="true"]:active {
   font-weight: 600;
 }
 
-.footer-signpath {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.65;
-  color: var(--text-muted);
-}
-
-.footer-signpath a {
-  color: var(--text-secondary);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.footer-signpath a:hover {
-  color: var(--text-primary);
-}
-
 /* ==========================================================================
    Página de Privacidade (privacidade.html)
    ========================================================================== */
@@ -1290,15 +1484,20 @@ body[data-page="privacy"] main {
     gap: 5px;
   }
 
-  .header-actions .btn-primary {
-    width: 40px;
+  .header-actions .download-split-main {
+    width: 38px;
     height: 40px;
     padding: 0;
     gap: 0;
   }
 
-  .header-actions .btn-primary [data-i18n="downloadLabel"],
-  .header-actions .btn-primary [data-i18n="downloadComingSoon"] {
+  .header-actions .download-split-toggle {
+    width: 30px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .header-actions .download-main-text {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1384,8 +1583,8 @@ body[data-page="privacy"] main {
     justify-self: end;
   }
 
-  .header-actions .btn-primary {
-    min-width: 146px;
+  .header-actions .download-split-main {
+    min-width: 120px;
   }
 
   .hero-title {
@@ -1449,7 +1648,11 @@ body[data-page="privacy"] main {
 @media (pointer: coarse) {
   .btn-icon,
   .btn-lang,
-  .header-actions .btn-primary,
+  .header-actions .download-split-main,
+  .header-actions .download-split-toggle,
+  .download-split-main,
+  .download-split-toggle,
+  .download-option,
   .lang-option,
   .footer-privacy-link,
   .footer-text-links a,
@@ -1460,11 +1663,20 @@ body[data-page="privacy"] main {
     min-height: 44px;
   }
 
+  .download-split--lg .download-split-toggle {
+    min-width: 44px;
+  }
+
+  .download-unsigned-tip {
+    display: none;
+  }
+
   .contact-input {
     min-height: 44px;
   }
 
-  .lang-option {
+  .lang-option,
+  .download-option {
     display: flex;
   }
 }
@@ -1560,11 +1772,14 @@ body[data-page="privacy"] main {
     transform: none;
   }
 
-  .btn-lang-chevron {
+  .btn-lang-chevron,
+  .download-split-chevron,
+  .download-unsigned-tip {
     transition: none;
   }
 
-  .btn-lang[aria-expanded="true"] .btn-lang-chevron {
+  .btn-lang[aria-expanded="true"] .btn-lang-chevron,
+  .download-split-toggle[aria-expanded="true"] .download-split-chevron {
     transform: none;
   }
 

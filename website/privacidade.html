@@ -188,18 +188,41 @@
             </div>
           </div>
 
-          <a
-            data-download-link
-            href="https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-0.1.0.exe"
-            class="btn-primary btn-sm"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" x2="12" y1="15" y2="3" />
-            </svg>
-            <span data-i18n="downloadLabel">Download</span>
-          </a>
+          <div class="download-split download-split--compact" data-download-split="header">
+            <div class="download-split-group">
+              <a
+                data-download-main
+                href="https://github.com/davidmvg05/dashboard-ordenados/releases/latest/download/ORDENADOS-Setup-x64.exe"
+                class="btn-primary btn-sm download-split-main"
+                aria-describedby="header-download-tip"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                <span class="download-main-text" data-download-label data-i18n="downloadLabel">Download</span>
+              </a>
+              <button
+                type="button"
+                id="header-download-toggle"
+                class="btn-primary btn-sm download-split-toggle"
+                data-download-toggle
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="header-download-menu"
+                aria-label="Choose download platform"
+              >
+                <svg class="download-split-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+            <div id="header-download-menu" class="download-menu" role="menu" aria-labelledby="header-download-toggle" data-download-menu hidden></div>
+            <div id="header-download-tip" class="download-unsigned-tip" role="tooltip" data-download-tip>
+              <span data-i18n="downloadUnsignedTip">Unsigned Windows installer (may trigger SmartScreen or Smart App Control). Verify via SHA-256 checksums or build from source in the README.</span>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -238,18 +261,18 @@
               not use tracking cookies, advertising, or analytics tools.
             </p>
             <p>
-              <span data-i18n="privacyS3P2Before">We only use your browser's </span><code>localStorage</code><span data-i18n="privacyS3P2After"> to store your theme (light or dark) and language preferences, which remain solely on your device.</span>
+              <span data-i18n="privacyS3P2Before">We only use your browser's </span><code>localStorage</code><span data-i18n="privacyS3P2After"> to store your theme, language, and download platform preferences, which stay strictly on your device.</span>
             </p>
             <p data-i18n="privacyS3P3">
               The voluntary contact form (on this website and in the desktop app) uses Web3Forms solely when you choose to send a message. Only your email address and message are transmitted; no files or vault data are ever sent.
             </p>
 
-            <h2 data-i18n="privacyS4Title">4. Open source and digital code signing</h2>
+            <h2 data-i18n="privacyS4Title">4. Open source and integrity verification</h2>
             <p>
               <span data-i18n="privacyS4P1Before">The project's source code is publicly available on </span><a href="https://github.com/davidmvg05/dashboard-ordenados" target="_blank" rel="noopener noreferrer">GitHub</a><span data-i18n="privacyS4P1After"> for auditing and transparency.</span>
             </p>
             <p>
-              <span data-i18n="privacyS4P2Before">To guarantee the integrity of the Windows installer, free code signing is provided by </span><a href="https://signpath.io" target="_blank" rel="noopener noreferrer">SignPath.io</a><span data-i18n="privacyS4P2Mid">, with a certificate issued by the </span><a href="https://signpath.org" target="_blank" rel="noopener noreferrer">SignPath Foundation</a><span data-i18n="privacyS4P2After">.</span>
+              <span data-i18n="privacyS4P2Before">Every release publishes SHA-256 checksums (</span><a href="https://github.com/davidmvg05/dashboard-ordenados/releases/latest" target="_blank" rel="noopener noreferrer"><code>SHA256SUMS.txt</code></a><span data-i18n="privacyS4P2After">) on GitHub Releases so you can verify the integrity of every download or build from the public source code.</span>
             </p>
 
             <a href="./" class="privacy-back-link" data-i18n="privacyBack">Back to home page</a>
@@ -279,7 +302,6 @@
       <div class="footer-sub">
         <div class="container footer-sub-inner">
           <p class="footer-credit"><span data-i18n="footerCreditPrefix">Made by</span> <strong>David Gomes</strong></p>
-          <p class="footer-signpath">Free code signing provided by <a href="https://signpath.io" target="_blank" rel="noopener noreferrer">SignPath.io</a>, certificate by <a href="https://signpath.org" target="_blank" rel="noopener noreferrer">SignPath Foundation</a></p>
         </div>
       </div>
     </footer>
