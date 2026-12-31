@@ -12,7 +12,7 @@ export type DemoLocale = 'de' | 'en' | 'es' | 'fr' | 'pt'
 
 export const DEMO_LOCALES: readonly DemoLocale[] = ['de', 'en', 'es', 'fr', 'pt'] as const
 
-export const DEMO_APP_VERSION = '0.1.0'
+export const DEMO_APP_VERSION = '0.1.1'
 
 export const DEMO_VAULT_PATH = 'C:\\Users\\Demo\\Documents\\ORDENADOS\\Cofre'
 

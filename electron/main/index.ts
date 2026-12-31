@@ -184,7 +184,7 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
     minWidth: 380,
     minHeight: 480,
     show: false,
-    title: 'ORDENADOS',
+    title: '',
     ...(existsSync(iconPath) ? { icon: iconPath } : {}),
     backgroundColor: initialDark ? '#0A0A0A' : '#FFFFFF',
     autoHideMenuBar: true,
@@ -207,6 +207,9 @@ function createMainWindow(initialDark: boolean): BrowserWindow {
     },
   })
 
+  win.on('page-title-updated', (event) => {
+    event.preventDefault()
+  })
   // Remove native menu bar (File, Edit, View, Window)
   win.removeMenu()
 

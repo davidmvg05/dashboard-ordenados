@@ -9,7 +9,7 @@ export default defineNuxtConfig({
   app: {
     baseURL: './',
     head: {
-      title: 'ORDENADOS — Gestão Salarial • Dashboard',
+      title: 'ORDENADOS',
       htmlAttrs: {
         lang: 'en'
       },

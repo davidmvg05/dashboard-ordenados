@@ -76,10 +76,10 @@ export function useVault() {
 
   const snapshot = useState<VaultSnapshot | null>('vault:snapshot', () => null)
   const bootstrap = useState<AppBootstrapConfig | null>('vault:bootstrap', () => null)
-  const appVersion = useState<string>('vault:appVersion', () => '0.1.0')
+  const appVersion = useState<string>('vault:appVersion', () => '0.1.1')
   const updateStatus = useState<UpdateStatus>('vault:updateStatus', () => ({
     state: 'idle',
-    currentVersion: '0.1.0'
+    currentVersion: '0.1.1'
   }))
   const onboardingOpen = useState<boolean>('vault:onboardingOpen', () => false)
   const loading = useState<boolean>('vault:loading', () => false)

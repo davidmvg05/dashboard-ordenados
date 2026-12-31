@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.1.0'
+export const APP_VERSION = '0.1.1'
 export const DOWNLOAD_AVAILABLE = true
 export const GITHUB_REPO_URL = 'https://github.com/davidmvg05/dashboard-ordenados'
 export const INTEGRITY_README_URL = `${GITHUB_REPO_URL}#integrity-verification--unsigned-builds`
