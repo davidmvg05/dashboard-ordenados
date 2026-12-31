@@ -218,9 +218,20 @@
                 </svg>
               </button>
             </div>
-            <div id="header-download-menu" class="download-menu" role="menu" aria-labelledby="header-download-toggle" data-download-menu hidden></div>
-            <div id="header-download-tip" class="download-unsigned-tip" role="tooltip" data-download-tip>
-              <span data-i18n="downloadUnsignedTip">Unsigned Windows installer (may trigger SmartScreen or Smart App Control). Verify via SHA-256 checksums or build from source in the README.</span>
+            <div id="header-download-menu" class="download-menu" data-download-menu hidden>
+              <div class="download-menu-header">
+                <div class="download-platform-tabs" role="tablist" aria-label="Platform">
+                  <button type="button" id="header-tab-windows" role="tab" data-download-platform="windows" aria-selected="true" aria-controls="header-download-panel">Windows</button>
+                  <button type="button" id="header-tab-linux" role="tab" data-download-platform="linux" aria-selected="false" aria-controls="header-download-panel" tabindex="-1">Linux</button>
+                </div>
+                <span class="download-menu-version">v0.1.0</span>
+              </div>
+              <div id="header-download-panel" role="tabpanel" aria-labelledby="header-tab-windows"><div id="header-download-options" class="download-options" role="menu" aria-labelledby="header-tab-windows" data-download-options></div></div>
+            </div>
+            <button type="button" class="download-info" data-download-info aria-expanded="false" aria-controls="header-download-tip" aria-label="Download information" hidden><span aria-hidden="true">i</span></button>
+            <div id="header-download-tip" class="download-unsigned-tip" data-download-tip hidden>
+              <span data-i18n="downloadUnsignedTip">Windows without a signature — may trigger SmartScreen.</span>
+              <a data-integrity-link href="https://github.com/davidmvg05/dashboard-ordenados#integrity-verification--unsigned-builds" data-i18n="downloadUnsignedNoteLink">Verify SHA-256 or build from source</a>
             </div>
           </div>
         </div>
@@ -275,13 +286,21 @@
                     </svg>
                   </button>
                 </div>
-                <div id="hero-download-menu" class="download-menu" role="menu" aria-labelledby="hero-download-toggle" data-download-menu hidden></div>
-                <div id="hero-download-tip" class="download-unsigned-tip" role="tooltip" data-download-tip>
-                  <span data-i18n="downloadUnsignedTip">Unsigned Windows installer (may trigger SmartScreen or Smart App Control). Verify via SHA-256 checksums or build from source in the README.</span>
+                <div id="hero-download-menu" class="download-menu" data-download-menu hidden>
+              <div class="download-menu-header">
+                <div class="download-platform-tabs" role="tablist" aria-label="Platform">
+                  <button type="button" id="hero-tab-windows" role="tab" data-download-platform="windows" aria-selected="true" aria-controls="hero-download-panel">Windows</button>
+                  <button type="button" id="hero-tab-linux" role="tab" data-download-platform="linux" aria-selected="false" aria-controls="hero-download-panel" tabindex="-1">Linux</button>
                 </div>
-                <p class="download-unsigned-note" data-download-note>
-                  <span data-i18n="downloadUnsignedNoteBefore">Unsigned Windows installer — may trigger SmartScreen. </span><a data-integrity-link href="https://github.com/davidmvg05/dashboard-ordenados#integrity-verification--unsigned-builds" target="_blank" rel="noopener noreferrer" data-i18n="downloadUnsignedNoteLink">Verify SHA-256 or build from source</a><span data-i18n="downloadUnsignedNoteAfter">.</span>
-                </p>
+                <span class="download-menu-version">v0.1.0</span>
+              </div>
+              <div id="hero-download-panel" role="tabpanel" aria-labelledby="hero-tab-windows"><div id="hero-download-options" class="download-options" role="menu" aria-labelledby="hero-tab-windows" data-download-options></div></div>
+            </div>
+            <button type="button" class="download-info" data-download-info aria-expanded="false" aria-controls="hero-download-tip" aria-label="Download information" hidden><span aria-hidden="true">i</span></button>
+            <div id="hero-download-tip" class="download-unsigned-tip" data-download-tip hidden>
+              <span data-i18n="downloadUnsignedTip">Windows without a signature — may trigger SmartScreen.</span>
+              <a data-integrity-link href="https://github.com/davidmvg05/dashboard-ordenados#integrity-verification--unsigned-builds" data-i18n="downloadUnsignedNoteLink">Verify SHA-256 or build from source</a>
+            </div>
               </div>
             </div>
           </div>
@@ -467,13 +486,21 @@
                     </svg>
                   </button>
                 </div>
-                <div id="cta-download-menu" class="download-menu" role="menu" aria-labelledby="cta-download-toggle" data-download-menu hidden></div>
-                <div id="cta-download-tip" class="download-unsigned-tip" role="tooltip" data-download-tip>
-                  <span data-i18n="downloadUnsignedTip">Unsigned Windows installer (may trigger SmartScreen or Smart App Control). Verify via SHA-256 checksums or build from source in the README.</span>
+                <div id="cta-download-menu" class="download-menu" data-download-menu hidden>
+              <div class="download-menu-header">
+                <div class="download-platform-tabs" role="tablist" aria-label="Platform">
+                  <button type="button" id="cta-tab-windows" role="tab" data-download-platform="windows" aria-selected="true" aria-controls="cta-download-panel">Windows</button>
+                  <button type="button" id="cta-tab-linux" role="tab" data-download-platform="linux" aria-selected="false" aria-controls="cta-download-panel" tabindex="-1">Linux</button>
                 </div>
-                <p class="download-unsigned-note" data-download-note>
-                  <span data-i18n="downloadUnsignedNoteBefore">Unsigned Windows installer — may trigger SmartScreen. </span><a data-integrity-link href="https://github.com/davidmvg05/dashboard-ordenados#integrity-verification--unsigned-builds" target="_blank" rel="noopener noreferrer" data-i18n="downloadUnsignedNoteLink">Verify SHA-256 or build from source</a><span data-i18n="downloadUnsignedNoteAfter">.</span>
-                </p>
+                <span class="download-menu-version">v0.1.0</span>
+              </div>
+              <div id="cta-download-panel" role="tabpanel" aria-labelledby="cta-tab-windows"><div id="cta-download-options" class="download-options" role="menu" aria-labelledby="cta-tab-windows" data-download-options></div></div>
+            </div>
+            <button type="button" class="download-info" data-download-info aria-expanded="false" aria-controls="cta-download-tip" aria-label="Download information" hidden><span aria-hidden="true">i</span></button>
+            <div id="cta-download-tip" class="download-unsigned-tip" data-download-tip hidden>
+              <span data-i18n="downloadUnsignedTip">Windows without a signature — may trigger SmartScreen.</span>
+              <a data-integrity-link href="https://github.com/davidmvg05/dashboard-ordenados#integrity-verification--unsigned-builds" data-i18n="downloadUnsignedNoteLink">Verify SHA-256 or build from source</a>
+            </div>
               </div>
             </div>
           </div>

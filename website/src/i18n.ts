@@ -28,10 +28,10 @@ export type I18nKey =
   | 'downloadLabel'
   | 'downloadComingSoon'
   | 'downloadChoosePlatform'
+  | 'downloadInstaller'
+  | 'downloadInformation'
   | 'downloadUnsignedTip'
-  | 'downloadUnsignedNoteBefore'
   | 'downloadUnsignedNoteLink'
-  | 'downloadUnsignedNoteAfter'
   | 'footerPrivacy'
   | 'footerContact'
   | 'footerPortfolio'
@@ -172,12 +172,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       downloadLabel: 'Herunterladen',
       downloadComingSoon: 'Demnächst',
       downloadChoosePlatform: 'Download-Plattform auswählen',
-      downloadUnsignedTip:
-        'Unsignierter Windows-Installer (kann SmartScreen oder Smart App Control auslösen). Prüfen Sie die SHA-256-Prüfsummen oder erstellen Sie selbst aus dem Quellcode (README).',
-      downloadUnsignedNoteBefore:
-        'Unsignierter Windows-Installer — kann SmartScreen auslösen. ',
-      downloadUnsignedNoteLink: 'SHA-256 prüfen oder selbst erstellen',
-      downloadUnsignedNoteAfter: '.',
+      downloadInstaller: 'Installer',
+      downloadInformation: 'Download-Informationen',
+      downloadUnsignedTip: 'Windows ohne Signatur — kann SmartScreen auslösen.',
+      downloadUnsignedNoteLink: 'SHA-256 prüfen oder selbst kompilieren',
       footerPrivacy: 'Datenschutzerklärung',
       footerContact: 'Kontakt',
       footerPortfolio: 'Portfolio',
@@ -308,12 +306,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       downloadLabel: 'Download',
       downloadComingSoon: 'Coming soon',
       downloadChoosePlatform: 'Choose download platform',
-      downloadUnsignedTip:
-        'Unsigned Windows installer (may trigger SmartScreen or Smart App Control). Verify via SHA-256 checksums or build from source in the README.',
-      downloadUnsignedNoteBefore:
-        'Unsigned Windows installer — may trigger SmartScreen. ',
+      downloadInstaller: 'Installer',
+      downloadInformation: 'Download information',
+      downloadUnsignedTip: 'Windows without a signature — may trigger SmartScreen.',
       downloadUnsignedNoteLink: 'Verify SHA-256 or build from source',
-      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Privacy Policy',
       footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
@@ -444,12 +440,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       downloadLabel: 'Descargar',
       downloadComingSoon: 'Próximamente',
       downloadChoosePlatform: 'Elegir plataforma de descarga',
-      downloadUnsignedTip:
-        'Instalador de Windows sin firma (puede activar SmartScreen o Smart App Control). Verifica las sumas SHA-256 o compila desde el código fuente en el README.',
-      downloadUnsignedNoteBefore:
-        'Instalador de Windows sin firma — puede activar SmartScreen. ',
+      downloadInstaller: 'Instalador',
+      downloadInformation: 'Información de descarga',
+      downloadUnsignedTip: 'Windows sin firma — puede activar SmartScreen.',
       downloadUnsignedNoteLink: 'Verificar SHA-256 o compilar desde el código',
-      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Política de Privacidad',
       footerContact: 'Contacto',
       footerPortfolio: 'Portafolio',
@@ -580,12 +574,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       downloadLabel: 'Télécharger',
       downloadComingSoon: 'Bientôt disponible',
       downloadChoosePlatform: 'Choisir la plateforme de téléchargement',
-      downloadUnsignedTip:
-        'Installateur Windows non signé (peut déclencher SmartScreen ou Smart App Control). Vérifiez les sommes SHA-256 ou compilez depuis le code source dans le README.',
-      downloadUnsignedNoteBefore:
-        'Installateur Windows non signé — peut déclencher SmartScreen. ',
+      downloadInstaller: 'Installateur',
+      downloadInformation: 'Informations de téléchargement',
+      downloadUnsignedTip: 'Windows non signé — peut déclencher SmartScreen.',
       downloadUnsignedNoteLink: 'Vérifier SHA-256 ou compiler depuis la source',
-      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Politique de Confidentialité',
       footerContact: 'Contact',
       footerPortfolio: 'Portfolio',
@@ -717,12 +709,10 @@ const TRANSLATIONS: Readonly<Record<SiteLocale, LocaleBundle>> = {
       downloadLabel: 'Descarregar',
       downloadComingSoon: 'Em breve',
       downloadChoosePlatform: 'Escolher plataforma de transferência',
-      downloadUnsignedTip:
-        'Instalador Windows sem assinatura digital (pode ativar o SmartScreen ou o Smart App Control). Verifique as somas SHA-256 ou compile a partir do código fonte no README.',
-      downloadUnsignedNoteBefore:
-        'Instalador Windows sem assinatura — pode ativar o SmartScreen. ',
+      downloadInstaller: 'Instalador',
+      downloadInformation: 'Informações de download',
+      downloadUnsignedTip: 'Windows sem assinatura — pode ativar o SmartScreen.',
       downloadUnsignedNoteLink: 'Verificar SHA-256 ou compilar do código',
-      downloadUnsignedNoteAfter: '.',
       footerPrivacy: 'Política de Privacidade',
       footerContact: 'Contacto',
       footerPortfolio: 'Portfólio',

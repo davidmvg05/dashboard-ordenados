@@ -3,405 +3,371 @@ import {
   DOWNLOAD_AVAILABLE,
   DOWNLOAD_TARGETS,
   INTEGRITY_README_URL,
-  type DownloadTarget,
+  type DownloadPlatform,
   type DownloadTargetId
 } from './config'
 import { SITE_LOCALE_EVENT, getSiteStrings } from './i18n'
 
 export const DOWNLOAD_TARGET_STORAGE_KEY = 'ordenados-website-download-target'
 
-const DEFAULT_TARGET_ID: DownloadTargetId = 'win-x64'
-
 interface NavigatorUADataLike {
   readonly platform?: string
   readonly architecture?: string
-  getHighEntropyValues?(
-    hints: readonly string[]
-  ): Promise<{ readonly architecture?: string }>
+  getHighEntropyValues?(hints: readonly string[]): Promise<{ readonly architecture?: string }>
 }
-
-interface DownloadSplitInstance {
-  readonly root: HTMLElement
-  readonly mainLink: HTMLAnchorElement
-  readonly labelEl: HTMLElement | null
-  readonly subEl: HTMLElement | null
-  readonly toggleBtn: HTMLButtonElement
-  readonly menuEl: HTMLElement
-  readonly tipEl: HTMLElement | null
-  readonly noteEl: HTMLElement | null
-  readonly options: HTMLButtonElement[]
-}
-
-let initialized = false
 
 export function isDownloadTargetId(value: string | null | undefined): value is DownloadTargetId {
   return DOWNLOAD_TARGETS.some((target) => target.id === value)
 }
 
-function getTargetById(id: DownloadTargetId): DownloadTarget {
-  return DOWNLOAD_TARGETS.find((target) => target.id === id) ?? DOWNLOAD_TARGETS[0]
+function platformOf(id: DownloadTargetId): DownloadPlatform {
+  return id.startsWith('win-') ? 'windows' : 'linux'
 }
 
 function readStoredTarget(): DownloadTargetId | null {
   try {
     const saved = window.localStorage.getItem(DOWNLOAD_TARGET_STORAGE_KEY)
-    if (isDownloadTargetId(saved)) {
-      return saved
-    }
+    return isDownloadTargetId(saved) ? saved : null
   } catch {
-    // Ignore storage errors in restricted contexts
+    return null
   }
-  return null
 }
 
 function saveTarget(id: DownloadTargetId): void {
   try {
     window.localStorage.setItem(DOWNLOAD_TARGET_STORAGE_KEY, id)
   } catch {
-    // Ignore storage errors in restricted contexts
+    // Storage may be unavailable.
   }
 }
 
-function detectInitialTargetSync(): DownloadTargetId {
+function detectTarget(): DownloadTargetId {
   const nav = navigator as Navigator & { readonly userAgentData?: NavigatorUADataLike }
-  const ua = navigator.userAgent || ''
   const platform = nav.userAgentData?.platform || navigator.platform || ''
-
+  const ua = navigator.userAgent || ''
   if (/linux/i.test(platform) || (/linux/i.test(ua) && !/android/i.test(ua))) {
-    return 'linux-appimage'
+    return /android/i.test(ua) ? 'win-x64' : 'linux-appimage'
   }
-
-  if (
-    /win/i.test(platform) ||
-    /windows/i.test(ua)
-  ) {
-    if (
-      /arm64|aarch64|woa/i.test(ua) ||
-      nav.userAgentData?.architecture?.toLowerCase() === 'arm'
-    ) {
-      return 'win-arm64'
-    }
-    return 'win-x64'
+  if (/win/i.test(platform) || /windows/i.test(ua)) {
+    return /arm64|aarch64|woa/i.test(ua) || nav.userAgentData?.architecture === 'arm'
+      ? 'win-arm64'
+      : 'win-x64'
   }
-
-  return DEFAULT_TARGET_ID
+  return 'win-x64'
 }
 
-function handleDisabledClick(event: MouseEvent): void {
-  event.preventDefault()
-}
-
-function handleDisabledKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-  }
-}
-
-function buildMenuOptions(menuEl: HTMLElement): HTMLButtonElement[] {
-  const fragment = document.createDocumentFragment()
-  const buttons: HTMLButtonElement[] = []
-
-  for (const target of DOWNLOAD_TARGETS) {
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.setAttribute('role', 'menuitemradio')
-    btn.className = 'download-option'
-    btn.dataset.downloadTarget = target.id
-    btn.setAttribute('aria-checked', 'false')
-
-    const labelSpan = document.createElement('span')
-    labelSpan.className = 'download-option-label'
-    labelSpan.textContent = target.label
-
-    const checkSpan = document.createElement('span')
-    checkSpan.className = 'download-option-check'
-    checkSpan.setAttribute('aria-hidden', 'true')
-    checkSpan.textContent = '✓'
-
-    btn.append(labelSpan, checkSpan)
-    fragment.append(btn)
-    buttons.push(btn)
-  }
-
-  menuEl.replaceChildren(fragment)
-  return buttons
+interface Split {
+  readonly root: HTMLElement
+  readonly main: HTMLAnchorElement
+  readonly toggle: HTMLButtonElement
+  readonly popup: HTMLElement
+  readonly tabs: HTMLButtonElement[]
+  readonly menu: HTMLElement
+  readonly tip: HTMLElement
+  readonly info: HTMLButtonElement
 }
 
 export function initDownloadButtons(): void {
-  const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-download-split]'))
-  if (roots.length === 0 || initialized) {
-    return
-  }
-  initialized = true
-
-  document.querySelectorAll<HTMLAnchorElement>('[data-integrity-link]').forEach((link) => {
-    link.href = INTEGRITY_README_URL
-    link.setAttribute('target', '_blank')
-    link.setAttribute('rel', 'noopener noreferrer')
-  })
-
-  const instances: DownloadSplitInstance[] = []
-
-  for (const root of roots) {
-    const mainLink = root.querySelector<HTMLAnchorElement>('[data-download-main]')
-    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-download-toggle]')
-    const menuEl = root.querySelector<HTMLElement>('[data-download-menu]')
-
-    if (!mainLink || !toggleBtn || !menuEl) {
-      continue
-    }
-
-    const options = buildMenuOptions(menuEl)
-    instances.push({
-      root,
-      mainLink,
-      labelEl: mainLink.querySelector<HTMLElement>('[data-download-label]'),
-      subEl: mainLink.querySelector<HTMLElement>('[data-download-sub]'),
-      toggleBtn,
-      menuEl,
-      tipEl: root.querySelector<HTMLElement>('[data-download-tip]'),
-      noteEl: root.querySelector<HTMLElement>('[data-download-note]'),
-      options
-    })
-  }
-
-  if (instances.length === 0) {
-    return
-  }
-
-  const storedTarget = readStoredTarget()
-  let currentTargetId: DownloadTargetId = storedTarget ?? detectInitialTargetSync()
-  let userSelected = storedTarget !== null
-
-  const closeInstance = (instance: DownloadSplitInstance, restoreFocus: boolean): void => {
-    if (instance.menuEl.hidden) return
-    instance.menuEl.hidden = true
-    instance.toggleBtn.setAttribute('aria-expanded', 'false')
-    instance.root.removeAttribute('data-menu-open')
-    if (restoreFocus) {
-      instance.toggleBtn.focus({ preventScroll: true })
+  const splits: Split[] = []
+  for (const root of document.querySelectorAll<HTMLElement>('[data-download-split]')) {
+    const main = root.querySelector<HTMLAnchorElement>('[data-download-main]')
+    const toggle = root.querySelector<HTMLButtonElement>('[data-download-toggle]')
+    const popup = root.querySelector<HTMLElement>('[data-download-menu]')
+    const menu = root.querySelector<HTMLElement>('[data-download-options]')
+    const tip = root.querySelector<HTMLElement>('[data-download-tip]')
+    const info = root.querySelector<HTMLButtonElement>('[data-download-info]')
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-download-platform]'))
+    if (main && toggle && popup && menu && tip && info && tabs.length === 2) {
+      splits.push({ root, main, toggle, popup, tabs, menu, tip, info })
     }
   }
+  if (!splits.length) return
 
-  const closeAllExcept = (keep?: DownloadSplitInstance): void => {
-    for (const instance of instances) {
-      if (instance !== keep) {
-        closeInstance(instance, false)
+  const stored = readStoredTarget()
+  let selected = stored ?? detectTarget()
+  let userSelected = stored !== null
+
+  const close = (split: Split, restoreFocus = false): void => {
+    split.popup.hidden = true
+    split.toggle.setAttribute('aria-expanded', 'false')
+    split.root.removeAttribute('data-menu-open')
+    if (restoreFocus) split.toggle.focus({ preventScroll: true })
+  }
+
+  const hideTip = (split: Split): void => {
+    split.root.removeAttribute('data-tip-open')
+    split.info.setAttribute('aria-expanded', 'false')
+    split.tip.hidden = true
+  }
+
+  const showTip = (split: Split): void => {
+    if (!selected.startsWith('win-') || !split.popup.hidden) return
+    split.tip.hidden = false
+    split.root.setAttribute('data-tip-open', 'true')
+    split.info.setAttribute('aria-expanded', 'true')
+  }
+
+  const renderMenu = (split: Split, platform: DownloadPlatform): void => {
+    for (const tab of split.tabs) {
+      const active = tab.dataset.downloadPlatform === platform
+      tab.setAttribute('aria-selected', String(active))
+      tab.tabIndex = active ? 0 : -1
+      if (active) {
+        split.menu.setAttribute('aria-labelledby', tab.id)
+        split.menu.parentElement?.setAttribute('aria-labelledby', tab.id)
       }
     }
-  }
-
-  const openInstance = (
-    instance: DownloadSplitInstance,
-    focusTarget: 'active' | 'first' | 'last'
-  ): void => {
-    closeAllExcept(instance)
-    instance.menuEl.hidden = false
-    instance.toggleBtn.setAttribute('aria-expanded', 'true')
-    instance.root.setAttribute('data-menu-open', 'true')
-
-    if (instance.options.length === 0) return
-    if (focusTarget === 'first') {
-      instance.options[0]?.focus({ preventScroll: true })
-    } else if (focusTarget === 'last') {
-      instance.options[instance.options.length - 1]?.focus({ preventScroll: true })
-    } else {
-      const active =
-        instance.options.find((btn) => btn.dataset.downloadTarget === currentTargetId) ??
-        instance.options[0]
-      active?.focus({ preventScroll: true })
+    const fragment = document.createDocumentFragment()
+    let group: HTMLElement | null = null
+    for (const target of DOWNLOAD_TARGETS.filter((item) => platformOf(item.id) === platform)) {
+      const architecture = target.id === 'win-arm64' ? 'ARM64' : 'x64'
+      if (!group || target.id === 'win-arm64') {
+        group = document.createElement('div')
+        group.className = 'download-option-group'
+        group.setAttribute('role', 'group')
+        group.setAttribute('aria-label', architecture)
+        const heading = document.createElement('span')
+        heading.className = 'download-option-heading'
+        heading.setAttribute('aria-hidden', 'true')
+        heading.textContent = architecture
+        group.append(heading)
+        fragment.append(group)
+      }
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'download-option'
+      button.tabIndex = target.id === selected ? 0 : -1
+      button.setAttribute('role', 'menuitemradio')
+      button.setAttribute('aria-checked', String(target.id === selected))
+      button.dataset.downloadTarget = target.id
+      const label = document.createElement('span')
+      label.textContent = target.id.startsWith('win-')
+        ? getSiteStrings().downloadInstaller
+        : target.id === 'linux-appimage' ? 'AppImage' : target.id === 'linux-deb' ? 'deb' : 'rpm'
+      const check = document.createElement('span')
+      check.className = 'download-option-check'
+      check.setAttribute('aria-hidden', 'true')
+      check.textContent = '✓'
+      button.append(label, check)
+      group.append(button)
+    }
+    split.menu.replaceChildren(fragment)
+    if (!split.menu.querySelector('[aria-checked="true"]')) {
+      const first = split.menu.querySelector<HTMLButtonElement>('[role="menuitemradio"]')
+      if (first) first.tabIndex = 0
     }
   }
 
-  const renderAll = (): void => {
-    const target = getTargetById(currentTargetId)
+  const render = (): void => {
+    const target = DOWNLOAD_TARGETS.find((item) => item.id === selected) ?? DOWNLOAD_TARGETS[0]
     const strings = getSiteStrings()
-
-    for (const instance of instances) {
-      const { root, mainLink, labelEl, subEl, toggleBtn, tipEl, noteEl, options } = instance
-
-      toggleBtn.setAttribute('aria-label', strings.downloadChoosePlatform)
-      toggleBtn.setAttribute('title', strings.downloadChoosePlatform)
-
+    for (const split of splits) {
+      const label = split.main.querySelector<HTMLElement>('[data-download-label]')
+      const sub = split.main.querySelector<HTMLElement>('[data-download-sub]')
+      split.toggle.setAttribute('aria-label', strings.downloadChoosePlatform)
+      split.info.setAttribute('aria-label', strings.downloadInformation)
+      split.popup.querySelector('[role="tablist"]')?.setAttribute('aria-label', strings.downloadChoosePlatform)
+      const version = split.popup.querySelector<HTMLElement>('.download-menu-version')
+      if (version) version.textContent = `v${APP_VERSION}`
       if (DOWNLOAD_AVAILABLE) {
-        mainLink.href = target.url
-        mainLink.setAttribute('rel', 'noopener noreferrer')
-        mainLink.removeAttribute('aria-disabled')
-        mainLink.removeAttribute('tabindex')
-        mainLink.classList.remove('is-disabled')
-        mainLink.removeEventListener('click', handleDisabledClick)
-        mainLink.removeEventListener('keydown', handleDisabledKeydown)
-        if (labelEl) {
-          labelEl.dataset.i18n = 'downloadLabel'
-          labelEl.textContent = strings.downloadLabel
+        split.main.href = target.url
+        split.main.removeAttribute('aria-disabled')
+        split.main.removeAttribute('tabindex')
+        split.main.classList.remove('is-disabled')
+        if (label) {
+          label.dataset.i18n = 'downloadLabel'
+          label.textContent = strings.downloadLabel
         }
       } else {
-        mainLink.removeAttribute('href')
-        mainLink.removeAttribute('rel')
-        mainLink.setAttribute('aria-disabled', 'true')
-        mainLink.setAttribute('tabindex', '0')
-        mainLink.classList.add('is-disabled')
-        mainLink.removeEventListener('click', handleDisabledClick)
-        mainLink.addEventListener('click', handleDisabledClick)
-        mainLink.removeEventListener('keydown', handleDisabledKeydown)
-        mainLink.addEventListener('keydown', handleDisabledKeydown)
-        if (labelEl) {
-          labelEl.dataset.i18n = 'downloadComingSoon'
-          labelEl.textContent = strings.downloadComingSoon
+        split.main.removeAttribute('href')
+        split.main.setAttribute('aria-disabled', 'true')
+        split.main.tabIndex = 0
+        split.main.classList.add('is-disabled')
+        if (label) {
+          label.dataset.i18n = 'downloadComingSoon'
+          label.textContent = strings.downloadComingSoon
         }
       }
-
-      if (subEl) {
-        subEl.textContent = `${target.label} · v${APP_VERSION}`
-      }
-
+      if (sub) sub.textContent = `${target.label} · v${APP_VERSION}`
+      split.root.toggleAttribute('data-unsigned-visible', target.isWindows)
+      split.info.hidden = !target.isWindows
       if (target.isWindows) {
-        root.setAttribute('data-unsigned-visible', 'true')
-        if (tipEl) {
-          tipEl.hidden = false
-          if (tipEl.id) {
-            mainLink.setAttribute('aria-describedby', tipEl.id)
-          }
-        }
-        if (noteEl) {
-          noteEl.hidden = false
-        }
+        split.main.setAttribute('aria-describedby', split.tip.id)
       } else {
-        root.removeAttribute('data-unsigned-visible')
-        mainLink.removeAttribute('aria-describedby')
-        if (tipEl) {
-          tipEl.hidden = true
-        }
-        if (noteEl) {
-          noteEl.hidden = true
-        }
+        split.main.removeAttribute('aria-describedby')
+        hideTip(split)
       }
-
-      for (const opt of options) {
-        const isCurrent = opt.dataset.downloadTarget === currentTargetId
-        opt.setAttribute('aria-checked', String(isCurrent))
-      }
+      const link = split.tip.querySelector<HTMLAnchorElement>('[data-integrity-link]')
+      if (link) link.href = INTEGRITY_README_URL
+      const platform = split.tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')
+      renderMenu(split, !split.popup.hidden && platform?.dataset.downloadPlatform === 'linux'
+        ? 'linux' : platformOf(selected))
     }
   }
 
-  const selectTarget = (next: DownloadTargetId, source?: DownloadSplitInstance): void => {
-    userSelected = true
-    currentTargetId = next
-    saveTarget(next)
-    renderAll()
-    if (source) {
-      closeInstance(source, true)
-    } else {
-      closeAllExcept()
+  const open = (split: Split, focusOption = false): void => {
+    for (const other of splits) {
+      close(other)
+      hideTip(other)
     }
+    renderMenu(split, platformOf(selected))
+    split.popup.hidden = false
+    split.toggle.setAttribute('aria-expanded', 'true')
+    split.root.setAttribute('data-menu-open', 'true')
+    const focus = focusOption
+      ? split.menu.querySelector<HTMLButtonElement>('[aria-checked="true"]')
+      : split.tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')
+    focus?.focus({ preventScroll: true })
   }
 
-  for (const instance of instances) {
-    const { toggleBtn, menuEl, options } = instance
-
-    toggleBtn.addEventListener('click', (event: MouseEvent) => {
-      event.stopPropagation()
-      if (!menuEl.hidden) {
-        closeInstance(instance, false)
-      } else {
-        openInstance(instance, 'active')
+  for (const split of splits) {
+    let hovering = false
+    let pinned = false
+    let dismissed = false
+    const ownsFocus = (): boolean =>
+      split.main === document.activeElement || split.toggle === document.activeElement ||
+      split.tip.contains(document.activeElement)
+    const updateTip = (): void => {
+      if (!hovering && !ownsFocus() && !pinned) dismissed = false
+      if (!dismissed && (hovering || ownsFocus() || pinned)) showTip(split)
+      else hideTip(split)
+    }
+    split.root.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') {
+        hovering = true
+        updateTip()
       }
     })
-
-    toggleBtn.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (event.key === 'ArrowDown') {
-        event.preventDefault()
-        openInstance(instance, 'first')
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault()
-        openInstance(instance, 'last')
-      } else if (event.key === 'Escape' && !menuEl.hidden) {
-        event.preventDefault()
-        closeInstance(instance, true)
+    split.root.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse') {
+        hovering = false
+        updateTip()
       }
     })
-
-    menuEl.addEventListener('keydown', (event: KeyboardEvent) => {
-      if (options.length === 0) return
-      const currentIndex = options.indexOf(document.activeElement as HTMLButtonElement)
-
-      if (event.key === 'ArrowDown') {
+    split.root.addEventListener('focusin', updateTip)
+    split.root.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && split.root.contains(event.relatedTarget)) return
+      window.setTimeout(() => {
+        if (!split.root.contains(document.activeElement)) {
+          pinned = false
+          close(split)
+        }
+        updateTip()
+      }, 0)
+    })
+    split.info.addEventListener('click', () => {
+      pinned = !pinned
+      dismissed = !pinned
+      updateTip()
+    })
+    split.main.addEventListener('click', (event) => {
+      if (!DOWNLOAD_AVAILABLE) event.preventDefault()
+    })
+    split.toggle.addEventListener('click', () => {
+      pinned = false
+      if (split.popup.hidden) open(split)
+      else close(split)
+    })
+    split.toggle.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
-        const nextIndex = currentIndex >= 0 ? (currentIndex + 1) % options.length : 0
-        options[nextIndex]?.focus({ preventScroll: true })
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault()
-        const prevIndex =
-          currentIndex >= 0
-            ? (currentIndex - 1 + options.length) % options.length
-            : options.length - 1
-        options[prevIndex]?.focus({ preventScroll: true })
-      } else if (event.key === 'Home') {
-        event.preventDefault()
-        options[0]?.focus({ preventScroll: true })
-      } else if (event.key === 'End') {
-        event.preventDefault()
-        options[options.length - 1]?.focus({ preventScroll: true })
-      } else if (event.key === 'Escape') {
-        event.preventDefault()
-        closeInstance(instance, true)
-      } else if (event.key === 'Tab') {
-        closeInstance(instance, false)
+        open(split, true)
       }
     })
-
-    for (const opt of options) {
-      opt.addEventListener('click', () => {
-        const value = opt.dataset.downloadTarget
-        if (isDownloadTargetId(value)) {
-          selectTarget(value, instance)
+    for (const tab of split.tabs) {
+      tab.addEventListener('click', () => {
+        renderMenu(split, tab.dataset.downloadPlatform === 'linux' ? 'linux' : 'windows')
+      })
+      tab.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+        event.preventDefault()
+        const next = event.key === 'Home' ? split.tabs[0]
+          : event.key === 'End' ? split.tabs[1] : split.tabs[split.tabs.indexOf(tab) === 0 ? 1 : 0]
+        if (next) {
+          next.click()
+          next.focus()
         }
       })
     }
+    split.menu.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-download-target]')
+      const id = button?.dataset.downloadTarget
+      if (!isDownloadTargetId(id)) return
+      selected = id
+      userSelected = true
+      saveTarget(id)
+      render()
+      close(split, true)
+    })
+    split.popup.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        close(split, true)
+        return
+      }
+      if (event.key === 'Tab' && split.menu.contains(event.target as Node)) {
+        close(split, true)
+        return
+      }
+      if (split.tabs.includes(event.target as HTMLButtonElement) && event.key === 'ArrowDown') {
+        event.preventDefault()
+        split.menu.querySelector<HTMLButtonElement>('[role="menuitemradio"]')?.focus()
+        return
+      }
+      const options = Array.from(split.menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]'))
+      const index = options.indexOf(event.target as HTMLButtonElement)
+      if (index < 0) return
+      let next: number
+      if (event.key === 'ArrowDown') next = (index + 1) % options.length
+      else if (event.key === 'ArrowUp') next = (index - 1 + options.length) % options.length
+      else if (event.key === 'Home') next = 0
+      else if (event.key === 'End') next = options.length - 1
+      else return
+      event.preventDefault()
+      options[next]?.focus()
+    })
+    split.root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && split.popup.hidden && !split.tip.hidden) {
+        dismissed = true
+        pinned = false
+        if (split.tip.contains(document.activeElement)) split.main.focus({ preventScroll: true })
+        hideTip(split)
+      }
+    })
+    document.addEventListener('pointerdown', (event) => {
+      if (!split.root.contains(event.target as Node)) {
+        pinned = false
+        dismissed = false
+        close(split)
+        hideTip(split)
+      }
+    })
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !split.tip.hidden && !split.root.contains(document.activeElement)) {
+        dismissed = true
+        pinned = false
+        hideTip(split)
+      }
+    })
   }
 
-  document.addEventListener('click', (event: MouseEvent) => {
-    const targetNode = event.target as Node | null
-    for (const instance of instances) {
-      if (instance.menuEl.hidden) continue
-      if (
-        targetNode &&
-        (instance.toggleBtn.contains(targetNode) || instance.menuEl.contains(targetNode))
-      ) {
-        continue
+  window.addEventListener('storage', (event) => {
+    if (event.key === DOWNLOAD_TARGET_STORAGE_KEY && isDownloadTargetId(event.newValue)) {
+      selected = event.newValue
+      userSelected = true
+      render()
+    }
+  })
+  window.addEventListener(SITE_LOCALE_EVENT, render)
+  render()
+
+  const nav = navigator as Navigator & { readonly userAgentData?: NavigatorUADataLike }
+  if (!stored && selected === 'win-x64' && nav.userAgentData?.getHighEntropyValues) {
+    void nav.userAgentData.getHighEntropyValues(['architecture']).then((values) => {
+      if (!userSelected && values.architecture?.toLowerCase() === 'arm') {
+        selected = 'win-arm64'
+        render()
       }
-      closeInstance(instance, false)
-    }
-  })
-
-  window.addEventListener('storage', (event: StorageEvent) => {
-    if (event.key !== DOWNLOAD_TARGET_STORAGE_KEY) return
-    if (!isDownloadTargetId(event.newValue)) return
-    userSelected = true
-    currentTargetId = event.newValue
-    renderAll()
-  })
-
-  window.addEventListener(SITE_LOCALE_EVENT, () => {
-    renderAll()
-  })
-
-  renderAll()
-
-  if (!userSelected && currentTargetId === 'win-x64') {
-    const nav = navigator as Navigator & { readonly userAgentData?: NavigatorUADataLike }
-    if (typeof nav.userAgentData?.getHighEntropyValues === 'function') {
-      void nav.userAgentData
-        .getHighEntropyValues(['architecture'])
-        .then((values) => {
-          if (!userSelected && values.architecture?.toLowerCase() === 'arm') {
-            currentTargetId = 'win-arm64'
-            renderAll()
-          }
-        })
-        .catch(() => {
-          // Ignore User-Agent Client Hints errors
-        })
-    }
+    }).catch(() => {})
   }
 }

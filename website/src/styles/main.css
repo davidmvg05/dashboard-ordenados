@@ -382,20 +382,17 @@ a.btn-primary[aria-disabled="true"]:active {
 
 .download-menu {
   position: absolute;
-  top: calc(100% + 6px);
+  top: 100%;
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
-  min-width: 224px;
-  padding: 6px;
-  border-radius: 8px;
-  background-color: var(--bg-elevated);
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px;
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
-}
-
-.download-split--lg .download-menu {
-  top: calc(56px + 6px);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
 .download-split--compact .download-menu {
@@ -404,12 +401,66 @@ a.btn-primary[aria-disabled="true"]:active {
   transform: none;
 }
 
-.dark .download-menu {
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+.dark .download-menu,
+.dark .download-unsigned-tip {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-.download-menu[hidden] {
+.download-menu[hidden],
+.download-unsigned-tip[hidden],
+.download-info[hidden] {
   display: none;
+}
+
+.download-menu-header,
+.download-platform-tabs {
+  display: flex;
+  align-items: center;
+}
+
+.download-menu-header {
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.download-platform-tabs {
+  gap: 4px;
+}
+
+.download-platform-tabs button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.download-platform-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--text-primary);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.download-menu-version,
+.download-option-heading {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.download-option-group {
+  padding: 8px 0 2px;
+}
+
+.download-option-heading {
+  display: block;
+  padding: 0 8px 4px;
+  font-weight: 600;
 }
 
 .download-option {
@@ -418,33 +469,30 @@ a.btn-primary[aria-disabled="true"]:active {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 8px 10px;
-  border: none;
+  min-height: 34px;
+  padding: 6px 10px 6px 18px;
+  border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
 }
 
 .download-option:hover,
-.download-option:focus-visible {
-  background-color: var(--bg-hover);
-  color: var(--text-primary);
+.download-option:focus-visible,
+.download-platform-tabs button:hover {
+  background: var(--bg-hover);
 }
 
 .download-option[aria-checked="true"] {
-  color: var(--text-primary);
   font-weight: 600;
 }
 
 .download-option-check {
   opacity: 0;
-  font-size: 0.75rem;
-  flex-shrink: 0;
 }
 
 .download-option[aria-checked="true"] .download-option-check {
@@ -453,76 +501,42 @@ a.btn-primary[aria-disabled="true"]:active {
 
 .download-unsigned-tip {
   position: absolute;
-  bottom: calc(100% + 10px);
+  top: 100%;
   left: 50%;
-  transform: translateX(-50%) translateY(4px);
+  transform: translateX(-50%);
   z-index: 55;
-  width: max-content;
-  max-width: min(300px, calc(100vw - 32px));
-  padding: 8px 12px;
-  border-radius: 8px;
-  background-color: var(--bg-elevated);
+  width: min(300px, calc(100vw - 24px));
+  padding: 12px;
   border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-elevated);
   color: var(--text-primary);
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.45;
-  text-align: left;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out), visibility 150ms;
-}
-
-.download-split--compact .download-unsigned-tip {
-  top: calc(100% + 8px);
-  bottom: auto;
-  left: auto;
-  right: 0;
-  transform: translateY(-4px);
-}
-
-.dark .download-unsigned-tip {
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-}
-
-.download-unsigned-tip[hidden] {
-  display: none;
-}
-
-.download-split[data-unsigned-visible="true"]:not([data-menu-open="true"]):is(:hover, :focus-within) .download-unsigned-tip {
-  opacity: 1;
-  visibility: visible;
-  transform: translateX(-50%) translateY(0);
-}
-
-.download-split--compact[data-unsigned-visible="true"]:not([data-menu-open="true"]):is(:hover, :focus-within) .download-unsigned-tip {
-  transform: translateY(0);
-}
-
-.download-unsigned-note {
-  margin: 12px auto 0;
-  max-width: 46ch;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: var(--text-secondary);
-  text-align: center;
+  text-align: left;
 }
 
-.download-unsigned-note[hidden] {
-  display: none;
+.download-unsigned-tip span,
+.download-unsigned-tip a {
+  display: block;
 }
 
-.download-unsigned-note a {
+.download-unsigned-tip a {
+  margin-top: 6px;
   color: var(--text-primary);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
-.download-unsigned-note a:hover {
-  opacity: 0.78;
+.download-split--compact .download-unsigned-tip {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.download-info {
+  display: none;
 }
 
 .btn-icon {
@@ -1667,8 +1681,35 @@ body[data-page="privacy"] main {
     min-width: 44px;
   }
 
+  .download-info:not([hidden]) {
+    display: inline-flex;
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 54;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    cursor: pointer;
+  }
+
   .download-unsigned-tip {
-    display: none;
+    top: calc(100% + 48px);
+  }
+
+  .download-platform-tabs button {
+    min-height: 44px;
+  }
+
+  .download-unsigned-tip a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
 
   .contact-input {
