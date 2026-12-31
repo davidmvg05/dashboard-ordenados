@@ -824,7 +824,7 @@ a.btn-primary[aria-disabled="true"]:active {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1920 / 1032;
+  aspect-ratio: 16 / 9;
   border-radius: 12px;
   background-color: #0A0A0A;
   object-fit: contain;
