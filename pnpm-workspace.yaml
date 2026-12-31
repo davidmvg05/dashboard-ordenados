@@ -2,3 +2,6 @@ allowBuilds:
   esbuild: true
   electron-winstaller: false
   vue-demi: false
+
+ignoredOptionalDependencies:
+  - '@napi-rs/canvas'
