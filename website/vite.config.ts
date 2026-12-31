@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { readFileSync, writeFileSync, unlinkSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -44,6 +44,9 @@ function localizedPagesPlugin(): Plugin {
             html.replaceAll(sourceUrl, targetUrl),
             'utf8'
           )
+        }
+        if (group.oldSlug === 'privacidade') {
+          unlinkSync(sourcePath)
         }
       }
     }

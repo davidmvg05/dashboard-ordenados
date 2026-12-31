@@ -8,7 +8,7 @@ ORDENADOS is a 100% local Windows desktop application built with Electron, Nuxt,
 
 - Website: https://davidmvg05.github.io/dashboard-ordenados
 - Contact: https://davidmvg05.github.io/dashboard-ordenados/contacto
-- Privacy Policy: https://davidmvg05.github.io/dashboard-ordenados/privacidade
+- Privacy Policy: https://davidmvg05.github.io/dashboard-ordenados/privacy-policy
 
 ## Requirements & Local Development / Build
 
