@@ -29,18 +29,24 @@ pnpm run dist:win
 
 ## Privacy
 
-ORDENADOS uses 100% local storage and processing. It has no user accounts, no cloud sync, no telemetry, and no tracking.
+ORDENADOS uses 100% local storage and processing. It has no user accounts, no cloud sync, no telemetry, no analytics, and no tracking. Payslips, document contents, and personal data stored in the local vault are never transmitted over the network.
 
-The only optional, user-initiated external connections are:
+The application only contacts external services in these cases:
 
-- **Update checks via GitHub Releases:** Checked only when requested or enabled by the user to discover newer published versions.
-- **Voluntary contact form submission via Web3Forms:** Transmits only the user's email address and a message of up to 200 characters, subject to a 30-day GDPR retention period. Payslips and vault data are never transmitted. In the desktop application, submissions are sent through the main-process IPC handler `feedback:submit` only when explicitly submitted by the user.
+- **Update checks (GitHub API):** The app contacts the GitHub API (`https://api.github.com/repos/davidmvg05/dashboard-ordenados/releases/latest`) solely to check whether a newer release is available. No personal data is sent in these requests.
+- **Voluntary contact form (Web3Forms):** Only if the user explicitly submits the contact/feedback form (via the main-process IPC handler `feedback:submit`), the app sends solely the email address and message (up to 200 characters) provided by the user, subject to a 30-day GDPR retention period. Payslips and vault data are never included.
 
 ## Code Signing Policy
 
-Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
-Only the author/maintainer (`davidmvg05`) can approve and publish releases. Official release binaries are built in GitHub Actions directly from the public repository.
+### Project Roles
+
+- **Committers:** `davidmvg05`
+- **Reviewers:** `davidmvg05`
+- **Approvers:** `davidmvg05`
+
+All official Windows release installers (`ORDENADOS-Setup-*.exe`) are built automatically in GitHub Actions directly from the public repository source code and submitted to SignPath for code signing before being published to GitHub Releases.
 
 ## License
 
