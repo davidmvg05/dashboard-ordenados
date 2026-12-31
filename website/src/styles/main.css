@@ -206,8 +206,7 @@ a.btn-primary:active {
 }
 
 [data-section="features"],
-[data-section="logo"],
-#descarregar {
+[data-section="logo"] {
   content-visibility: auto;
   contain-intrinsic-size: auto 480px;
 }
@@ -399,6 +398,16 @@ a.btn-primary[aria-disabled="true"]:active {
   left: auto;
   right: 0;
   transform: none;
+}
+
+[data-download-split="cta"] .download-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+[data-download-split="cta"] .download-unsigned-tip {
+  top: auto;
+  bottom: 100%;
 }
 
 .dark .download-menu,
