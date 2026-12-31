@@ -14,8 +14,8 @@
     "build:electron": "esbuild electron/main/index.ts --bundle --minify --platform=node --format=cjs --outfile=dist-electron/main/index.cjs --external:electron --external:pdfjs-dist && esbuild electron/preload/index.ts --bundle --minify --platform=node --format=cjs --outfile=dist-electron/preload/index.cjs --external:electron",
     "typecheck": "vue-tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "build": "pnpm run generate && pnpm run build:electron",
-    "dist:win": "pnpm run build && electron-builder --win nsis --x64 --arm64",
-    "dist:linux": "pnpm run build && electron-builder --linux AppImage deb rpm --x64",
+    "dist:win": "pnpm run build && electron-builder --win nsis --x64 --arm64 --publish never",
+    "dist:linux": "pnpm run build && electron-builder --linux AppImage deb rpm --x64 --publish never",
     "start:electron": "electron .",
     "test:core": "esbuild tests/core.test.ts --bundle --platform=node --format=cjs --external:pdfjs-dist --outfile=.tmp-tests/core.test.cjs && node --test .tmp-tests/core.test.cjs && node -e \"require('node:fs').rmSync('.tmp-tests',{recursive:true,force:true})\""
   },
